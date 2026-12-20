@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Quickmania / Banditi</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Quickmania — Editor minihry Banditi (<code>banditti/l1/q1.rom</code>)</h1>
+        <p>Specializovaný parametrický editor postřehové střílečky <strong>Banditi / Quickmania</strong> (<code>banditti/l1/q1.rom</code> → <code>banditti/quickmania.ini</code>) — 3 přehledné sekce pro nastavení vln nepřátel a jejich animací (<code>[levelX]</code>), padajících bonusů (<code>[bonus]</code>), bodování (<code>[points]</code>) a medailí v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v banditti/l1/q1.rom (CDR 21 &amp; 32)</span>
+            <span class="badge green">Parametrický editor (3 Sekce: Úrovně / Bonusy / Body)</span>
+            <span class="badge amber">Validace seznamů nepřátel &amp; bonusů</span>
+            <span class="badge purple">Napojeno na ROM Editor &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Složka <code>inter</code></a>
+        <a href="#how-to-enter">Jak editor spustit (z banditti/l1/q1.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně &amp; Medaile</a>
+        <a href="#page-levels">Vrstva 1: Úrovně (Nepřátelé, Animace &amp; Čas)</a>
+        <a href="#page-bonus">Vrstva 2: Bonusy ([bonus])</a>
+        <a href="#page-points">Vrstva 3: Body ([points]) &amp; [global]</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & SLOŽKA INTER ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Quickmania (Banditi) &amp; Kde se nachází</h2>
+        <p>
+            <strong>Quickmania (Banditi)</strong> je rychlá postřehová minihra, ve které hráč v časovém limitu likviduje
+            vykukující nepřátele a sbírá bonusy pro extra body a čas.
+            Minihra se nachází v <strong>CD-Romcích 21 a 32</strong> (konfigurační soubor <code>banditti/quickmania.ini</code>).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Zvláštnost struktury složek: <code>banditti/l1/q1.rom</code> &amp; vývojářský pozůstatek <code>inter</code></div>
+            <ul>
+                <li><strong>Neobvyklá cesta ke scéně:</strong> Herní scéna neleží v kořeni složky minihry, ale uvnitř podsložky <strong><code>banditti/l1/q1.rom</code></strong> (editor podporuje i další scény <code>q1–q9</code>, <code>banditi*</code> nebo <code>quickmania*</code>).</li>
+                <li><strong>Složka <code>inter</code> (<code>inter.rom</code>):</strong> V datech hry se nachází i pomocná/vývojářská složka <code>inter</code> se scénou <code>inter.rom</code>. Tato scéna <strong>neobsahuje žádná INI data minihry</strong> — editor ji automaticky rozpozná a režim úprav Quickmania pro ni nespouští.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_main.png" alt="Hlavní okno editoru Quickmania (Banditi) s náhledem scény, 3tlačítkovou lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Quickmania (Banditi): pracovní plocha s 3tlačítkovou lištou a pravým panelem Nástroje (3 konfigurační sekce)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z BANDITTI/L1/Q1.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>banditti/l1/q1.rom</code>)</h2>
+        <p>
+            Editor se spouští přes herní scénu <strong><code>q1.rom</code></strong> uvnitř složky <code>banditti/l1/</code>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>banditti/l1/q1.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>banditti → l1</code></strong>, otevřete <strong><code>q1.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>quickmania</code> / <code>banditi</code>).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Quickmania Editoru:</strong> Horní lišta se přepne na <strong>Quickmania Toolbar</strong> a pravý panel načte všechny 3 sekce pro <em>Bandity</em>. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_rom_select.png" alt="Otevřený soubor banditti/l1/q1.rom v ROM Editoru mimo režim úprav s vybranou variantou Quickmania">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete banditti/l1/q1.rom a v rozbalovacím seznamu vyberte variantu minihry</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_rom_enter.png" alt="Otevřený soubor banditti/l1/q1.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Quickmania Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Quickmania</h2>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_toolbar.png" alt="Nástrojová lišta Quickmania se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 4 — Nástrojová lišta Quickmania: Ukončit úpravy (Esc), Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Quickmania a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>q1.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený <code>quickmania.ini</code> (a při změně medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Medaile &amp; Reset)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam úrovní (<code>[level1], [level2]…</code>) a prahy
+            pro medaile. Všechny úpravy podporují globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Quickmania s výběrem levelu, tlačítky a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání levelu, Medaile po a tlačítko Smazat mapu (reset úrovně)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td><em>Přidat úroveň</em> vytvoří nový level s výchozím nepřítelem <code>snek01.ani</code> / <code>snek01_smrt.ani</code> (<code>maxsneks=2</code>, <code>time=120</code>, <code>snails=20</code>). <em>Smazat úroveň</em> přečísluje zbývající od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje bodové prahy <code>medalsafter</code> / <code>med</code> (<code>0 – 9 999 999</code>) v sekci <code>[banditi*]</code> / <code>[quickmania*]</code> v <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení resetuje parametry aktuální úrovně na výchozí základ (1 typ nepřítele, <code>maxsneks=1</code>, <code>time=150</code>, <code>snails=20</code>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1: ÚROVNĚ ===================== -->
+    <section id="page-levels" data-sec>
+        <h2>2. Vrstva 1: Úrovně (<code>[levelX]</code> — Nepřátelé, Animace &amp; Čas)</h2>
+        <p>
+            Na <strong>Vrstvě 1 (Nastavení úrovně)</strong> definujete chování, typy a animace nepřátel pro aktuální level.
+            Textová pole potvrďte klávesou <kbd>Enter</kbd> nebo kliknutím jinam:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_panel_levels.png" alt="Vrstva 1 (Nastavení úrovně) v pravém panelu Quickmania s animacemi nepřátel, váhami, body, časem a limitem zabití">
+            <figcaption>Obr. 6 — Vrstva 1 (Nastavení úrovně): zobrazení, 5 synchronizovaných polí nepřátel, maximální počet, čas a nutno zabít</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Parametr (INI klíč)</th><th>Přesná funkce</th></tr>
+            <tr><td><strong>Bonus zobrazení minimum (<code>showmin</code>)</strong></td><td>Minimální doba / interval zobrazení nepřítele (<code>0–10 000</code>).</td></tr>
+            <tr><td><strong>Náhodnost zobrazení bonusu (<code>showrnd</code>)</strong></td><td>Náhodná složka intervalu zobrazení (<code>0–10 000</code>).</td></tr>
+            <tr><td><strong>Animace nepřátel (<code>snekanis</code>)</strong></td><td>Seznam <code>.ani</code> souborů jednotlivých typů nepřátel (např. <code>snek01.ani,snek02.ani</code>).</td></tr>
+            <tr><td><strong>Animace smrti nepřátel (<code>snekdeaths</code>)</strong></td><td>Seznam <code>.ani</code> souborů animací smrti (např. <code>snek01_smrt.ani,snek02_smrt.ani</code>).</td></tr>
+            <tr><td><strong>Vzájemná váha nepřátel (<code>snekweigh</code>)</strong></td><td>Seznam vah určujících pravděpodobnost výskytu každého typu nepřítele.</td></tr>
+            <tr><td><strong>Zabití nepřátel (<code>snekkilled</code>)</strong></td><td>Seznam počtu zásahů / bodů zabití pro jednotlivé typy.</td></tr>
+            <tr><td><strong>Body za zabití nepřítele (<code>snekpts</code>)</strong></td><td>Seznam bodových odměn za likvidaci každého typu nepřítele.</td></tr>
+            <tr><td><strong>Maximální počet nepřítel (<code>maxsneks</code>)</strong></td><td>Kolik nepřátel se může na obrazovce objevit najednou (<code>1–50</code>).</td></tr>
+            <tr><td><strong>Čas (<code>time</code>) &amp; Nutno zabít (<code>snails</code>)</strong></td><td>Časový limit úrovně (<code>0–999</code>) a cílový počet nepřátel nutných k dokončení levelu (<code>1–999</code>).</td></tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Přísná kontrola seznamů (5 polí nepřátel)</div>
+            Všech 5 seznamů nepřátel (<strong>Animace</strong>, <strong>Smrt</strong>, <strong>Váhy</strong>, <strong>Zabití</strong> a <strong>Body</strong>)
+            musí obsahovat <strong>přesně stejný počet položek oddělených čárkou</strong> (minimálně 1). Pokud počty nesouhlasí,
+            editor zobrazí varování s přesnými počty a vrátí původní hodnoty.
+        </div>
+    </section>
+
+    <!-- ===================== VRSTVA 2: BONUSY ===================== -->
+    <section id="page-bonus" data-sec>
+        <h2>3. Vrstva 2: Bonusy (<code>[bonus]</code>)</h2>
+        <p>
+            Druhá sekce nastavuje globální chování padajících / objevujících se bonusů v celé minihře:
+            <strong>Bonus zobrazení minimum (<code>showmin</code>)</strong>, <strong>Náhodnost zobrazení (<code>showrnd</code>)</strong>,
+            tři <strong>synchronizované seznamy</strong> — <strong>Animace bonusů (<code>anims</code>)</strong>,
+            <strong>Váhy bonusů (<code>weigh</code>)</strong> a <strong>Body za bonusy (<code>pts</code>)</strong> (musí mít shodný počet položek!)
+            — a hodnotu <strong>Čas navíc (<code>extratime</code>, <code>0–999</code>)</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_panel_bonus.png" alt="Vrstva 2 (Bonusy) v pravém panelu Quickmania s animacemi, váhami, body a časem navíc">
+            <figcaption>Obr. 7 — Vrstva 2 (Bonusy): intervaly zobrazení, 3 synchronizované seznamy bonusů a Čas navíc (extratime)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: BODY & [GLOBAL] ===================== -->
+    <section id="page-points" data-sec>
+        <h2>4. Vrstva 3: Body (<code>[points]</code>) &amp; Sekce <code>[global]</code></h2>
+        <ul>
+            <li><strong>Vrstva 3 (Body):</strong> Nastavuje globální bodové odměny: <strong>Bonusové body za rychlost (<code>qbonus</code>, <code>0–99 999</code>)</strong>, <strong>Bonusové body úrovně (<code>level</code>, <code>0–99 999</code>)</strong> a <strong>Bonusové body za čas (<code>time</code>, <code>0–9 999</code>)</strong>.</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Zobrazuje souhrnné parametry ze sekce <code>[global]</code> — celkový počet úrovní <code>levels</code> a načtené <code>hiscore</code> (pouze pro čtení).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/quickmania_panel_points.png" alt="Vrstva 3 (Body) a spodní Property Grid Sekce [global] v pravém panelu Quickmania">
+            <figcaption>Obr. 8 — Vrstva 3 (Body) a spodní Property Grid: qbonus, bonus za úroveň, bonus za čas a přehled [global]</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Quickmania a vrátit se do ROM Editoru (<code>q1.rom</code>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro úrovně, bonusy, bodování i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>QuickmaniaEncoder</code> kompletní soubor <code>quickmania.ini</code>
+            (<code>[global]</code>, <code>[bonus]</code>, <code>[points]</code> a všechny úrovně <code>[level1]..[levelN]</code>)
+            do <code>Edit/Edited/</code> i databáze projektu. Při změně medailí zároveň aktualizuje klíč <code>medalsafter</code> / <code>med</code>
+            v <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše upravené nebo zcela nové úrovně pro
+            <strong>Bandity (Quickmania)</strong> — včetně vlastních animací nepřátel, jejich počtu, časových limitů,
+            bonusů, bodování i prahů pro získání medailí.
+        </p>
+    </section>
+
+</body>
+</html>

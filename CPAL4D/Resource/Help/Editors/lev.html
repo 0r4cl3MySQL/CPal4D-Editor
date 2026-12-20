@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - LEV Editor (Úrovně minihry Flappy)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .box-sample {
+            display: inline-block;
+            width: 16px;
+            height: 12px;
+            border-radius: 2px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>LEV Editor (Editor úrovní &amp; Bludišť Flappy — <code>.lev</code>)</h1>
+        <p>Plnohodnotný dlaždicový editor úrovní minihry Flappy (<code>38 × 20</code> buněk po <code>16 px</code>) — kreslení zdí ze souboru <code>walls.gfx</code> s automatickou kolizní mřížkou, umisťování entit, správa medailí v <code>cdromek.ini</code> a přímé propojení s <code>flappy.rom</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Mřížka 38 × 20 (16 px)</span>
+            <span class="badge green">7 Kreslicích &amp; Editačních nástrojů</span>
+            <span class="badge amber">Vrstva 1 (Zdi) &amp; Vrstva 2 (Entity)</span>
+            <span class="badge purple">Napojeno na flappy.rom &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak LEV otevřít</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#tools-detail">Detailní průvodce všemi nástroji</a>
+        <a href="#layers-panel">Záložka Nástroje (Vrstvy, Medaile, Hlavička)</a>
+        <a href="#properties">Panel Vlastnosti (Tuning Mapy)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.lev)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & JAK OTEVŘÍT ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.lev</code> &amp; Dva způsoby, jak LEV Editor otevřít</h2>
+        <p>
+            Soubor <code>.lev</code> definuje kompletní <strong>úroveň (bludiště) pro minihru Flappy</strong>:
+            kombinuje <strong>logickou kolizní mřížku <code>38 × 20</code> buněk</strong> (<code>0 = zeď</code>, <code>1 = volná cesta</code>)
+            se seznamem <strong>vizuálních zdí (<code>walls.gfx</code>)</strong> a <strong>herních entit</strong>
+            (houba, skleněná koule, žába, slepice a startovní pozice hráče). Editor při otevření automaticky dohledá a načte
+            pozadí (<code>back2.gfx</code>), sady zdí (<code>walls.gfx</code>) i grafiku všech entit
+            (<code>houba.gfx</code>, <code>koule.gfx</code>, <code>zaba.gfx</code>, <code>slepice.gfx</code>, <code>hero.gfx</code>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/lev_main.png" alt="Hlavní okno LEV Editoru s pozadím back2.gfx, zdmi walls.gfx, entitami a spodním Content Browserem">
+            <figcaption>Obr. 1 — LEV Editor: herní plocha 38 × 20 buněk se žlutým ohraničením, oranžovými logickými zdmi, entitami, hráčem a spodním panelem Obsah gfx</figcaption>
+        </figure>
+
+        <div class="callout file">
+            <div class="callout-title">Jak se do LEV Editoru dostanete (2 způsoby)</div>
+            <ul>
+                <li><strong>1. Přímo ze stromu projektu:</strong> Klikněte na libovolný soubor <code>.lev</code> ve stromu zdrojů (např. v <code>flappy/levels/</code>). Soubor se otevře v prohlížecím režimu — úpravy zapnete klávesou <kbd>Ctrl+E</kbd>.</li>
+                <li><strong>2. Automatický skok z <code>flappy.rom</code> (<a href="rom.html">ROM Editor</a>):</strong> Pokud otevřete scénu <code>flappy.rom</code>, v režimu úprav vyberete konkrétní úroveň a kliknete na <strong>Spustit</strong>, CPal4D Editor <strong>automaticky vyhledá odpovídající <code>.lev</code> soubor ve stromu projektu</strong> (s předností složky <code>flappy/</code> a případného <code>patch*.res</code>), přepne se přímo do LEV Editoru a <strong>rovnou aktivuje Režim úprav</strong>!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/lev_rom_switch.png" alt="Přímý přechod z ROM Editoru (flappy.rom) do LEV Editoru tlačítkem Spustit">
+            <figcaption>Obr. 2 — Přímý vstup z ROM Editoru (flappy.rom): výběr úrovně a kliknutí na Spustit automaticky otevře příslušný .lev soubor rovnou v Režimu úprav</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální vrstvy a překryvy na plátně</strong><span>Co na mapě vidíte</span></div>
+        <table>
+            <tr><th style="width:30%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(255,128,0,0.45);border:1px solid #ff8000;"></span><strong>Oranžové buňky (<code>0</code>)</strong></td>
+                <td><strong>Logické zdi</strong> v kolizní mřížce — při umístění jakékoli zdi z <code>walls.gfx</code> editor automaticky analyzuje neprůhledné pixely obrázku a označí všechny obsazené buňky jako <code>0</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(50,255,50,0.22);border:1px solid #32ff32;"></span><strong>Zelené buňky (<code>1</code>)</strong></td>
+                <td><strong>Logické cesty</strong> — volný průchozí prostor, kam lze umisťovat entity a kudy se pohybuje hráč.</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:transparent;border:2px solid #ffff00;"></span><strong>Žlutý rámeček mapy / výběru</strong></td>
+                <td>Vnější žlutý obdélník ohraničuje přesnou plochu <code>38 × 20</code> buněk; v Edit Módu pak žluté zvýraznění označuje <strong>aktuálně vybranou entitu</strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(0,220,255,0.25);border:2px solid #00dcff;"></span><strong>Tyrkysový kurzor buňky</strong></td>
+                <td>V režimu úprav ukazuje přesnou pozici a velikost aktivního štětce (<code>X × Y</code> buněk) pod myší.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta LEV Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/lev_toolbar.png" alt="Nástrojová lišta LEV Editoru v režimu úprav se všemi 13 tlačítky">
+            <figcaption>Obr. 3 — Nástrojová lišta LEV Editoru: Režim úprav, 7 editačních nástrojů (V, B, E, G, M, I, P), Mřížka, Přichytávání, Obnova, Uložení a RAW</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd> / <kbd>Esc</kbd></td><td>Odemkne všechny nástroje na liště i pravou záložku <strong>Nástroje</strong>. Další stisk nebo <kbd>Esc</kbd> režim úprav ukončí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Na Vrstvě 1 vybere zeď pod kurzorem v Content Browseru; na Vrstvě 2 vybírá a tažením myši přesouvá entity.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1 — Zdi)</em> Kreslí vybraný blok z <code>walls.gfx</code> s nastavenou velikostí štětce (<code>1×1</code> až <code>10×10</code>) a hlídá kolize.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Na Vrstvě 1 maže celé zdi (včetně vícedlaždicových) a vrací buňky na cestu (<code>1</code>); na Vrstvě 2 maže entity (<code>ID &gt;= 100</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1 — Zdi)</em> Vyplní souvislou oblast volné cesty (<code>1</code>) vybraným blokem zdi (algoritmus BFS s kontrolou kolizí).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1 — Zdi)</em> Tažením nakreslí žlutý přerušovaný obdélník a po puštění myši celou oblast vyplní vybranou zdí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td>Nabere ID zdi přímo z mapy pod kurzorem, aktualizuje pole <code>GFX ID</code> a označí příslušnou dlaždici v Content Browseru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Umístit entitu</strong></td><td><kbd>P</kbd></td><td>Automaticky přepne na <strong>Vrstvu 2 (Entity)</strong>. Klikem na volnou cestu vloží vybranou entitu; klikem na existující entitu ji vybere.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(V Edit Módu)</em> Zapne / vypne jemnou bílou mřížku <code>16 × 16 px</code> přes celou plochu mapy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(V Edit Módu)</em> Zapne / vypne přichytávání k buňkám mřížky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td><em>(V Edit Módu)</em> Smaže upravený <code>.lev</code> ze složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td><em>(V Edit Módu)</em> Zakóduje binární <code>.lev</code> do <code>Edit/Edited/</code> (a při změně medailí zároveň aktualizuje <code>cdromek.ini</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.lev</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DETAILNÍ PRŮVODCE VŠEMI NÁSTROJI ===================== -->
+    <section id="tools-detail" data-sec>
+        <h2>Detailní průvodce všemi 7 nástroji (Jak přesně pracují)</h2>
+        <p>
+            Každý tah myší (kreslení, mazání, výplň, obdélník i přesun entity) se zapisuje jako jeden atomický krok do
+            <strong>globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>)</strong>. Pravý klik kdekoliv na plátně v Edit Módu zruší výběr entity.
+        </p>
+
+        <div class="ed-head blue"><strong>1. Kreslení zdí — Štětec (<kbd>B</kbd>), Obdélník (<kbd>M</kbd>), Plechovka (<kbd>G</kbd>), Guma (<kbd>E</kbd>) &amp; Kapátko (<kbd>I</kbd>)</strong><span>Vrstva 1: Zdi (<code>walls.gfx</code>)</span></div>
+        <ul>
+            <li><strong>Výběr dlaždice:</strong> Ve spodním panelu <strong>Obsah gfx</strong> klikněte na libovolný blok z <code>walls.gfx</code> (<code>ID 1 (Fr 0)</code> atd.), nebo jej naberte přímo z mapy pomocí <strong>Kapátka (<kbd>I</kbd>)</strong> či <strong>Výběru (<kbd>V</kbd>)</strong>.</li>
+            <li><strong>Chytrá detekce kolizí a tvarů (<code>GetWallSolidCells</code>):</strong> Mnoho bloků v <code>walls.gfx</code> zabírá více než <code>1 × 1</code> buňku (např. <code>2 × 2</code> nebo nepravidelné rohy). Editor podle neprůhledných pixelů přesně spočítá, které buňky blok zabírá — při kliknutí <strong>Štětcem (<kbd>B</kbd>)</strong> o velikosti <code>1 × 1</code> na neplatné místo (přesah mapy nebo kolize s jinou zdí) zobrazí varování a blok nepoloží.</li>
+            <li><strong>Speciální unikátní bloky (<code>ID 21</code> a <code>ID 37</code>):</strong> Dlaždice <strong><code>ID 21 (Fr 20)</code></strong> a <strong><code>ID 37 (Fr 36)</code></strong> smí být v celé úrovni <strong>pouze jednou</strong>. Pokud je položíte na nové místo, editor automaticky odstraní jejich předchozí výskyt a uvolní pod ním cestu (<code>1</code>).</li>
+            <li><strong>Obdélník (<kbd>M</kbd>) &amp; Plechovka (<kbd>G</kbd>):</strong> <em>Obdélník</em> vykreslí žlutý přerušovaný náhled tažené oblasti a po puštění ji vyplní vybranou zdí. <em>Plechovka</em> kliknutím na libovolnou zelenou buňku cesty (<code>1</code>) rozlije vybraný blok do celé souvislé prázdné oblasti.</li>
+            <li><strong>Guma (<kbd>E</kbd>):</strong> Kliknutím nebo tažením na libovolnou část zdi (včetně vícedlaždicového bloku) odstraní <strong>celý blok zdi najednou</strong> a všechny jeho buňky v logické mřížce vrátí na volnou cestu (<code>1</code>). Podporuje i zvětšenou velikost štětce (<code>X × Y</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/lev_tool_brush_rect.png" alt="Kreslení zdí v LEV Editoru pomocí Štětce a Obdélníku se zobrazenou mřížkou a oranžovými logickými zdmi">
+            <figcaption>Obr. 4 — Kreslení zdí na Vrstvě 1: tyrkysový kurzor štětce, žlutý přerušovaný výběr nástroje Obdélník (M) a automaticky generovaná oranžová kolizní mřížka</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>2. Práce s entitami — Umístit entitu (<kbd>P</kbd>), Výběr (<kbd>V</kbd>) &amp; Guma (<kbd>E</kbd>)</strong><span>Vrstva 2: Entity (<code>ID &gt;= 100</code>)</span></div>
+        <p>
+            Stiskem <strong><kbd>P</kbd></strong> (nebo přepnutím <em>Typu vrstvy</em> na Vrstvu 2) se spodní <strong>Obsah gfx</strong>
+            automaticky přepne na paletu <strong>4 herních entit</strong>:
+            <strong><code>100 - Houba</code></strong>, <strong><code>101 - Skleněná koule</code></strong>,
+            <strong><code>103 - Žába</code></strong> a <strong><code>104 - Slepice</code></strong>.
+        </p>
+        <ul>
+            <li><strong>Vložení nové entity (<kbd>P</kbd>):</strong> Vyberte entitu v Content Browseru nebo v rozbalovacím seznamu <em>Entita</em> a klikněte na volnou zelenou cestu (<code>1</code>). Editor kontroluje reálný rozměr (<em>footprint</em>) entity — <strong>nelze ji položit přes zeď, přes jinou entitu ani mimo mapu</strong>. Pokud v režimu <kbd>P</kbd> kliknete na už existující entitu, nevznikne duplikát, ale entita se vybere pro úpravu.</li>
+            <li><strong>Výběr a přesun (<kbd>V</kbd>):</strong> Kliknutím na entitu ji označíte (<strong>žlutý rámeček</strong>) a zobrazíte její přesné souřadnice v Inspektoru. Tažením levým tlačítkem myši ji můžete plynule přesouvat po mapě.</li>
+            <li><strong>Mazání entit (<kbd>E</kbd> / <kbd>Del</kbd>):</strong> Nástroj <strong>Guma (<kbd>E</kbd>)</strong> na Vrstvě 2 maže entity klikem či tažením (zdí se nedotkne); vybranou entitu lze smazat také klávesou <kbd>Del</kbd> nebo tlačítkem <em>Smazat vybranou entitu</em>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/lev_tool_entities.png" alt="Vrstva 2 Entity v LEV Editoru s vybranou entitou ve žlutém rámečku a paletou 4 entit v Content Browseru">
+            <figcaption>Obr. 5 — Vrstva 2 (Entity): vybraná entita zvýrazněná žlutým rámečkem a spodní Content Browser přepnutý na paletu 4 entit (Houba, Skleněná koule, Žába, Slepice)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZÁLOŽKA NÁSTROJE ===================== -->
+    <section id="layers-panel" data-sec>
+        <h2>Záložka Nástroje (<code>P_LevToolsPage</code>)</h2>
+        <p>
+            Při aktivaci režimu úprav (<kbd>Ctrl+E</kbd>) se pravý panel automaticky přepne na záložku <strong>Nástroje</strong>.
+            Kromě samotného kreslení zde spravujete globální medaile pro Flappy, viditelnost vrstev, přesné souřadnice entit i surovou 6bajtovou hlavičku <code>.lev</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/lev_tools_layer1.png" alt="Záložka Nástroje v LEV Editoru na Vrstvě 1 se správou medailí, vrstvami, velikostí štětce a 6bajtovou hlavičkou">
+            <figcaption>Obr. 6 — Záložka Nástroje (Vrstva 1 — Zdi): aktivní soubor, Medaile po (cdromek.ini), Smazat mapu, nastavení vrstev a štětce a editovatelná 6bajtová hlavička .LEV</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Sekce v záložce Nástroje</th><th>Ovládací prvky a jejich funkce</th></tr>
+            <tr>
+                <td><strong>Správa úrovně</strong></td>
+                <td>
+                    <ul>
+                        <li><strong>Aktivní soubor:</strong> Zobrazuje název aktuálně otevřeného <code>.lev</code> souboru.</li>
+                        <li><strong>Medaile po (Bronzová / Stříbrná / Zlatá, <code>0–99</code>):</strong> Nastavuje prahové hodnoty medailí v sekci <code>[flappy]</code> (klíč <code>medalsafter</code> / <code>med</code>) přímo v souboru <code>cdromek.ini</code> (příp. <code>cdromek_&lt;číslo&gt;.ini</code>). Při uložení (<kbd>Ctrl+S</kbd>) se změna automaticky zapíše do <code>Edit/Edited/</code> i databáze!</li>
+                        <li><strong>Smazat mapu:</strong> Po potvrzení vyčistí celou mřížku na volnou cestu (<code>1</code>) a odstraní všechny zdi i entity (lze vrátit přes <kbd>Ctrl+Z</kbd>).</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Vrstvy a kreslení</strong></td>
+                <td>
+                    <ul>
+                        <li><strong>Typ vrstvy:</strong> Přepíná mezi <em>Vrstva 1: Zdi (mainGfx)</em> a <em>Vrstva 2: Entity</em> (zároveň přepíná spodní <em>Obsah gfx</em> a panel Inspektoru).</li>
+                        <li><strong>GFX ID:</strong> Zobrazuje aktuálně vybranou dlaždici zdi (např. <code>ID 5 (walls.gfx Fr 4)</code>).</li>
+                        <li><strong>Velikost štětce (<code>X</code>, <code>Y</code>: <code>1–10</code>):</strong> Rozměr stopy pro nástroje <em>Štětec</em> (<kbd>B</kbd>) a <em>Guma</em> (<kbd>E</kbd>).</li>
+                        <li><strong>Viditelnost:</strong> Zaškrtávátka <strong>Zobrazit pozadí</strong> (<code>back2.gfx</code>), <strong>Zobrazit zdi</strong> (oranžový logický překryv) a <strong>Zobrazit entity</strong> (entity <code>&gt;= 100</code> a hráč).</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Panel nástrojů (Inspektor entit)</strong></td>
+                <td>
+                    Na Vrstvě 1 zobrazuje nápovědu pro výběr z Content Browseru. Na <strong>Vrstvě 2</strong> zobrazuje <strong>Inspektor a Vkládání entit</strong>:
+                    výběr entity (<code>100</code>, <code>101</code>, <code>103</code>, <code>104</code>), přímé číselné souřadnice <strong>Pozice X (<code>0–37</code>)</strong>
+                    a <strong>Pozice Y (<code>0–19</code>)</strong> vybrané entity a tlačítko <strong>Smazat vybranou entitu</strong>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Soubory a vlastnosti entit (Hlavička)</strong></td>
+                <td>
+                    Vnořený Property Grid <strong><code>Hlavička .LEV (6 bytů)</code></strong> umožňuje ručně upravit všech 6 surových bajtů hlavičky
+                    (<code>Byte 0 – Byte 5</code>, rozsah <code>0–255</code>) a zobrazuje živý <strong>Počet entit</strong>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Zpět do ROM editoru</strong></td>
+                <td>Rychle ukončí Režim úprav LEV Editoru.</td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/lev_tools_layer2.png" alt="Záložka Nástroje v LEV Editoru přepnutá na Vrstvu 2 s Inspektorem a vkládáním entit">
+            <figcaption>Obr. 7 — Záložka Nástroje (Vrstva 2 — Entity): Inspektor a Vkládání entit s výběrem typu, přesnými souřadnicemi X/Y a tlačítkem pro smazání</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Tuning Mapy)</h2>
+        <p>
+            Hlavní záložka <strong>Vlastnosti</strong> slouží k náhledu a jemnému doladění zobrazení mapy (<em>Tuning Mapy</em>) —
+            umožňuje přepnout variantu pozadí z <code>back2.gfx</code>, nezávisle vypnout oranžové zdi či zelené cesty, nastavit vizuální
+            startovní pozici hráče (<code>Hráč Start X / Y</code>) nebo upravit offset a rozměry mřížky pro analýzu nestandardních <code>.lev</code> souborů.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/lev_properties.png" alt="Panel Vlastnosti v LEV Editoru se sekcemi Vlastnosti Levelu a Tuning Mapy">
+            <figcaption>Obr. 8 — Panel Vlastnosti: startovní pozice hráče, přepínače logických zdí/cest, výběr pozadí back2.gfx a parametry ladění mřížky</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd> / <kbd>Esc</kbd></td><td>Zapnout / vypnout Režim úprav LEV (<kbd>Esc</kbd> režim úprav ukončí)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd> / <kbd>P</kbd></td><td><em>(V Edit Módu)</em> Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko / Umístit entitu</td></tr>
+            <tr><td><kbd>Del</kbd></td><td><em>(Vrstva 2 — Entity)</em> Smazat vybranou entitu</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td><em>(V Edit Módu)</em> Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny úpravy mapy, entit, medailí i hlavičky</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit <code>.lev</code> soubor (a případně upravené medaile do <code>cdromek.ini</code>)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.lev</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (<code>0.1× – 15.0×</code> ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan) — mimo Edit Mód funguje i pravé tlačítko</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(mimo Edit Mód)</em></td><td>Jemný posun zarovnání mřížky vůči pozadí (<code>X / Y Posun Mřížky</code>)</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(v Edit Módu)</em></td><td>Zrušit výběr aktuálně označené entity</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.LEV) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.lev</code></h2>
+        <p>
+            Binární soubor úrovně Flappy (<code>.lev</code>) má kompaktní a přímočarou strukturu. Při uložení (<kbd>Ctrl+S</kbd>)
+            <code>LevEncoder</code> automaticky přepočítá 16bitový počet entit v hlavičce a zapíše celý soubor do <code>Edit/Edited/...</code>
+            (starší textové <code>.lev</code> soubory se zobrazují jako čistý text a ukládají se beze změny).
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset (Hex / Dec)</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr>
+                <td><code>0x000 .. 0x005</code><br><small>(0 – 5)</small></td>
+                <td><strong>6 B</strong></td>
+                <td><code>uint8[6]</code></td>
+                <td>
+                    <strong>Hlavička úrovně:</strong><br>
+                    <code>0..1</code> (<code>uint16 LE</code>) celkový počet 3bajtových entit v souboru (aktualizuje se automaticky při uložení);<br>
+                    <code>2..3</code> startovní pozice / parametr X;<br>
+                    <code>4..5</code> startovní pozice / parametr Y.
+                </td>
+            </tr>
+            <tr>
+                <td><code>0x006 .. 0x2FD</code><br><small>(6 – 765)</small></td>
+                <td><strong>760 B</strong><br><small>(<code>38 × 20</code>)</small></td>
+                <td><code>uint8[760]</code></td>
+                <td><strong>Logická kolizní mřížka</strong> řádek po řádku (<code>y * 38 + x</code>): <code>0</code> = pevná zeď, <code>1</code> = volná průchozí cesta.</td>
+            </tr>
+            <tr>
+                <td><code>0x2FE .. EOF</code><br><small>(od 766)</small></td>
+                <td><strong><code>N × 3 B</code></strong></td>
+                <td><code>uint8[3]</code> / entita</td>
+                <td>
+                    <strong>Seznam zdí a entit</strong> — trojice <code>(id, x, y)</code> se souřadnicemi indexovanými od <code>1</code> (<code>x + 1, y + 1</code>):<br>
+                    <code>id &lt; 100</code> = zeď z <code>walls.gfx</code> (snímek <code>id - 1</code>);<br>
+                    <code>id &gt;= 100</code> = herní entita (<code>100</code> Houba, <code>101</code> Skleněná koule, <code>102</code> Koule, <code>103</code> Žába, <code>104</code> Slepice).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) načte minihra Flappy vaše kompletně přepracované bludiště —
+            včetně nových zdí, jejich kolizí, přesunutých či přidaných nepřátel a koulí (<code>Houba</code>, <code>Skleněná koule</code>,
+            <code>Žába</code>, <code>Slepice</code>) i případně upravených limitů pro bronzovou, stříbrnou a zlatou medaili v <code>cdromek.ini</code>.
+        </p>
+    </section>
+
+</body>
+</html>

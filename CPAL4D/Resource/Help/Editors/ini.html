@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - INI Editor (Konfigurace &amp; Minihry)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .node-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>INI Editor (Master konfigurace &amp; Parametry miniher — <code>.ini</code>)</h1>
+        <p>Textový a vizuální editor konfiguračních souborů enginu (např. <code>minihry.ini</code>) — číslovaný editor kódu se zámkem proti nechtěným změnám, plovoucí vyhledávání a automatický 4vrstvý Node Graph</p>
+        <div class="badge-row">
+            <span class="badge blue">Textový editor s číslováním řádků</span>
+            <span class="badge green">Vyhledávání (Ctrl+F)</span>
+            <span class="badge amber">4vrstvý Node Graph (Ctrl+M)</span>
+            <span class="badge purple">Master Config ochrana</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Textový editor</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing-search">Editace, Varování &amp; Vyhledávání</a>
+        <a href="#node-graph">Režim Node Graph (Ctrl+M)</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Struktura souboru (.ini)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & TEXTOVÝ EDITOR ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.ini</code> &amp; Jak funguje textový editor</h2>
+        <p>
+            Soubory <code>.ini</code> (především <code>minihry.ini</code> a další konfigurační skripty) slouží jako
+            <strong>hlavní textová konfigurace (Master Config)</strong> pro minihry, úrovně, herní proměnné a bootovací sekvence enginu.
+            Jedná se o strukturovaný text rozdělený do pojmenovaných sekcí <code>[Sekce]</code> obsahujících dvojice <code>klíč=hodnota</code>
+            a volitelné komentáře (<code>//</code> nebo <code>;</code>).
+        </p>
+        <p>
+            Ve výchozím stavu se soubor otevře v <strong>uzamčeném (Read-Only) textovém editoru</strong> s tmavým motivem,
+            neproporcionálním písmem a postranním <strong>číslováním řádků</strong>. Nemůžete tak omylem přepsat žádný klíč —
+            dokud editor vědomě neodemknete pomocí <kbd>Ctrl+E</kbd>.
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">POZOR: Nesprávná úprava <code>.ini</code> může rozbít nebo shodit celou hru!</div>
+            Soubory <code>.ini</code> řídí klíčové parametry miniher, cesty k souborům i spouštěcí logiku enginu.
+            <strong>Překlep v názvu sekce <code>[Sekce]</code>, smazání povinného klíče, chybějící znak <code>=</code> nebo neplatná cesta</strong>
+            mohou způsobit okamžitý pád hry při startu nebo při spuštění dané minihry.
+            <ul>
+                <li>Upravujte pouze hodnoty, u kterých přesně víte, co dělají — pro většinu miniher raději použijte jejich <strong>dedikované vizuální editory v ROM Editoru</strong>, které do <code>.ini</code> zapisují bezpečně a automaticky.</li>
+                <li>Pokud se hra po úpravě nespustí, kdykoliv soubor vraťte do původního stavu tlačítkem <strong>Obnovit originál</strong> (<kbd>Ctrl+Alt+R</kbd>).</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/ini_main.png" alt="Hlavní okno INI Editoru s číslovaným textovým editorem kódu">
+            <figcaption>Obr. 1 — INI Editor: textový editor s číslováním řádků a přehledným zobrazením sekcí [Sekce] a párů klíč=hodnota</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta INI Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/ini_toolbar.png" alt="Nástrojová lišta INI Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta INI Editoru (odemknout úpravy, vyhledat, Node Graph, obnova originálu a uložení)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Po potvrzení bezpečnostního varování odemkne textový editor pro psaní (pokud je otevřen Node Graph, automaticky se přepne zpět na text). Další stisk editor opět uzamkne.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/search.svg" alt=""></td><td><strong>Vyhledat</strong></td><td><kbd>Ctrl+F</kbd></td><td><em>(Pouze v textovém režimu)</em> Otevře plovoucí vyhledávací dialog sdílený s TXF Editorem (tlačítko svítí modře po dobu otevření okna).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/node_graph.svg" alt=""></td><td><strong>Node Graph</strong></td><td><kbd>Ctrl+M</kbd></td><td>Přepne mezi textovým editorem a vizuálním 4vrstvým <strong>Node Graphem</strong> (pouze pro čtení — vyžaduje uzamčený textový editor).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.ini</code> ze složky <code>Edit/Edited/</code> a načte původní soubor ze hry.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží aktuální text do SQLite databáze i fyzického <code>.ini</code> souboru v <code>Edit/Edited/</code> a zapíše uložení do globální historie.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== EDITACE, VAROVÁNÍ & VYHLEDÁVÁNÍ ===================== -->
+    <section id="editing-search" data-sec>
+        <h2>Odemknutí úprav &amp; Plovoucí vyhledávání (<kbd>Ctrl+F</kbd>)</h2>
+
+        <div class="ed-head amber"><strong>1. Bezpečnostní varování &amp; Historie uložení (<kbd>Ctrl+E</kbd> / <kbd>Ctrl+S</kbd>)</strong><span>Ochrana proti nechtěným zásahům</span></div>
+        <p>
+            Při každém pokusu o odemknutí textového editoru (<kbd>Ctrl+E</kbd>) zobrazí aplikace <strong>Master Config Varování</strong>.
+            Teprve po kliknutí na <strong>Ano</strong> se objeví bílý textový kurzor a můžete soubor upravovat.
+            Uvnitř textového pole funguje standardní lokální zpět/vpřed, zatímco každé <strong>uložení (<kbd>Ctrl+S</kbd>)</strong>
+            vytvoří samostatný záchytný bod v globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>), který v případě potřeby vrátí zpět celý soubor i záznam v databázi.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ini_warning.png" alt="Master Config Varování při odemykání INI Editoru">
+            <figcaption>Obr. 3 — Master Config Varování (Ctrl+E): bezpečnostní potvrzení před odemknutím přímé editace souboru .ini</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>2. Plovoucí vyhledávací dialog (<kbd>Ctrl+F</kbd>)</strong><span>Rychlá navigace v rozsáhlých konfiguracích</span></div>
+        <p>
+            INI Editor využívá stejný plovoucí vyhledávací dialog jako <a href="txf.html">TXF Editor</a> (funguje v uzamčeném i odemčeném textovém režimu;
+            v režimu Node Graph je tlačítko automaticky deaktivováno). Pokud máte před stiskem <kbd>Ctrl+F</kbd> v textu označené slovo,
+            automaticky se předvyplní do vyhledávacího pole.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ini_search.png" alt="Plovoucí vyhledávací dialog Vyhledat v INI Editoru se seznamem nalezených řádků">
+            <figcaption>Obr. 4 — Plovoucí okno Vyhledat (Ctrl+F): přepínač směru, tlačítka Najít další / Najít vše a klikací seznam shod s čísly řádků</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>Najít další (<kbd>Enter</kbd>):</strong> Krokuje po jednotlivých výskytech zvoleným směrem (<code>Nahoru</code> / <code>Dolů</code> / <code>Oba</code>) a na konci souboru plynule přejde zpět na začátek.</li>
+            <li><strong>Najít vše:</strong> Vypíše všechny shody v celém souboru do spodního seznamu ve formátu <code>Řádek N: obsah řádku…</code>. <strong>Kliknutím na výsledek</strong> editor okamžitě skočí na přesnou pozici v textu a shodu označí.</li>
+            <li><strong>Zavření okna:</strong> Kdykoliv klávesou <kbd>Esc</kbd> nebo křížkem (při přepnutí do Node Graphu se okno zavře samo).</li>
+        </ul>
+    </section>
+
+    <!-- ===================== NODE GRAPH ===================== -->
+    <section id="node-graph" data-sec>
+        <h2>Režim Node Graph (<kbd>Ctrl+M</kbd>)</h2>
+        <p>
+            Stiskem <kbd>Ctrl+M</kbd> (nebo tlačítkem <strong>Node Graph</strong>) přepnete textový soubor do přehledného
+            <strong>4vrstvého vizuálního grafu</strong>. Graf slouží <strong>pouze pro čtení a analýzu struktury</strong> —
+            pokud máte textový editor odemčený, aplikace vás nejprve vyzve k jeho uzamčení (<kbd>Ctrl+E</kbd>).
+        </p>
+        <p>
+            Editor při stavbě grafu používá <strong>chytré seskupování klíčů</strong>: pokud se v jedné sekci opakují očíslované klíče
+            se stejným prefixem (např. <code>box1, box2, box3…</code> nebo <code>level1, level2…</code>), automaticky je oddělí do samostatného
+            tyrkysového pod-uzlu <code>Skupina: [prefix]</code>, aby hlavní modrý uzel zůstal přehledný.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ini_node_graph.png" alt="4vrstvý Node Graph v INI Editoru se sekcemi a seskupenými pod-uzly">
+            <figcaption>Obr. 5 — Režim Node Graph (Ctrl+M): automaticky rozkreslená hierarchie od Master Config Start přes jednotlivé sekce a skupiny klíčů až po Master Config End</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Barevná legenda 4vrstvého Node Graphu</strong><span>Zleva doprava</span></div>
+        <table>
+            <tr><th style="width:28%;">Typ uzlu</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3ca064;"></span><strong>Master Config Start (Zelený)</strong></td>
+                <td>Kořenový uzel zobrazující celkový počet nalezených <code>[Sekcí]</code> v souboru.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#c87832;"></span><strong>[Sekce] (Oranžový)</strong></td>
+                <td>Vstupní uzel každé jednotlivé INI sekce s počtem všech jejích klíčů.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3c78c8;"></span><strong>Základní nastavení (Modrý)</strong></td>
+                <td>Jednotlivé unikátní páry <code>klíč = hodnota</code> v rámci dané sekce.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#32a08c;"></span><strong>Skupina: [prefix] (Tyrkysový)</strong></td>
+                <td>Automaticky seskupená pole opakujících se / očíslovaných klíčů (např. <code>[box]</code>, <code>[level]</code>, <code>[item]</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#9650c8;"></span><strong>Konec: Sekce (Fialový)</strong></td>
+                <td>Slučuje všechny pod-uzly dané sekce zpět do jednoho výstupu.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#c83232;"></span><strong>Master Config End (Červený)</strong></td>
+                <td>Koncový uzel celé konfigurace.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            INI Editor nepoužívá záložku Nástroje — pravý panel <strong>Vlastnosti</strong> poskytuje rychlý přehled o souboru
+            (název, velikost v bajtech, počet sekcí) a kompletní rozbalovací strom všech naparsovaných sekcí
+            <strong><code>[Sekce] (N klíčů)</code></strong> (ve výchozím stavu sbalených, pouze pro čtení).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ini_properties.png" alt="Panel Vlastnosti v INI Editoru se strukturou sekcí a klíčů">
+            <figcaption>Obr. 6 — Panel Vlastnosti: základní info o souboru .ini a rozbalovací rejstřík všech sekcí a jejich klíčů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Odemknout / uzamknout textový editor (při odemknutí zobrazí bezpečnostní varování)</td></tr>
+            <tr><td><kbd>Ctrl+F</kbd></td><td><em>(Textový režim)</em> Otevřít plovoucí vyhledávací dialog <strong>Vyhledat</strong></td></tr>
+            <tr><td><kbd>Ctrl+M</kbd></td><td>Přepnout mezi textovým editorem a <strong>Node Graphem</strong> (vyžaduje uzamčený editor)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a fyzického <code>.ini</code> souboru</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.ini</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro uložené verze souboru</td></tr>
+            <tr><td><strong>Kolečko myši</strong> <em>(Node Graph)</em></td><td>Přiblížení / oddálení grafu ke kurzoru</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong> <em>(Node Graph)</em></td><td>Volný posun kamery v grafu (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení na uzlu</strong> <em>(Node Graph)</em></td><td>Přesun vybraného uzlu v grafu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== STRUKTURA SOUBORU (.INI) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Struktura <code>.ini</code></h2>
+        <p>
+            Na rozdíl od binárních formátů enginu je <code>.ini</code> <strong>čistý textový soubor</strong> (uložený beze ztráty
+            původního formátování a komentářů). Při uložení (<kbd>Ctrl+S</kbd>) se celý text zapíše do databázové tabulky
+            <code>IniModifications</code> a fyzicky do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:24%;">Syntaktický prvek</th><th>Význam</th></tr>
+            <tr><td><code>[NazevSekce]</code></td><td>Hlavička sekce — sdružuje parametry pro konkrétní minihru, úroveň nebo modul enginu.</td></tr>
+            <tr><td><code>klic=hodnota</code></td><td>Konkrétní konfigurační parametr. Mezery kolem znaku <code>=</code> parser při čtení ignoruje.</td></tr>
+            <tr><td><code>// komentář</code> nebo <code>; komentář</code></td><td>Poznámky vývojářů — engine i parser je při čtení přeskakují a editor je při ukládání zachovává.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) načítá hra upravené hodnoty přímo při spuštění příslušných modulů
+            a miniher. Správná úprava umožňuje doladit obtížnost, časy, cesty k úrovním či chování miniher; chybná syntaxe nebo
+            neplatná hodnota však může způsobit pád hry nebo nefunkčnost konkrétní minihry.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - ITM Editor (Předměty v inventáři)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .node-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>ITM Editor (Databáze předmětů v inventáři — <code>.itm</code>)</h1>
+        <p>Editor herních předmětů (<code>items.itm</code>) — propojení ID předmětů s ikonami ze zdrojového <code>.gfx</code>, kurzory z <code>cursors.crs</code> a akčními ID, včetně interaktivního Blueprint grafu a živých náhledů</p>
+        <div class="badge-row">
+            <span class="badge blue">Napojeno na cursors.crs &amp; .gfx</span>
+            <span class="badge green">Blueprint Node Graph + Náhledy</span>
+            <span class="badge amber">Dialog Přidat / Upravit (Ctrl+E / Ctrl+N)</span>
+            <span class="badge purple">40-Byte záznam předmětu</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Propojení souborů</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#dialog">Dialog Přidat / Upravit předmět</a>
+        <a href="#graph-properties">Node Graph, Vlastnosti &amp; Obsah GFX</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.itm)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PROPOJENÍ SOUBORŮ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.itm</code> &amp; Na jaké soubory je navázán</h2>
+        <p>
+            Soubor <code>.itm</code> (typicky <code>items.itm</code>) je <strong>centrální databáze všech sebratelných předmětů v inventáři</strong>.
+            Pro každé <strong>ID předmětu</strong> definuje, jakou ikonou se zobrazí v horní liště inventáře, jaký kurzor myši se zobrazí po jeho
+            sebrání a na jaká akční/textová ID je předmět napojen.
+        </p>
+        <p>
+            Pracovní plocha je rozdělena na <strong>levý virtuální seznam předmětů</strong> (6 sloupců: <code>ID</code>, <code>Nezn1</code>,
+            <code>Kurzor (CRS)</code>, <code>Ikona (GFX)</code>, <code>Akce 1</code>, <code>Akce 2</code>) a <strong>pravý Blueprint Node Graph</strong>,
+            který pro vybraný předmět vykreslí přehledovou mapu vazeb včetně obou grafických náhledů. Upravené nebo nově přidané řádky jsou v tabulce
+            zvýrazněny <strong>modrozeleným (tyrkysovým) podbarvením</strong>.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Přímá vazba <code>.itm</code> na soubory <code>cursors.crs</code> a zdrojový <code>.gfx</code></div>
+            Soubor <code>.itm</code> sám neobsahuje žádnou grafiku — při otevření editor automaticky načítá a propojuje dva klíčové soubory:
+            <ul>
+                <li><strong><a href="crs.html"><code>cursors.crs</code></a> (Kurzory myši):</strong> Pole <strong>Kurzor (CRS)</strong> (<code>frame1</code>) neodkazuje přímo na snímek, ale na <strong>ID kurzoru v souboru <code>cursors.crs</code></strong>! Editor soubor <code>cursors.crs</code> na pozadí automaticky dekóduje, najde odpovídající kurzor a vykreslí jeho grafiku z kurzorového <code>.gfx</code>.</li>
+                <li><strong>Zdrojový <a href="gfx.html"><code>.gfx</code></a> (Ikony inventáře):</strong> Cesta ke grafice ikon je zapsána přímo v hlavičce <code>.itm</code> (offset <code>0x14</code>). Pole <strong>Ikona (GFX)</strong> (<code>frame2</code>) je přímý index snímku v tomto <code>.gfx</code> souboru (všechny dostupné ikony vidíte dole v panelu <strong>Obsah gfx</strong>).</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/itm_main.png" alt="Hlavní okno ITM Editoru se seznamem předmětů vlevo, Blueprint grafem vpravo a náhledy ikon v Obsahu GFX dole">
+            <figcaption>Obr. 1 — ITM Editor: vlevo seznam předmětů (upravené řádky modře), vpravo Blueprint graf s živými náhledy kurzoru (CRS) i ikony (GFX) a dole Obsah gfx</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta ITM Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/itm_toolbar.png" alt="Nástrojová lišta ITM Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta ITM Editoru (upravit předmět, přidat předmět, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Upravit vybraný předmět</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře editační dialog pro aktuálně vybraný řádek v tabulce (tlačítko svítí modře po dobu otevření dialogu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat nový předmět</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vytvoření zcela nového záznamu předmětu (výchozí hodnoty ID <code>0</code>, vazby <code>-1</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.itm</code> ze složky <code>Edit/Edited/</code> a načte původní herní databázi předmětů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží upravené záznamy do SQLite databáze a zakóduje fyzický <code>.itm</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.itm</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DIALOG PŘIDAT / UPRAVIT PŘEDMĚT ===================== -->
+    <section id="dialog" data-sec>
+        <h2>Dialog Přidat / Upravit předmět (<kbd>Ctrl+N</kbd> / <kbd>Ctrl+E</kbd>)</h2>
+        <p>
+            Veškeré parametry předmětu se upravují přes modální dialog. Po potvrzení se změna okamžitě zapíše do globální historie
+            (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>), přebarví řádek v tabulce na modrozelenou, přegeneruje uzel v Blueprint grafu
+            a zaktualizuje panel <strong>Vlastnosti</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/itm_dialog.png" alt="Dialog Upravit / Vytvořit záznam v ITM Editoru s tlačítky pro náhled CRS a GFX">
+            <figcaption>Obr. 3 — Dialog úpravy / přidání ITM záznamu: ID předmětu, parametr, ID kurzoru (CRS) a ikony (GFX) s tlačítky náhledu a obě akční ID</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Detailní popis polí v dialogu</strong><span>Hodnota <code>-1</code> = nepřiřazeno</span></div>
+        <table>
+            <tr><th style="width:28%;">Pole / Tlačítko</th><th>Rozsah</th><th>Význam a funkce</th></tr>
+            <tr>
+                <td><strong>ID předmětu</strong></td>
+                <td><code>0 – 9999</code></td>
+                <td>Unikátní identifikátor předmětu, pod kterým s ním pracují herní skripty (přidání/odebrání z inventáře, kombinace).</td>
+            </tr>
+            <tr>
+                <td><strong>Param / Neznámé 1 (<code>unk1</code>)</strong></td>
+                <td><code>-1 – 9999</code></td>
+                <td>Interní typový parametr / příznak předmětu (obvykle <code>0</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Kurzor — CRS ID (<code>frame1</code>)</strong> + <em>Náhled</em></td>
+                <td><code>-1 – 9999</code></td>
+                <td>ID kurzoru ze souboru <a href="crs.html"><code>cursors.crs</code></a>, který se zobrazí při držení předmětu na myši. Tlačítko <strong>Náhled</strong> otevře <code>2×</code> zvětšené okno s přesným obrázkem kurzoru.</td>
+            </tr>
+            <tr>
+                <td><strong>Ikona — GFX ID (<code>frame2</code>)</strong> + <em>Náhled</em></td>
+                <td><code>-1 – 9999</code></td>
+                <td>Index snímku ikony uvnitř zdrojového <a href="gfx.html"><code>.gfx</code></a> souboru (shodný s číslem v závorce <code>[N]</code> ve spodním panelu <em>Obsah gfx</em>). Tlačítko <strong>Náhled</strong> zobrazí <code>2×</code> zvětšenou ikonu.</td>
+            </tr>
+            <tr>
+                <td><strong>Akce 1 / Akce 2 (<code>actionId1</code>, <code>actionId2</code>)</strong></td>
+                <td><code>-1 – 9999</code></td>
+                <td>Číselné odkazy na herní akce / textové hlášky spojené s předmětem (např. popis při prohlédnutí nebo použití).</td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/itm_dialog_preview.png" alt="Okno 2x zvětšeného náhledu ikony GFX nebo kurzoru CRS spuštěné z dialogu ITM">
+            <figcaption>Obr. 4 — Okno náhledu (2× zvětšeno bez rozmazání) spuštěné tlačítkem Náhled u CRS Kurzoru nebo GFX Ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== NODE GRAPH, VLASTNOSTI & OBSAH GFX ===================== -->
+    <section id="graph-properties" data-sec>
+        <h2>Blueprint Node Graph, Panel Vlastnosti &amp; Obsah GFX</h2>
+
+        <div class="ed-head green"><strong>Blueprint Node Graph (Pravý panel)</strong><span>4 propojené uzly pro vybraný předmět</span></div>
+        <p>
+            Pro každý vybraný předmět v levé tabulce se vpravo zobrazí přehledný řetězec 4 uzlů (vlastní rozmístění uzlů si editor pamatuje
+            pro každé ID po dobu otevření souboru):
+        </p>
+        <table>
+            <tr><th style="width:28%;">Uzel v grafu</th><th>Co zobrazuje</th></tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3ca064;"></span><strong>Vstup (Zelený)</strong></td>
+                <td><code>ID Předmětu</code> a <code>Typ (Neznámé 1)</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3c78c8;"></span><strong>GFX Náhled (Modrý)</strong></td>
+                <td>Zobrazuje <code>ID Kurzoru (CRS)</code> a <code>ID Ikony (GFX)</code> a pod nimi dva tmavé <code>60 × 60 px</code> boxy s živými náhledy: <strong>vlevo kurzor z <code>cursors.crs</code></strong>, <strong>vpravo ikona z <code>.gfx</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#9650c8;"></span><strong>Napojení Akcí (Fialový)</strong></td>
+                <td><code>ID Akce 1</code> a <code>ID Akce 2</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#c85050;"></span><strong>Výstup (Červený)</strong></td>
+                <td>Koncový uzel <em>Vykreslení ikon</em>.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti &amp; Spodní panel Obsah GFX</strong><span>Rychlé proklikání na ikony</span></div>
+        <p>
+            ITM Editor nepoužívá záložku Nástroje — pravý panel <strong>Vlastnosti</strong> obsahuje souhrn souboru a sbalený seznam všech
+            předmětů (<code>Předmět ID: X</code>). Kliknutím na libovolnou položku v kategorii předmětu se na ni automaticky skočí v tabulce i v grafu;
+            <strong>kliknutím na řádek <code>Ikona (GFX ID)</code></strong> navíc editor okamžitě vybere a posune spodní panel
+            <strong>Obsah gfx</strong> přesně na odpovídající miniaturu ikony!
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/itm_properties.png" alt="Panel Vlastnosti v ITM Editoru s rozbaleným předmětem a propojením na Obsah GFX">
+            <figcaption>Obr. 5 — Panel Vlastnosti: počet předmětů a rozbalená položka Předmět ID (kliknutí na Ikona GFX ID skočí na miniaturu v Obsahu gfx)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít dialog <strong>Upravit předmět</strong> pro aktuálně vybraný řádek</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Vytvořit nový Itm záznam</strong></td></tr>
+            <tr><td><kbd>F</kbd> <em>(v Node Graphu)</em></td><td>Vycentrovat a přizpůsobit pohled grafu na všechny uzly (<em>Auto-Fit</em>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) — podporuje úpravy, přidání i posuny uzlů v grafu</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit upravené předměty do DB a zakódovat <code>.itm</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.itm</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong> <em>(v Node Graphu)</em></td><td>Přiblížení / oddálení grafu (0.2× – 3.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery v grafu (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(v Node Graphu)</em></td><td>Přesun uzlů; na prázdném místě = obdélníkový výběr (<em>Marquee</em>)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.ITM) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.itm</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor všechny upravené záznamy do projektové databáze (tabulka <code>ItmModifications</code>)
+            a <code>ItmEncoder</code> vygeneruje kompletní binární soubor do <code>Edit/Edited/...</code> se 148bajtovou hlavičkou
+            a 40bajtovými bloky pro každý předmět.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x0F</code></td><td>16 B</td><td><code>char[16]</code></td><td>Textová signatura hlavičky souboru <code>.itm</code>.</td></tr>
+            <tr><td><code>0x10 .. 0x13</code></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet záznamů předmětů v souboru (<code>itemCount</code>).</td></tr>
+            <tr><td><code>0x14 .. 0x53</code></td><td>64 B</td><td><code>char[64]</code></td><td>Relativní cesta ke zdrojovému souboru <strong><code>.gfx</code></strong> s ikonami předmětů do inventáře.</td></tr>
+            <tr><td><code>0x54 .. 0x93</code></td><td>64 B</td><td><code>char[64]</code></td><td>Název souvisejícího archivu / skriptu <code>.res</code>.</td></tr>
+            <tr>
+                <td><strong>Záznam předmětu</strong> (<code>× N</code>)<br><small>od offsetu <code>0x94</code></small></td>
+                <td><strong>40 B</strong> / předmět</td>
+                <td><code>int32[10]</code></td>
+                <td>
+                    <code>+0x00</code> <code>id</code> (ID předmětu);<br>
+                    <code>+0x04</code> <code>unk1</code> (interní parametr / typ);<br>
+                    <code>+0x08</code> <code>frame1</code> (<strong>CRS ID kurzoru</strong> z <code>cursors.crs</code>);<br>
+                    <code>+0x0C</code> <code>frame2</code> (<strong>GFX index ikony</strong> ze zdrojového <code>.gfx</code>);<br>
+                    <code>+0x10</code> <code>actionId1</code> (ID akce / textu 1);<br>
+                    <code>+0x14</code> <code>actionId2</code> (ID akce / textu 2);<br>
+                    <code>+0x18 .. +0x27</code> <code>unk3..unk6</code> (4× <code>int32</code> padding, obvykle <code>-1</code>).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravenou databázi předmětů při zobrazení inventáře
+            i při manipulaci s předměty: můžete libovolnému předmětu vyměnit jeho ikonu v inventáři (<code>frame2</code>),
+            změnit kurzor při jeho držení (<code>frame1</code> navázaný na <a href="crs.html"><code>cursors.crs</code></a>),
+            přepojit jeho akční/textová ID nebo zaregistrovat zcela nový předmět pro vlastní modifikaci.
+        </p>
+    </section>
+
+</body>
+</html>

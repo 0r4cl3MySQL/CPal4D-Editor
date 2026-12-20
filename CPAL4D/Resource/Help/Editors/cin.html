@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - CIN Editor (Boot konfigurace enginu)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .node-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>CIN Editor (Boot konfigurace enginu — <code>.cin</code>)</h1>
+        <p>Technický editor hlavního inicializačního souboru enginu CPal2D — grafický režim (rozlišení, barevná hloubka), formát zvukového mixeru, klíč v registrech Windows, titulek okna a tabulka globálních závislostí</p>
+        <div class="badge-row">
+            <span class="badge blue">Boot Blueprint Graph</span>
+            <span class="badge green">Video &amp; Audio inicializace</span>
+            <span class="badge amber">Globální závislosti enginu</span>
+            <span class="badge purple">300 B pevná hlavička + datové pole</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Boot graf</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#dialog">Dialog úpravy konfigurace</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.cin)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & BOOT GRAF ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.cin</code> &amp; Jak funguje Boot graf</h2>
+        <p>
+            Soubor <code>.cin</code> je <strong>nízkoúrovňový bootovací konfigurační soubor jádra enginu</strong>.
+            Hra jej čte jako úplně první krok ještě před spuštěním hlavní smyčky — nastavuje podle něj
+            <strong>DirectDraw / grafický režim</strong> (šířka, výška, barevná hloubka v bitech),
+            <strong>parametry zvukového zařízení</strong> (vzorkovací frekvence, bitová hloubka, počet kanálů),
+            <strong>identitu aplikace</strong> (název hry, titulek okna, cesta v registrech Windows pro ukládání nastavení)
+            a <strong>seznam globálních systémových souborů</strong>, které musí engine při startu povinně načíst
+            (např. <code>items.itm</code>, <code>options.mnu</code>, <code>cursors.crs</code>, <code>fonts.fti</code>, <code>texts.txf</code> či <code>desktop.dsk</code>).
+        </p>
+        <p>
+            Editor vizualizuje celý startovací řetězec jako přehledný <strong>4uzlový Blueprint graf</strong> vycentrovaný na plátno.
+            Uzly lze volně přeskupovat myší (včetně podpory Undo/Redo) pro lepší čitelnost při kontrole závislostí.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/cin_main.png" alt="Hlavní okno CIN Editoru se 4uzlovým Blueprint grafem bootovací konfigurace enginu">
+            <figcaption>Obr. 1 — CIN Editor: 4uzlový bootovací graf (Vstup → Systémové parametry → Globální závislosti → Výstup)</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda uzlů v Boot grafu</strong><span>Pořadí inicializace enginu</span></div>
+        <table>
+            <tr><th style="width:28%;">Uzel v grafu</th><th>Co zobrazuje</th></tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3ca064;"></span><strong>Vstup (Zelený)</strong></td>
+                <td>Verze / signatura hlavičky enginu (<code>Zdroj</code>) a interní <strong>Název hry</strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3c78c8;"></span><strong>Systémové parametry (Modrý)</strong></td>
+                <td>Konfigurace obrazu (<code>Šířka × Výška, BPP</code>), zvuku (<code>Hz, bit, kanály</code>), neměnný <strong>Digitální podpis</strong> (<code>magicString</code>), <strong>Okenní titulek</strong> a <strong>Registry cesta</strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#9650c8;"></span><strong>Globální závislost: soubory (Fialový)</strong></td>
+                <td>Seznam všech povinných systémových souborů nalezených heuristickým skenerem v datové sekci od offsetu <code>0x12C</code> (<code>.itm</code>, <code>.mnu</code>, <code>.txf</code>, <code>.crs</code>, <code>.dsk</code>, <code>.fti</code>, <code>.pa</code>, <code>.ani</code>, <code>.spr</code>, <code>.txt</code>, <code>.res</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#c85050;"></span><strong>Výstup (Červený)</strong></td>
+                <td>Koncový uzel <em>Načtení hry</em> — předání řízení do hlavní smyčky enginu.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta CIN Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/cin_toolbar.png" alt="Nástrojová lišta CIN Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta CIN Editoru (upravit konfiguraci, obnova originálu, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Upravit konfiguraci</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře editační dialog pro změnu bootovacích parametrů enginu (tlačítko svítí modře po dobu otevření dialogu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.cin</code> z <code>Edit/Edited/</code> a obnoví původní boot konfiguraci.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží změny do SQLite databáze a zakóduje fyzický <code>.cin</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.cin</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DIALOG ÚPRAVY KONFIGURACE ===================== -->
+    <section id="dialog" data-sec>
+        <h2>Dialog úpravy boot konfigurace (<kbd>Ctrl+E</kbd>)</h2>
+        <p>
+            Veškeré parametry souboru <code>.cin</code> se upravují na jednom místě v editačním dialogu. Po potvrzení se změna
+            zapíše do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>) a okamžitě se přegeneruje Blueprint graf i pravý panel <strong>Vlastnosti</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/cin_dialog.png" alt="Dialog úpravy boot konfigurace v CIN Editoru s parametry obrazu, zvuku, registrů a seznamem závislostí">
+            <figcaption>Obr. 3 — Dialog úpravy CIN konfigurace: identita aplikace, rozlišení a barevná hloubka, parametry zvukového mixeru a seznam globálních závislostí</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Detailní technický popis parametrů</strong><span>Limity a chování enginu</span></div>
+        <table>
+            <tr><th style="width:28%;">Parametr</th><th>Technický význam a doporučené hodnoty</th></tr>
+            <tr>
+                <td><strong>Registry cesta (<code>regKey</code>)</strong></td>
+                <td>Cesta v registrech Windows (max. <strong>63 znaků</strong>), kam hra ukládá uživatelské nastavení (hlasitost, postup). Změnou lze izolovat vlastní mod od původní instalace hry.</td>
+            </tr>
+            <tr>
+                <td><strong>Název hry &amp; Okenní titulek</strong></td>
+                <td>Interní název aplikace (<code>gameName</code>) a text zobrazovaný v záhlaví okna Windows a na hlavním panelu (<code>windowTitle</code>), každý max. <strong>63 znaků</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Rozlišení (<code>Šířka × Výška</code>)</strong></td>
+                <td>Cílové rozlišení DirectDraw / okna enginu (originálně <code>800 × 600</code> nebo <code>640 × 480</code>). <em>Pozor: 2D pozadí místností (<code>.rom</code>) a pevné souřadnice UI (<code>.mnu</code> / <code>.dsk</code>) jsou navrženy pro původní rozlišení.</em></td>
+            </tr>
+            <tr>
+                <td><strong>Barevná hloubka (<code>BPP</code>)</strong></td>
+                <td>Počet bitů na pixel (typicky <strong><code>16</code></strong> nebo <strong><code>32</code></strong> bitů). Musí být podporováno grafickým režimem / DirectDraw wrapperem.</td>
+            </tr>
+            <tr>
+                <td><strong>Zvuk: Kanály, Frekvence, Bity</strong></td>
+                <td>
+                    Inicializační parametry zvukového mixeru (PCM):
+                    <ul>
+                        <li><strong>Kanály:</strong> <code>1</code> (Mono) nebo <code>2</code> (Stereo).</li>
+                        <li><strong>Vzorkovací frekvence:</strong> typicky <code>22050 Hz</code> nebo <code>44100 Hz</code>.</li>
+                        <li><strong>Bitová hloubka:</strong> <code>8</code> nebo <code>16</code> bitů na vzorek.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Globální závislosti (<code>Přidat</code> / <code>Odebrat</code>)</strong></td>
+                <td>
+                    Tlačítko <strong>Přidat</strong> otevře chytrý výběr souboru v rozbaleném projektu — automaticky ořízne absolutní cestu na relativní tvar,
+                    převede lomítka na <strong>zpětná lomítka (<code>\</code>)</strong> vyžadovaná enginem CPal a ohlídá limit <strong>63 znaků</strong>.
+                </td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Technická poznámka k poli závislostí (offset <code>0x12C+</code>)</div>
+            Při binárním exportu (<code>CinEncoder</code>) se bezpečně zapisují upravené textové bloky (<code>regKey</code>, <code>gameName</code>,
+            <code>windowTitle</code>) a všech 7 systémových integerů (rozlišení, BPP, zvuk). Kompletní surové pole závislostí od offsetu
+            <strong><code>300 (0x12C)</code></strong> se však do binárního <code>.cin</code> zapisuje <strong>1:1 v původní podobě</strong>,
+            aby nedošlo k posunu interních struktur a pádu enginu při bootu (úpravy seznamu závislostí se evidují v projektové databázi).
+        </div>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            CIN Editor nepoužívá záložku Nástroje — pravý panel <strong>Vlastnosti</strong> slouží jako přehledný technický souhrn
+            (pouze pro čtení) rozdělený do tří sekcí: <strong>Základní Boot Vlastnosti</strong>, <strong>Zobrazení a Zvuk</strong>
+            a kompletní číslovaný výpis <strong>Globální závislosti (Soubory)</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/cin_properties.png" alt="Panel Vlastnosti v CIN Editoru se základními boot vlastnostmi, zobrazením/zvukem a seznamem závislostí">
+            <figcaption>Obr. 4 — Panel Vlastnosti: verze enginu, cesta v registrech, rozlišení, parametry zvuku a výpis všech globálních závislostí</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít dialog <strong>Úprava boot konfigurace</strong></td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) — podporuje změny konfigurace i posuny uzlů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat <code>.cin</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.cin</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení Boot grafu ke kurzoru</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery v grafu (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení na uzlu</strong></td><td>Přesun vybraného uzlu v grafu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.CIN) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.cin</code></h2>
+        <p>
+            Soubor <code>.cin</code> má pevnou <strong>300bajtovou inicializační hlavičku</strong> (<code>0x000 – 0x12B</code>)
+            následovanou binárním polem globálních souborových závislostí. Při zápisu <code>CinEncoder</code> před kopírováním
+            vynuluje 64bajtové textové buffery (čímž odstraní případný paměťový odpad z původních vývojářských nástrojů)
+            a zachová přesné zarovnání na offsetu <code>272</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset (Hex / Dec)</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x000 .. 0x00D</code><br><small>(0 – 13)</small></td><td>14 B</td><td><code>char[14]</code></td><td>Signatura / verze enginu (<code>rawHeader</code>, zachována 1:1).</td></tr>
+            <tr><td><code>0x00E .. 0x04D</code><br><small>(14 – 77)</small></td><td>64 B</td><td><code>char[64]</code></td><td><code>regKey</code> — cesta klíče v registrech Windows (max. 63 znaků + <code>\0</code>).</td></tr>
+            <tr><td><code>0x04E .. 0x08D</code><br><small>(78 – 141)</small></td><td>64 B</td><td><code>char[64]</code></td><td><code>gameName</code> — interní název hry (max. 63 znaků + <code>\0</code>).</td></tr>
+            <tr><td><code>0x08E .. 0x0CD</code><br><small>(142 – 205)</small></td><td>64 B</td><td><code>char[64]</code></td><td><code>windowTitle</code> — titulek okna aplikace (max. 63 znaků + <code>\0</code>).</td></tr>
+            <tr><td><code>0x0CE .. 0x10D</code><br><small>(206 – 269)</small></td><td>64 B</td><td><code>char[64]</code></td><td><code>magicString</code> — digitální podpis / interní identifikátor enginu (zachován 1:1).</td></tr>
+            <tr><td><code>0x10E .. 0x10F</code><br><small>(270 – 271)</small></td><td>2 B</td><td><code>uint16</code></td><td>Zarovnávací padding (<code>0x0000</code>) na 4bajtovou hranici (offset 272).</td></tr>
+            <tr><td><code>0x110</code> <small>(272)</small></td><td>4 B</td><td><code>int32</code></td><td><code>memoryLimit</code> — interní paměťový limit / parametr alokace enginu.</td></tr>
+            <tr><td><code>0x114</code> <small>(276)</small></td><td>4 B</td><td><code>int32</code></td><td><code>width</code> — horizontální rozlišení obrazovky (px).</td></tr>
+            <tr><td><code>0x118</code> <small>(280)</small></td><td>4 B</td><td><code>int32</code></td><td><code>height</code> — vertikální rozlišení obrazovky (px).</td></tr>
+            <tr><td><code>0x11C</code> <small>(284)</small></td><td>4 B</td><td><code>int32</code></td><td><code>bpp</code> — barevná hloubka (bitů na pixel, např. 16 / 32).</td></tr>
+            <tr><td><code>0x120</code> <small>(288)</small></td><td>4 B</td><td><code>int32</code></td><td><code>audioChannels</code> — počet zvukových kanálů (1 = Mono, 2 = Stereo).</td></tr>
+            <tr><td><code>0x124</code> <small>(292)</small></td><td>4 B</td><td><code>int32</code></td><td><code>audioSampleRate</code> — vzorkovací frekvence zvukového mixeru (Hz).</td></tr>
+            <tr><td><code>0x128</code> <small>(296)</small></td><td>4 B</td><td><code>int32</code></td><td><code>audioBits</code> — bitová hloubka zvuku (8 / 16 bit).</td></tr>
+            <tr><td><code>0x12C .. EOF</code><br><small>(od 300)</small></td><td>Proměnná</td><td><code>uint8[]</code></td><td><code>rawFileArray</code> — binární tabulka povinných globálních závislostí enginu (zachována 1:1).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) se upravený <code>.cin</code> projeví okamžitě při spuštění hry:
+            změní titulek okna a vlastní větev v registrech Windows (užitečné pro samostatné modifikace), upraví parametry
+            zvukového mixeru (např. přepnutí na vyšší kvalitu zvuku) nebo změní požadovaný grafický režim (rozlišení a barevnou hloubku).
+        </p>
+    </section>
+
+</body>
+</html>

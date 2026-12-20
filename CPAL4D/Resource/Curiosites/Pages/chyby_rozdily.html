@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>Zajímavosti - Chyby, Rozdíly &amp; Podobnosti s komiksem</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .bug-table td {
+            vertical-align: top;
+            font-size: 12.5px;
+        }
+
+        .quote-box {
+            background: #232329;
+            border-left: 3px solid #60a5fa;
+            padding: 6px 10px;
+            margin: 6px 0;
+            font-style: italic;
+            color: #d1d5db;
+            font-size: 12px;
+        }
+
+        .tag-bug {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+            margin-right: 4px;
+        }
+
+        .tag-dub {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            margin-right: 4px;
+        }
+
+        .tag-map {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            background: rgba(168, 85, 247, 0.18);
+            color: #c084fc;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Chyby, Rozdíly &amp; Podobnosti s komiksovou předlohou</h1>
+        <p>Sbírka zjištěných chyb v adventurách, dabingu a minihrách, srovnání herních příběhů s původními komiksy Čtyřlístku a výběr nezapomenutelných hlášek a vynálezů ze série <strong>CD-Romek</strong></p>
+        <div class="badge-row">
+            <span class="badge blue">11 srovnání s komiksy</span>
+            <span class="badge amber">Chyby v adventurách &amp; dabingu</span>
+            <span class="badge purple">Bugy v minihrách &amp; mapách</span>
+            <span class="badge green">Hlášky &amp; vynálezy</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#comics-compare">Podobnosti a rozdíly oproti komiksům</a>
+        <a href="#adventure-bugs">Chyby v adventurách, textech a dabingu</a>
+        <a href="#minigame-bugs">Chyby a zvláštnosti v minihrách</a>
+        <a href="#quotes-trivia">Hlášky, vynálezy a perličky ze hry</a>
+    </div>
+
+    <!-- ===================== PODOBNOSTI A ROZDÍLY ===================== -->
+    <section id="comics-compare" data-sec>
+        <h2>Podobnosti a rozdíly oproti komiksové předloze</h2>
+        <p>
+            Řada adventur z CD-Romku vychází z klasických příběhů Čtyřlístku od <strong>Ljuby Štíplové</strong>.
+            Míra věrnosti předloze se však díl od dílu výrazně liší — od volné inspirace až po téměř doslovné
+            zpracování 1:1:
+        </p>
+
+        <table class="bug-table">
+            <tr>
+                <th style="width:10%;">Vydání</th>
+                <th style="width:24%;">Příběh &amp; Komiks</th>
+                <th style="width:66%;">Podobnosti a rozdíly</th>
+            </tr>
+            <tr>
+                <td><strong>CDR-14</strong></td>
+                <td><strong>Zítra se bude tapetovat</strong><br><small>Čtyři ve Čtyřlístku (č. 47, 1975)</small></td>
+                <td>Pár vět a základních situací sedí přímo na komiksovou předlohu.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-15</strong></td>
+                <td><strong>To všechno jsou svaly</strong><br><small>Čtyři ve Čtyřlístku (č. 47, 1975)</small></td>
+                <td>Spíše volná inspirace původní kapitolou z komiksu.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-16</strong></td>
+                <td><strong>Opravdu podařený prášek</strong><br><small>Čtyři ve Čtyřlístku (č. 47, 1975)</small></td>
+                <td>Sedí několik obrázků i hlavní motiv příběhu, kdy Myšpulín vymyslí prášek neviditelnosti a straší Pinďu.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-17</strong></td>
+                <td><strong>Ve srubu někdo je</strong><br><small>Čtyři ve Čtyřlístku (č. 47, 1975)</small></td>
+                <td>Hlavní motiv sedí (celé, co „zloději“ chtějí, jsou houby), ale <strong>rozdíl je v řešení</strong>: v komiksu se jich Pinďa zbaví jinak, zatímco ve hře použije Myšpulínův vynález, který postaví na komín a napustí jej vodou.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-18</strong></td>
+                <td><strong>V džungli trav</strong><br><small>č. 79, 1979</small></td>
+                <td>Spíše jen volná inspirace v základním nápadu <strong>zmenšovacích pilulek</strong> a jejich testu na zahradě, zbytek příběhu je jiný. <strong>Rozdíly:</strong> v obou se sice objevuje pavučina, ale ve hře je v ní chycena motýl Lucie, zatímco v komiksu samotný pavouk; samotné doupě a prostředí ve hře se v komiksu vůbec nevyskytuje.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-19</strong></td>
+                <td><strong>Modrý přízrak</strong><br><small>č. 42, 1975</small></td>
+                <td>Motiv příběhu sedí na komiks, hra je ale výrazně interaktivnější.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-20</strong></td>
+                <td><strong>Víkend s Luckou</strong><br><small>č. 125, 1985</small></td>
+                <td>Vychází z příběhu o ovečce Lucce od Bobíkova kamaráda.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-21</strong></td>
+                <td><strong>Haló, tady ufoni!</strong><br><small>č. 93, 1981</small></td>
+                <td>Spíše převzatý motiv, ale několik replik přesně sedí na předlohu.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-22</strong></td>
+                <td><strong>Velký bengál</strong><br><small>č. 92, 1981</small></td>
+                <td><strong>Nejvěrnější adaptace v celé sérii</strong> — v podstatě <strong>1:1</strong> včetně vět a replik. Jediný výraznější rozdíl: ve hře se kluci neporvou fyzicky, vše zůstane jen u slovní přestřelky.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-34</strong></td>
+                <td><strong>Říďa to zařídí</strong><br><small>č. 92, 1981</small></td>
+                <td>Úvodní kresby sedí <strong>1:1</strong> na komiks (tlačení auta do kopce a následný pohled na Říďu). <strong>Rozdíl ve jménu:</strong> v komiksu se tvůrce jmenuje <em>Jarda Kos</em>, ve hře <em>Jirka Kos</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-38</strong></td>
+                <td><strong>První cena Loskuták</strong><br><small>č. 110, 1983</small></td>
+                <td>Spíše volná inspirace. <strong>Rozdíl v ději:</strong> ve hře uletí Loskuták do bludiště, zatímco v komiksu uletí do města.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CHYBY V ADVENTURÁCH A DABINGU ===================== -->
+    <section id="adventure-bugs" data-sec>
+        <h2>Chyby v adventurách, textech a dabingu</h2>
+
+        <table class="bug-table">
+            <tr>
+                <th style="width:12%;">Vydání</th>
+                <th style="width:22%;">Typ chyby</th>
+                <th style="width:66%;">Popis</th>
+            </tr>
+            <tr>
+                <td><strong>CDR-14</strong></td>
+                <td><span class="tag-dub">Dabing</span> Kvalita &amp; chybějící stopy</td>
+                <td>
+                    <ul>
+                        <li><strong>Nižší kvalita zvuku:</strong> Dabing v CDR-14 má oproti pozdějším dílům znatelně nižší zvukovou kvalitu.</li>
+                        <li>
+                            <strong>Chybějící dabing u Pindi (po intru):</strong> Jakmile lze ovládat Fifinku, kliknutím na Pinďu se zobrazí text, ale dabing chybí (i fyzicky v souborech):
+                            <div class="quote-box">„Honem, honem! Potřebujeme tapety, lepidlo, nůžky, rukavice a štětku na lepidlo!“</div>
+                        </li>
+                        <li>
+                            <strong>Chybějící dabing při předání věci:</strong> Pinďa má opět jen text bez zvukové stopy v datech:
+                            <div class="quote-box">„Výborně! Ještě to není všechno! Pospěš si! Ať to stihneme než se kluci vrátí!“</div>
+                        </li>
+                        <li><strong>Opakující se dabing:</strong> Po hlášce <em>„No tys tomu dal…“</em> se dabing opakuje a navazuje legendární hláška o Tapetchamónovi.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-19</strong></td>
+                <td><span class="tag-bug">Text</span> <span class="tag-dub">Dabing</span> Překlep &amp; chybějící slova</td>
+                <td>
+                    <ul>
+                        <li>
+                            <strong>Překlep v textu (<code>chějí</code>):</strong>
+                            <div class="quote-box">„Já se bojím! To jsou určitě gangsteři a chějí mě zabít!!!“</div>
+                        </li>
+                        <li>
+                            <strong>Chybějící část věty v dabingu:</strong> Pinďa v namluvené stopě vůbec neřekne úvodní <em>„Víte co?“</em>:
+                            <div class="quote-box">„Víte co? Zítra mi pomůžete se střechou, pak půjdeme společně na houby, a až přijede…“</div>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-22</strong></td>
+                <td><span class="tag-dub">Dabing</span> Špatný hlas postavy</td>
+                <td>
+                    Při spouštění rakety Fifinka říká: <em>„Není nějak velká?“</em> — a následná replika <strong>Myšpulína</strong> je namluvena <strong>hlasem Fifinky</strong>:
+                    <div class="quote-box">„Ne a plná hvězdné nádhery!“</div>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-36</strong></td>
+                <td><span class="tag-bug">Text</span> Překlep v dialogu</td>
+                <td>
+                    Bobík u dveří koupelny říká větu s chybou v zájmenu (<code>m-ně</code>):
+                    <div class="quote-box">„Do koupelny nepůjdu, nesmím Myšpulína rušit při praní, ještě by m-ně mohl požádat o pomoc.“</div>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-40</strong></td>
+                <td><span class="tag-bug">Logika</span> Vypnutá televize</td>
+                <td>
+                    I když je televize <strong>vypnutá</strong>, Myšpulín z ní bez problému přečte aktuální fotbalové skóre:
+                    <div class="quote-box">„Stav utkání Třeskoprsky – Sparta 2:2.“</div>
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CHYBY V MINIHRÁCH ===================== -->
+    <section id="minigame-bugs" data-sec>
+        <h2>Chyby a zvláštnosti v minihrách</h2>
+
+        <table class="bug-table">
+            <tr>
+                <th style="width:12%;">Vydání</th>
+                <th style="width:24%;">Minihra</th>
+                <th style="width:64%;">Popis chyby / zvláštnosti</th>
+            </tr>
+            <tr>
+                <td><strong>CDR-15</strong></td>
+                <td><strong>Kapky</strong></td>
+                <td>
+                    <span class="tag-bug">Nedořešené / Nelze dohrát</span> Minihra je extrémně zabugovaná a v podstatě <strong>nedohratelná</strong> — nefungovala správně už v den vydání hry.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-19</strong></td>
+                <td><strong>Splašenej Pinďa</strong><br><small><code>blud2.ini</code> + <code>cdromek.ini</code></small></td>
+                <td>
+                    <span class="tag-bug">Nelze dohrát na zlato</span> V hlavním <code>cdromek.ini</code> jsou medaile nastaveny na <strong>6, 11, 17</strong> dokončených úrovní, ale v <code>blud2.ini</code> je definováno jen <strong><code>numlevels=15</code></strong>. Po 15. úrovni tak hra skočí zpět na 1. úroveň a <strong>zlatou medaili nelze získat</strong> (lze snadno opravit v CPal4D Editoru).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-22</strong></td>
+                <td><strong>Houbařský ráj</strong><br><small>Level 10</small></td>
+                <td>
+                    <span class="tag-map">Mapa</span> Úplně vlevo dole se nachází zeď umístěná <strong>mimo viditelnou hrací plochu</strong>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-28</strong></td>
+                <td><strong>Puzzle 1 (Lodička)</strong></td>
+                <td>
+                    <span class="tag-bug">Softlock</span> Odměnová animace/video u prvního puzzle (<em>Lodička</em>) se ne vždy správně přehraje, kvůli čemuž nelze pokračovat dál.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CDR-34</strong></td>
+                <td><strong>Houbařský ráj</strong><br><small>Levely 6, 10, 14, 15</small></td>
+                <td>
+                    <ul>
+                        <li><strong>Level 6:</strong> <span class="tag-map">Mapa</span> Monstrum umístěné mimo hrací plochu (je ale při hře viditelné).</li>
+                        <li><strong>Level 10:</strong> Identická mapa převzatá přímo z <strong>CDR-22</strong>.</li>
+                        <li><strong>Level 14:</strong> <span class="tag-map">Mapa</span> Obsahuje 2 prázdné místnosti viditelné mimo hrací plochu a 1 nepřístupný teleport (ve hře neviditelný).</li>
+                        <li><strong>Level 15:</strong> Stejný případ jako Level 14, jen zmíněný teleport je ve hře vidět.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Celá série</strong></td>
+                <td><strong>Flappy</strong></td>
+                <td>
+                    Většina úrovní minihry <strong>Flappy</strong> v CD-Romku vychází přímo z originálních levelů klasické hry <em>Flappy</em>, ze které si minihra bere předlohu.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== HLÁŠKY, VYNÁLEZY A PERLIČKY ===================== -->
+    <section id="quotes-trivia" data-sec>
+        <h2>Hlášky, vynálezy a perličky ze hry</h2>
+        <ul>
+            <!-- CDR-14 -->
+            <li>
+                <strong>CDR-14 — Robot Karel vs. „Rybolapka 007“:</strong>
+                Místo robota na malování (který se má jmenovat <em>Karel</em>) Myšpulín vynalezl zařízení, o kterém v intru nadšeně vypráví Bobík:
+                <div class="quote-box">„Zrovna když jsme chtěli s Myšpulínem vyzkoušet tu novou, samonaváděcí kombinovanou návnadu se zabudovaným objemovým sonarem a kondenzátorovým omračovadlem pod kódovým označením ‚Rybolapka 007‘.“</div>
+            </li>
+            <li>
+                <strong>CDR-14 — Hlava Armády:</strong> Na scéně se objevuje zvláštní „hlava Armády“ — s největší pravděpodobností jde o podobiznu jednoho z vývojářů Centauri Production.
+            </li>
+            <li>
+                <strong>CDR-14 — Upravený zámek laboratoře:</strong>
+                <div class="quote-box">„Laboratoř! Už si vzpomínám! Ten klíč si Myšpulín upravil! I se zámkem… jednou otočím doleva… dvakrát doprava… a jednou doleva… tak…“</div>
+            </li>
+            <li>
+                <strong>CDR-14 — Tapetchamón:</strong>
+                <div class="quote-box">„Vypadáš jak Tapetchamón…“</div>
+            </li>
+
+            <!-- CDR-16 -->
+            <li>
+                <strong>CDR-16 — Neviditelný fantom (Lord Hauntley):</strong>
+                Pinďa cituje z knihy <em>Neviditelný fantom</em> úryvek s příznačným jménem hlavní postavy:
+                <div class="quote-box">„Lord Hauntley seděl v knihovně ve svém pohodlném křesle.“</div>
+            </li>
+            <li>
+                <strong>CDR-16 — Prasklý převodový řemen (běžící gag):</strong>
+                Při výrobě pilulek neviditelnosti v laboratoři se Myšpulínovi porouchá přístroj — jde o opakující se neštěstí v laboratoři napříč díly (viz také CDR-40):
+                <div class="quote-box">„Co se to stalo? Přívod energie je zastaven. Praskl převodový řemen!“</div>
+            </li>
+
+            <!-- CDR-18 -->
+            <li>
+                <strong>CDR-18 — Bobíkova ostrá reakce na zmenšovací pilulky:</strong>
+                Když Pinďa komentuje zmenšovací pilulky, Bobík si nebere servítky:
+                <div class="quote-box">„Nech toho Ušoune!!! Nebo poznáš můj hněv… Já nepotřebuju zmenšit žádné břicho, ale ty bys potřeboval zvětšit mozek…“</div>
+            </li>
+
+            <!-- CDR-19 -->
+            <li>
+                <strong>CDR-19 — Špatný zvuk dveří:</strong>
+                Při vstupu z <strong>Kuchyně do Ložnice</strong> hraje při otevření chybný zvuk <code>vrznuti dveri norm.wav</code>, zatímco při zavření hraje <code>hra - dvere zavreni.wav</code>. Správně by měl hrát pár <code>hra - dvere otevreni.wav</code> a <code>hra - dvere zavreni.wav</code>.
+            </li>
+            <li>
+                <strong>CDR-19 — „Krádež“ motyky:</strong>
+                V 1. části závodu, kde ovládáme Fifinku, lze u stromu najít opřenou <strong>motyku</strong> (herní prvek). Místo ponechání či vrácení si ji ovšem vezme se slovy:
+                <div class="quote-box">„Někdo si tu zapomněl motyku. Radši si ji vezmu, někdo by ji mohl ukrást.“</div>
+            </li>
+
+            <!-- CDR-22 -->
+            <li>
+                <strong>CDR-22 — Perský prášek na blechy:</strong>
+                Výměna názorů mezi Bobíkem a Pinďou:
+                <div class="quote-box">
+                    <strong>Bobík:</strong> „Nebo tady něco pro Pinďu… Perský prášek blechy hubící. Hohoho!“<br>
+                    <strong>Pinďa:</strong> „Já že mám blechy? Řekni to ještě jednou!!!“
+                </div>
+            </li>
+
+            <!-- CDR-24 -->
+            <li>
+                <strong>CDR-24 — Skryté (nepoužité) dabingové hlášky Bobíka:</strong>
+                V souborech hry se nachází dvě nepoužité audio stopy s nadšenými reakcemi Bobíka:
+                <div class="quote-box">
+                    <code>dabing\S-1D00R00O03I40910.ogg</code> — „Panenko skákavá, kudlajda, mudlajda, tomu říkám vynález! S tímhle umyju nádobí jedna-dvě.“<br>
+                    <code>dabing\S-1D00R00O03I40870.ogg</code> — „Tohle bude lesk jako blesk!“
+                </div>
+            </li>
+            <li>
+                <strong>CDR-24 — Myšpulínova vědecká teorie o mytí nádobí &amp; Ultramagnetifikotátor:</strong>
+                Na Bobíkovu nechuť mýt nádobí reaguje Myšpulín čistě vědecky a v laboratoři pak použije svůj legendární přístroj <strong>Ultramagnetifikotátor</strong>:
+                <div class="quote-box">
+                    <strong>Myšpulín (reakce):</strong> „Hmmm… Hmmhmm. V zásadě to není nemožné. Latentní mobilní potenciál porcelánu a pálené hlíny věda celá staletí opomíjela. Možná budu první, kdo ho bude aktivně a kontrolovaně využívat. Přijďte za chvíli do laboratoře.“<br>
+                    <strong>Myšpulín (v laboratoři):</strong> „Už jsem hotov, Bobíku. Použil jsem svůj starý katurizovaný sprej meoxidu busíku, do kterého jsem přimíchal faktivizační molarizátor a…“<br>
+                    <strong>Myšpulín (při výrobě opačného spreje):</strong> „Když jsem sprej vyráběl, přimíchal jsem ke svému starému <strong>ultramagnetifikotátoru</strong> tři speciální faktivizační složky. Nejprve tu žlutou lahvičku, pak červenou a nakonec modrou. S jejich použitím se mi určitě podaří vyrobit taky sprej s obráceným účinkem.“
+                </div>
+            </li>
+
+            <!-- CDR-26 -->
+            <li>
+                <strong>CDR-26 — Prodavač, který nic nemá:</strong>
+                Legendární výměna mezi Pinďou a prodavačem v bufetu:
+                <div class="quote-box">
+                    <strong>Pinďa:</strong> „Dobrý den. Dal bych si. Třeba buřta s hořčicí.“<br>
+                    <strong>Prodavač:</strong> „Nemáme.“<br>
+                    <strong>Pinďa:</strong> „Tááák třeba… Koláčky a limonádu.“<br>
+                    <strong>Prodavač:</strong> „Bohužel, také nemáme.“<br>
+                    <strong>Pinďa:</strong> „Tááák třeba… Koláčky a limonádu.“<br>
+                    <strong>Prodavač:</strong> „Trefa, také nemáme…“<br>
+                    <strong>Pinďa:</strong> „A máte vlastně něco?“<br>
+                    <strong>Prodavač:</strong> „Ale jo… Máme otevřeno.“
+                </div>
+            </li>
+            <li>
+                <strong>CDR-26 — Výpravčí a nákupní seznam:</strong>
+                <div class="quote-box">„Pozor! Pozor! Kostka másla, pět rohlíků, 20 deka sekané… špatný lísteček.“</div>
+            </li>
+            <li>
+                <strong>CDR-26 — Myšpulínův motor, který pokaždé změní název:</strong>
+                Během jediné adventury projde prototyp motoru čtyřmi různými názvy:
+                <div class="quote-box">
+                    <strong>Myšpulín:</strong> „…Pošlu ti příštím vlakem svůj prototyp <strong>hydrogenelektrického</strong> motoru.“<br>
+                    <strong>Pinďa (odpověď):</strong> „<strong>Hydroelektrického</strong> motoru? Myšpulíne, to budou koukat!“<br>
+                    <strong>Pinďa (při rozbalení):</strong> „Rozbalím ho… Jéé, <strong>hydroponický</strong> motor od Myšpulína.“<br>
+                    <strong>Pinďa (přednostovi):</strong> „Drezína jezdí jako nikdy předtím! A má <strong>hydraulický</strong> pohon!“<br>
+                    <strong>Přednosta:</strong> „Hydraulický. Hmmm, zajímavé. Dobrá práce, hochu!“
+                </div>
+            </li>
+            <li>
+                <strong>CDR-26 — Drezína <code>DX01</code>:</strong>
+                Narážka na knihovnu <strong>DirectX</strong> (ačkoliv v době vydání hry už bylo aktuální DirectX 9):
+                <div class="quote-box">„Já nevím! Na boku má napsáno DX01. Znáš to?“</div>
+            </li>
+
+            <!-- CDR-28 -->
+            <li>
+                <strong>CDR-28 — Středověké názvosloví a mluva:</strong>
+                V adventuře se hledají <strong>Pufalizéry</strong>, hlavní rytíř se jmenuje <strong>Albrecht Smíchomil ze Smíškoprsk</strong> a stroj nese název <strong>Lokočasoposunovač</strong>. Protože se děj odehrává ve středověku, mluví vojáci i samotný Albrecht stylizovaným staročeským přízvukem.
+            </li>
+
+            <!-- CDR-30 -->
+            <li>
+                <strong>CDR-30 — Koumesov a nový typ chronoskopu:</strong>
+                Myšpulín zmiňuje smyšlené město <strong>Koumesov</strong> a přístroj <strong>chronoskop</strong>:
+                <div class="quote-box">„Musím si ale zajet do Koumesova pro nový typ chronoskopu, abych mohl lépe probádat ontogenezi této příšerky.“</div>
+            </li>
+
+            <!-- CDR-34 -->
+            <li>
+                <strong>CDR-34 — Skrytý dabing &amp; Myšpulínovo lepidlo:</strong>
+                V datech hry se nachází nepoužitá (skrytá) hláška pravděpodobně pro Bobíka v souboru <code>dabing\S-1D00R00O03I52840 .ogg</code> (nejspíš právě kvůli mezeře v názvu se soubor nenapojil), kterou hra nerozpozná ani po manuálním přidání:
+                <div class="quote-box">„Safraportýre! To lepidlo skoro dočista zatuhlo. Musím ho něčím rozředit.“</div>
+                Při kliknutí na altán bez lepidla pak Bobík přidá trefný název pro Myšpulínův vynález:
+                <div class="quote-box">„Proč bych přibíjel prkna ručně, když vím, že Myšpulín vozí v autě svoje nepatentované rychlokvašné půlsekundové lepidlo?“</div>
+            </li>
+
+            <!-- CDR-36 -->
+            <li>
+                <strong>CDR-36 — Myšpulín, složení pracího prášku a multifunkční pračka:</strong>
+                Myšpulín komentuje kupovaný prací prášek i svůj vlastní vynález pračky:
+                <div class="quote-box">„E12, E82, E310… Takové sajrajty — tím prát nebudu. Vytvořím Fifince pořádný prací prášek!“</div>
+                <div class="quote-box">„Jeden z mých použitelných vynálezů. Umí prát, ždímat a smažit řízky.“</div>
+            </li>
+
+            <!-- CDR-38 -->
+            <li>
+                <strong>CDR-38 — Hlídač labyrintu a prodavač balónků se strachem z výšek:</strong>
+                Před labyrintem stojí poněkud lehkomyslný a rozjařený <strong>hlídač</strong>, který má rád balónky.
+                Samotný <strong>prodavač balónků</strong> ale u sebe nejdřív nemá ani jeden — když se ho hráč zeptá,
+                nabere si jich tolik, že se s nimi začne vznášet do vzduchu, a teprve když na to hráč upozorní,
+                prodavač přizná, že se bojí výšek.
+            </li>
+
+            <!-- CDR-40 -->
+            <li>
+                <strong>CDR-40 — Megamagomixér, Walmourská univerzita &amp; odkaz na CDROMEK:</strong>
+                Myšpulín vyrábí „doping“ zvaný <strong>Muskosteroly</strong> pomocí přístroje <strong>Megamagomixér</strong> a opět mu v laboratoři praskne převodový řemen (pokračování běžícího gagu z CDR-16). Ve hře zazní i přímý odkaz na samotný časopis a tajemná univerzita:
+                <div class="quote-box">
+                    <strong>Myšpulín:</strong> „CDROMEK — oblíbený dětský časopis s ještě oblíbenější počítačovou hrou.“<br>
+                    <strong>Myšpulín:</strong> „Poslední zbytek tajné přísady od kolegy z Walmourské univerzity. Naštěstí mi slíbil, že pošle další.“
+                </div>
+            </li>
+            <li>
+                <strong>CDR-40 — Velmistr ve vzpírání:</strong>
+                Bobík představuje svého největšího soupeře se zvučným jménem <strong>Bořivoj Nitkov Kamenčuk</strong>:
+                <div class="quote-box">„V Třeskoprskách se koná prestižní soutěž ve vzpírání. Přijedou velmistři z celého světa a mezi nimi Bořivoj Nitkov Kamenčuk, kterého se mi ještě nikdy nepodařilo porazit.“</div>
+            </li>
+
+            <!-- CDR-42 -->
+            <li>
+                <strong>CDR-42 — Jména strašidel na chatě:</strong>
+                Tři strašidla obývající chatu mají svá vlastní jména a úkryty: <strong>Jiskřík</strong> (bydlí v komíně chaty), <strong>Pišišmálka</strong> (bydlí ve studni před chatou) a <strong>Bonifác</strong> (bydlí ve skříni na půdě).
+            </li>
+        </ul>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Pexeso &amp; MiniPexeso (pexeso/pexeso.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Pexeso &amp; MiniPexeso — Editor karet a variant (<code>pexeso/pexeso.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Univerzální vizuální editor pro všechny varianty minihry <strong>Pexeso</strong> (<code>pexeso/pexeso.rom</code> → všechny sekce <code>[*pex*]</code> v <code>cdromek.ini</code>) — klasické <strong>6×6 (18 párů)</strong>, <strong>MiniPexeso 4×4 (8 párů)</strong>, párové / matematické i <strong>Zvukové pexeso</strong> (<code>pexsound=1</code>), přepínání líců a rubů, rozdělený živý náhled páru a medaile</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v pexeso/pexeso.rom (CDR 14, 15, 17, 19, 24, 28, 34 &amp; 38)</span>
+            <span class="badge green">6×6 (18 párů) &amp; Malé 4×4 (8 párů)</span>
+            <span class="badge amber">Klasické, Matematické &amp; Zvukové pexeso</span>
+            <span class="badge purple">Napojeno na cdromek.ini &amp; živý náhled párů</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Typy pexes (Klasické, Malé, Matematické, Zvukové)</a>
+        <a href="#how-to-enter">Jak editor spustit (z pexeso/pexeso.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#variant-management">Správa variant, Typ mřížky &amp; Medaile</a>
+        <a href="#pairs-sound">Páry karet (Lichá / Sudá), Zvukové pexeso &amp; Náhled</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & TYPY PEXES ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Pexeso &amp; Proč existuje tolik různých verzí</h2>
+        <p>
+            <strong>Pexeso (<code>pexeso</code>)</strong> je jednou z nejrozšířenějších miniher napříč sérií — vyskytuje se
+            v <strong>CD-Romcích 14, 15, 17, 19, 24, 28, 34 a 38</strong> a v jednom vydání má více <strong>
+                 samostatných variant
+            </strong> (všechny sekce v <code>cdromek.ini</code> obsahující v názvu <code>pex</code>).
+            Všechny ale sdílejí stejnou logiku:
+        </p>
+        <ul>
+            <li><strong>Dvě velikosti mřížky (<code>pexsize</code>):</strong> <strong>Klasické <code>6 × 6</code></strong> (<code>pexsize=0</code>, 36 karet = <strong>18 párů</strong>) a <strong>Malé / MiniPexeso <code>4 × 4</code></strong> (<code>pexsize=1</code>, 16 karet = <strong>8 párů</strong>).</li>
+            <li><strong>Klasické vs. Asociační / Matematické pexeso (<code>gfx_odd</code> &amp; <code>gfx_even</code>):</strong> Každý pár má samostatně definovaný snímek pro <strong>1. kartu (<code>gfx_odd</code> — Lichá, štítek <code>P#A</code>)</strong> a <strong>2. kartu (<code>gfx_even</code> — Sudá, štítek <code>P#B</code>)</strong>. Když jsou obě ID stejná, jde o klasické obrázkové pexeso; když se liší, lze tvořit páry typu <em>příklad ↔ výsledek</em> nebo <em>obrázek ↔ slovíčko</em>!</li>
+            <li><strong>Zvukové pexeso (<code>pexsound=1</code>):</strong> Druhá karta v páru zobrazuje ikonu zvuku (<code>gfx_sound</code>) a při otočení přehraje příslušný <code>.wav</code> soubor ze šablony <code>soundpath</code> (např. <code>sounds\pex_snd1\%u.wav</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/pexeso_main.png" alt="Hlavní okno editoru Pexeso s mřížkou karet (P1A/P1B...), žlutým zvýrazněním vybraného páru, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Pexeso: mřížka karet se štítky párů (P1A / P1B…), žlutě zvýrazněný aktivní pár, horní lišta a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z PEXESO/PEXESO.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>pexeso/pexeso.rom</code>)</h2>
+        <p>
+            Pexeso má vlastní složku <strong><code>pexeso</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>pexeso/pexeso.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>pexeso</code></strong>, otevřete <strong><code>pexeso.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>pexeso (Pexeso - Pex)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Pexeso Editoru:</strong> Horní lišta se přepne na <strong>Pexeso Toolbar</strong> a pravý panel načte všechny varianty pexesa z <code>cdromek.ini</code>, seznam párů i rozdělený náhled vybraného páru. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/pexeso_rom_select.png" alt="Otevřený soubor pexeso/pexeso.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete pexeso/pexeso.rom a v rozbalovacím seznamu vyberte variantu Pexeso</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/pexeso_rom_enter.png" alt="Otevřený soubor pexeso/pexeso.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Pexeso Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Pexeso</h2>
+
+        <figure class="figure">
+            <img src="../Img/pexeso_toolbar.png" alt="Nástrojová lišta Pexeso se 6 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Pexeso: Ukončit, Výběr (V), Zobrazit líce (S), Skrýt / Rub karet (H), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Pexesa a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>pexeso.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr páru</strong></td><td><kbd>V</kbd></td><td>Kliknutím na libovolnou kartu na plátně vybere celý její pár (zvýrazní <code>P#A</code> i <code>P#B</code> žlutě a načte jej do pravého panelu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/visibility_on.svg" alt=""></td><td><strong>Zobrazit líce karet</strong></td><td><kbd>S</kbd></td><td>Otočí všechny karty na plátně lícem nahoru (výchozí režim pro kontrolu obrázků a párů).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/visibility_off.svg" alt=""></td><td><strong>Skrýt (Zobrazit rub)</strong></td><td><kbd>H</kbd></td><td>Otočí všechny karty na plátně rubem nahoru (<code>gfx_back</code>) pro kontrolu vzhledu zavřené hrací plochy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše všechny upravené i nově přidané varianty pexesa do <code>cdromek.ini</code> v <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA VARIANT, TYP MŘÍŽKY & MEDAILE ===================== -->
+    <section id="variant-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ &amp; „Vrstvy“ (Varianty, Typ mřížky &amp; Medaile)</h2>
+        <p>
+            Horní část panelu <strong>Nástroje</strong> přepíná mezi všemi sekcemi pexesa v <code>cdromek.ini</code>.
+            Všechny úpravy podporují globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pexeso_panel_level.png" alt="Sekce Správa úrovně a Vrstvy v pravém panelu Pexeso s výběrem varianty, Medailemi, Smazat mapu a Typem Pexesa">
+            <figcaption>Obr. 5 — Správa úrovně (varianta, Přidat / Duplikovat / Smazat, Medaile po, Smazat mapu) a Typ Pexesa (6×6 / 4×4)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Varianta Pexesa &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td>Přepíná mezi existujícími sekcemi pexesa v <code>cdromek.ini</code>, umožňuje přidat novou variantu (<code>pexeso_customN</code>), zduplikovat vybranou (<code>*_copy</code>) nebo smazat přebytečnou (poslední variantu smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> (<code>0 – 9 999 999</code>) pro aktuálně vybranou variantu pexesa.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Resetuje všechny páry aktuální varianty na výchozí snímek lícové karty (<code>18</code> párů u 6×6, <code>8</code> párů u 4×4).</td>
+            </tr>
+            <tr>
+                <td><strong>Typ Pexesa (<code>pexsize</code>)</strong></td>
+                <td>Přepíná mezi <strong>Klasické - 6×6</strong> (<code>0</code>) a <strong>Malé - 4×4</strong> (<code>1</code>). Pokud v INI existuje spárovaná varianta <code>*_small</code> / <code>*_normal</code>, editor na ni chytře přepne; u vlastní varianty přímo změní <code>pexsize</code> a přizpůsobí počet párů (18 ↔ 8).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== PÁRY KARET, ZVUKOVÉ PEXESO & NÁHLED ===================== -->
+    <section id="pairs-sound" data-sec>
+        <h2>2. Sekce „Páry karet“, Zvukové pexeso &amp; „Soubory a vlastnosti“</h2>
+        <ul>
+            <li><strong>Seznam párů (<code>LstB_Pairs</code>):</strong> Zobrazuje všechny páry ve formátu <code>Pár #N — Lichá: X | Sudá: Y</code>. Kliknutím na položku (nebo přímo na kartu na plátně) pár vyberete.</li>
+            <li><strong>Liché snímky (<code>gfx_odd</code>) &amp; Sudé snímky (<code>gfx_even</code>):</strong> Číselníky (<code>0–999</code>) nastavující přesný index snímku v <code>gfx</code> bance pro první a druhou kartu vybraného páru.</li>
+            <li><strong>Zvukové pexeso (<code>pexsound</code>) &amp; Cesta ke zvukům (<code>soundpath</code>):</strong> Zaškrtnutím aktivujete zvukový režim (výchozí cesta <code>sounds\pex_snd1\%u.wav</code>, výchozí <code>gfx_sound=19</code>). Textové pole potvrďte <kbd>Enter</kbd>.</li>
+            <li><strong>Rozdělený živý náhled páru:</strong> Spodní náhledový panel ukazuje vedle sebe <strong>Lichou (Fr X)</strong> a <strong>Sudou / Zvukovou (Fr Y)</strong> kartu vybraného páru v plné kvalitě.</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Přímá editace cest a indexů <code>back</code>, <code>back_frame</code>, <code>gfx</code>, <code>gfx_back</code>, <code>gfx_sound</code>, <code>soundpath</code> i ostatních INI parametrů — změna <code>back</code>, <code>back_frame</code> nebo <code>gfx</code> okamžitě přenačte grafiku na plátně!</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/pexeso_panel_pairs.png" alt="Sekce Páry karet s LstB_Pairs, Lichými a Sudými snímky, Zvukovým pexesem, živým náhledem páru a Property Gridem">
+            <figcaption>Obr. 6 — Páry karet, Liché/Sudé snímky, Zvukové pexeso, rozdělený živý náhled páru a spodní Property Grid</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj Výběr páru (kliknutí na kartu na plátně označí celý pár)</td></tr>
+            <tr><td><kbd>S</kbd> / <kbd>H</kbd></td><td>Zobrazit líce karet (Show) / Skrýt karty a zobrazit rub (Hide)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr páru</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro páry, varianty, zvukové nastavení i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit všechny varianty Pexesa do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>PexesoEncoder</code> všechny upravené i nově přidané sekce pexesa
+            (<code>pexsize</code>, <code>pexsound</code>, <code>soundpath</code>, <code>back</code>, <code>back_frame</code>,
+            <code>gfx</code>, <code>gfx_back</code>, <code>gfx_sound</code>, <code>gfx_odd</code>, <code>gfx_even</code>
+            a <code>medalsafter</code>) do <code>Edit/Edited/cdromek.ini</code> i databáze projektu.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě použije vaše upravené páry karet, nové
+            obrázkové či zvukové sady, změněné velikosti mřížky i upravené prahy medailí.
+        </p>
+    </section>
+
+</body>
+</html>

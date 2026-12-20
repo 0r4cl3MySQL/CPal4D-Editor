@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Arkanoid (ark)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Arkanoid — Editor minihry (<code>ark/ark.rom</code>)</h1>
+        <p>Specializovaný 4sekční editor klasické arkády <strong>Arkanoid</strong> (<code>ark/ark.rom</code> → <code>ark/ark.ini</code> / <code>ark2.ini</code>) — mřížka <code>31 × 40</code> pro <code>2×2</code> cihličky s ochranou proti překryvu, definice 11 typů cihel (<code>brick0–10</code>), fyzika míčku a úhlů odrazu, 8 typů bonusů (<code>bonus0–7</code>), výměna GFX sad a medaile v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v ark/ark.rom (CDR 28 &amp; 38)</span>
+            <span class="badge green">Mřížka 31×40 (2×2 cihly) &amp; 6 Nástrojů</span>
+            <span class="badge amber">Fyzika míčku, Úhly odrazu &amp; 8 Bonusů</span>
+            <span class="badge purple">Živá výměna GFX &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak funguje 2×2 mřížka</a>
+        <a href="#how-to-enter">Jak editor spustit (z ark/ark.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně, Životy, GFX &amp; Medaile</a>
+        <a href="#page-bricks">Vrstva 1 &amp; 2: Cihličky a jejich vlastnosti (brick0–10)</a>
+        <a href="#page-physics">Vrstva 3: Míček, Raketa &amp; Úhly odrazu</a>
+        <a href="#page-bonuses">Vrstva 4: Bonusy (bonus0–7) &amp; Bodování</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & JAK FUNGUJE 2x2 MŘÍŽKA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Arkanoid &amp; Jak funguje <code>2×2</code> mřížka cihel</h2>
+        <p>
+            <strong>Arkanoid (<code>ark</code>)</strong> je klasická arkádová minihra s odrážením míčku, rozbíjením cihel a
+            chytáním padajících bonusů. Minihra se nachází v <strong>CD-Romcích 28 a 38</strong> (soubory
+            <code>ark/ark.ini</code>, <code>ark/ark2.ini</code>).
+        </p>
+        <ul>
+            <li><strong>Mřížka <code>31 × 40</code> buněk (úrovně číslovány od <code>0</code>):</strong> Každá úroveň (<code>[0], [1]…</code>) má <code>40</code> řádků (<code>line00–line39</code>) po <code>31</code> sloupcích (<code>-1</code> = prázdné místo).</li>
+            <li>
+                <strong>Chytrá práce s <code>2×2</code> cihlami:</strong> Standardní cihlička zabírá <code>2 × 2</code> buňky mřížky, ale v INI se ukládá pouze do své <strong>levé horní kotevní buňky</strong>. Editor proto:
+                <ul>
+                    <li>Při <strong>Výběru (<kbd>V</kbd>)</strong> i <strong>Kapátku (<kbd>I</kbd>)</strong> automaticky najde kotvu cihly i tehdy, když kliknete na její pravou nebo spodní část.</li>
+                    <li>Při kreslení <strong>Štětcem (<kbd>B</kbd>)</strong> aktivně hlídá kolize — <strong>nedovolí položit cihlu přes jinou cihlu</strong> (přemalování téže kotvy jinou barvou je ale povoleno!).</li>
+                    <li>Nástroje <strong>Plechovka (<kbd>G</kbd>)</strong> i <strong>Obdélník (<kbd>M</kbd>)</strong> automaticky krokují po 2 buňkách, takže cihly vždy lícují bez překryvu.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/ark_main.png" alt="Hlavní okno editoru Arkanoid s mřížkou cihel, horní lištou, pravým panelem Nástroje a paletou cihel dole">
+            <figcaption>Obr. 1 — Editor Arkanoid: hrací plocha 31 × 40 s 2×2 cihlami, horní Ark Toolbar, pravý panel Nástroje a spodní paleta 11 cihel</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z ARK/ARK.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>ark/ark.rom</code>)</h2>
+        <p>
+            Arkanoid má vlastní složku <strong><code>ark</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>ark/ark.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>ark</code></strong>, otevřete <strong><code>ark.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>ark</code> / <code>ark2</code>).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Ark Editoru:</strong> Horní lišta se přepne na <strong>Ark Toolbar</strong>, pravý panel načte nástroje pro <em>Arkanoid</em> a spodní <strong>Obsah gfx</strong> zobrazí všechny definované cihličky včetně jejich bodové hodnoty. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/ark_rom_select.png" alt="Otevřený soubor ark/ark.rom v ROM Editoru mimo režim úprav s vybranou variantou Arkanoid">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete ark/ark.rom a v rozbalovacím seznamu vyberte variantu minihry (ark / ark2)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/ark_rom_enter.png" alt="Otevřený soubor ark/ark.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Ark Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Arkanoid</h2>
+
+        <figure class="figure">
+            <img src="../Img/ark_toolbar.png" alt="Nástrojová lišta Arkanoid se všemi 11 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Arkanoid: Ukončit, Výběr (V), Štětec (B), Guma (E), Plechovka (G), Obdélník (M), Kapátko (I), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Arkanoidu a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>ark.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Vybere cihličku (automaticky najde její levý horní roh) a označí ji v Content Browseru i Inspektoru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td>Kreslí vybranou cihličku (<code>1–10 × 1–10</code> cihel) s automatickou ochranou proti překryvu <code>2×2</code> bloků.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Maže oblast (<code>bw*2 × bh*2</code> buněk) na <code>-1</code> (prázdno).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td>Vyplní souvislou plochu vybranou cihličkou s krokem po 2 buňkách.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td>Tažením vyznačí obdélník a po puštění jej rovnoměrně vyplní cihličkami (krok 2×2).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td>Nabere cihličku pod kurzorem, označí ji v Content Browseru a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk (synchronizováno s políčkem v panelu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený <code>ark.ini</code> (a při změně medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ, ŽIVOTY, GFX & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Životy, Výměna GFX &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam úrovní (číslovaných od <code>0</code>), startovní životy,
+            grafické sady i medaile.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ark_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Arkanoid s životy, GFX Cihliček, GFX Hry a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání levelu, Počet životů, GFX Cihliček / Hry, Medaile po a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td>Úrovně jsou číslovány od <code>0</code> (<code>Úroveň 0, 1, 2…</code>). <em>Smazat úroveň</em> přečísluje zbývající od <code>0</code> (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Počet životů na začátku (<code>STARTLIVES</code>)</strong></td>
+                <td>Kolik životů (míčků) dostane hráč při spuštění minihry (<code>0–99</code>, výchozí <code>3</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>GFX Cihliček &amp; GFX Hry (<code>gdh_files</code>)</strong></td>
+                <td>Rozbalovací seznamy naplněné všemi <code>.gfx</code> soubory projektu (slot 0 = cihličky, slot 1 = herní prvky/bonusy). Změna <strong>okamžitě živě přenačte plátno, Content Browser i náhledy cihel a bonusů</strong>!</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje bodové prahy <code>medalsafter=B,S,G</code> (<code>0 – 999 999</code>) v příslušné sekci <code>[ark...]</code> v <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení vyčistí všech <code>40 × 31</code> buněk aktuální úrovně na <code>-1</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1 & 2: CIHLIČKY ===================== -->
+    <section id="page-bricks" data-sec>
+        <h2>2. Vrstva 1 &amp; 2: Cihličky a jejich vlastnosti (<code>brick0–brick10</code>)</h2>
+        <p>
+            V sekci <strong>Kreslení</strong> přepíná roletka <strong>Typ vrstvy</strong> mezi 4 stránkami spodního
+            <em>Panelu nástrojů</em>. Na <strong>Vrstvě 1</strong> kreslíte cihličky z <strong>Obsahu gfx</strong>;
+            na <strong>Vrstvě 2 (Vlastnosti cihliček)</strong> pak můžete upravit globální chování libovolné z <strong>11 definic cihel (<code>Cihlička 0</code> až <code>Cihlička 10</code>)</strong> včetně živého obrázkového náhledu:
+        </p>
+        <ul>
+            <li><strong>Soubor cihličky (<code>fileNr</code>), Počáteční frame (<code>frame0</code>), Počet framu (<code>frames</code>):</strong> Který GFX soubor z <code>gdh_files</code> a jaké animační snímky cihla používá.</li>
+            <li><strong>Velikost X / Y (<code>xsz</code>, <code>ysz</code>):</strong> Rozměr cihly v buňkách mřížky (standardně <code>2 × 2</code>).</li>
+            <li>
+                <strong>Typ (<code>type</code>) &amp; Data (<code>data</code>):</strong>
+                <ul>
+                    <li><strong><code>0 - Normální cihlička</code>:</strong> Rozbije se na první zásah míčkem.</li>
+                    <li><strong><code>1 - Změna na cihličku</code>:</strong> Po zásahu se nerozbije, ale <strong>promění se na jiný typ cihly</strong> (číslo cílové cihly zadejte do pole <strong>Data</strong> — tak fungují např. dvourázové nebo praskající cihly!).</li>
+                    <li><strong><code>2 - Nezničitelná cihlička</code>:</strong> Pevná překážka, od které se míček pouze odráží.</li>
+                </ul>
+            </li>
+            <li><strong>Score (<code>score</code>):</strong> Počet bodů (<code>0–9999</code>) připsaných hráči při zásahu/rozbití cihly.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/ark_panel_bricks.png" alt="Vrstva 2 (Vlastnosti cihliček) v pravém panelu Arkanoid s náhledem cihly, Typem, Daty a Score">
+            <figcaption>Obr. 6 — Vrstva 2 (Vlastnosti cihliček): výběr Cihlička 0–10 s náhledem, GFX parametry, velikost X/Y, Typ (0–2), Data a Score</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: MÍČEK, RAKETA & ÚHLY ODRAZU ===================== -->
+    <section id="page-physics" data-sec>
+        <h2>3. Vrstva 3: Míček, Raketa &amp; Úhly odrazu (<code>BallXX</code>)</h2>
+        <p>
+            Třetí stránka panelu nástrojů ovládá kompletní <strong>fyziku pohybu a odrazů</strong> v celé minihře:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ark_panel_physics.png" alt="Vrstva 3 (Míček a Loď) v pravém panelu Arkanoid s rychlostmi a úhly odrazu">
+            <figcaption>Obr. 7 — Vrstva 3 (Míček a Loď): počáteční/maximální rychlost, zrychlení při odrazu, rychlost rakety a úhly odrazu (PI/číslo)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:34%;">Parametr (INI klíč)</th><th>Funkce ve hře</th></tr>
+            <tr><td><strong>Počáteční rychlost míčku (<code>BALLSPEED</code>)</strong></td><td>Základní rychlost míčku po odpálení (desetinné číslo, výchozí <code>4.00</code>).</td></tr>
+            <tr><td><strong>Maximální rychlost míčku (<code>BALLSPEEDMAX</code>)</strong></td><td>Strop, přes který míček nezrychlí (výchozí <code>8.00</code>).</td></tr>
+            <tr><td><strong>Přidání rychlosti při odrazu (<code>BALLSPEEDADD</code>)</strong></td><td>O kolik se míček zrychlí po každém odrazu (přesnost na 3 desetinná místa, výchozí <code>0.001</code>).</td></tr>
+            <tr><td><strong>Rychlost rakety (<code>PLMOVESPEED</code>)</strong></td><td>Rychlost pohybu hráčovy lodi / pálky do stran (<code>0–99</code>, výchozí <code>10</code>).</td></tr>
+            <tr><td><strong>Úhel odrazu lodě (<code>BALLRNDANGLE</code>)</strong></td><td>Náhodný rozptyl úhlu odrazu od pálky podle vzorce <strong><code>PI / číslo</code></strong> (čím <em>větší</em> číslo, tím <em>menší</em> náhodná odchylka; výchozí <code>40</code>).</td></tr>
+            <tr><td><strong>Úhel odrazu kostky (<code>BALLRNDANGLE_BIG</code>)</strong></td><td>Větší rozptyl úhlu odrazu od cihly/stěny podle vzorce <strong><code>PI / číslo</code></strong> (zabraňuje nekonečnému vodorovnému zaseknutí míčku; výchozí <code>20</code>).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 4: BONUSY ===================== -->
+    <section id="page-bonuses" data-sec>
+        <h2>4. Vrstva 4: Bonusy (<code>bonus0–bonus7</code>) &amp; Bodování</h2>
+        <p>
+            Čtvrtá stránka řídí padající bonusy, jejich rychlost, pravděpodobnost výskytu a všech <strong>8 typů bonusů</strong> (včetně živého náhledu ikony):
+        </p>
+        <ul>
+            <li><strong>Globální nastavení:</strong> <strong>Bonusová rychlost (<code>BONUSSPEED</code>)</strong>, celková <strong>Náhodnost bonusu (<code>bonus_rnd</code>, <code>%*10</code> — např. <code>250</code> = 25 %)</strong>, <strong>Počet bodů za bonus (<code>PT_BONUS</code>)</strong> a <strong>Počet bodů za míček (<code>PT_BALLS</code>)</strong>.</li>
+            <li>
+                <strong>8 definovaných bonusů (<code>bonus0–bonus7</code>):</strong>
+                <ul>
+                    <li><code>Bonus 0</code> — <strong>Rozšíření lodě</strong></li>
+                    <li><code>Bonus 1</code> — <strong>Extra míčky</strong> (počet v <em>Data bonusu</em>)</li>
+                    <li><code>Bonus 2</code> — <strong>Zpomalení míčku</strong> (o kolik v <em>Data bonusu</em>)</li>
+                    <li><code>Bonus 3</code> — <strong>Další úroveň</strong> (okamžitý postup)</li>
+                    <li><code>Bonus 4</code> — <strong>Odebrání života</strong> (počet v <em>Data bonusu</em>)</li>
+                    <li><code>Bonus 5</code> — <strong>Extra život</strong> (počet v <em>Data bonusu</em>)</li>
+                    <li><code>Bonus 6</code> — <strong>Zrychlení míčku</strong></li>
+                    <li><code>Bonus 7</code> — <strong>Přichytávač míčku</strong> (lepidlo na pálku)</li>
+                </ul>
+            </li>
+            <li><strong>Parametry každého bonusu:</strong> <code>Soubor bonusu</code>, <code>Počáteční frame</code>, <code>Počet framu</code>, <strong><code>Šance zisku bonusu</code> (<code>rnd</code>)</strong>, <code>Typ bonusu</code> a <strong><code>Data bonusu</code> (<code>-99 až 99</code>)</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/ark_panel_bonuses.png" alt="Vrstva 4 (Bonusy) v pravém panelu Arkanoid se všemi 8 bonusy, náhledem a bodováním">
+            <figcaption>Obr. 8 — Vrstva 4 (Bonusy): globální rychlost a šance bonusu, výběr Bonus 0–7 s náhledem ikony, Data bonusu a body za bonus/míček</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Arkanoidu a vrátit se do ROM Editoru (<code>ark.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec (2×2 ochrana) / Guma (<code>-1</code>) / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybranou cihličku na <code>-1</code></td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku <code>31 × 40</code> / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro mapu, cihly, fyziku, bonusy, GFX i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr buňky</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>ArkEncoder</code> kompletní soubor <code>ark.ini</code> / <code>ark2.ini</code>
+            (sekce <code>[general]</code> se všemi rychlostmi, úhly, <code>gdh_files</code>, <code>bonus0–7</code>, <code>brick0–10</code>
+            a všechny úrovně <code>[0]..[N-1]</code>) do <code>Edit/Edited/</code> i databáze projektu. Při změně medailí
+            zároveň aktualizuje klíč <code>medalsafter</code> v <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše nové nebo upravené úrovně <strong>Arkanoidu</strong>
+            včetně vlastních vlastností cihel, fyziky míčku, úhlů odrazu, upravených bonusů, zvolených GFX sad i medailí.
+        </p>
+    </section>
+
+</body>
+</html>

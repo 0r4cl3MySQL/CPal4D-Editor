@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MiniGameAssembly3 (LaserMania, Skladník &amp; Housenka)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MiniGameAssembly3 — LaserMania, Skladník (Sokoban) &amp; Housenka (Snake-2)</h1>
+        <p>Společný 4vrstvý editor pro 3 logické a arkádové minihry (<code>blud.rom</code> → <code>laser</code> / <code>soko</code> / <code>worm</code>) — samostatná pravidla pro LaserManii (zrcadla, tlačítka, dveře), Skladníka (bedny, AND hradla, dveře i lasery) a Housenku (fixní <code>800×600</code> aréna, ovoce a osvětlení květinami)</p>
+        <div class="badge-row">
+            <span class="badge blue">LaserMania: CDR 20, 30 &amp; 38</span>
+            <span class="badge green">Skladník (Soko): CDR 21, 32 &amp; 42 (RO)</span>
+            <span class="badge amber">Housenka (Worm): CDR 24 &amp; 38 (25×19 fix)</span>
+            <span class="badge purple">Logické vazby (L / T / A) &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Srovnání 3 miniher</a>
+        <a href="#how-to-enter">Jak editor spustit (z blud.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Společné)</a>
+        <a href="#game-laser">Minihra 1: LaserMania (OnTop &amp; Vazby)</a>
+        <a href="#game-soko">Minihra 2: Skladník / Sokoban (OnTop, AND &amp; Lasery)</a>
+        <a href="#game-worm">Minihra 3: Housenka / Snake-2 (Ovoce, Kytky &amp; 800×600)</a>
+        <a href="#entities">Vrstva 3: Entity (Start hráče)</a>
+        <a href="#general-props">Konfigurace INI ([general] — 9 kategorií)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & SROVNÁNÍ 3 MINIHER ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je MiniGameAssembly3 &amp; Přehledné srovnání všech 3 miniher</h2>
+        <p>
+            <strong>MiniGameAssembly3 (MGA3)</strong> je společný editor pro <strong>3 samostatné minihry</strong> spouštěné
+            přes scénu <strong><code>blud.rom</code></strong>. Editor podle vybrané varianty automaticky rozpozná typ hry
+            (<code>Laser</code>, <code>Soko</code> nebo <code>Worm</code>) a dynamicky upraví dostupné vrstvy, režimy vazeb,
+            paletu dlaždic v <em>Obsahu gfx</em> i validační pravidla při kreslení.
+        </p>
+
+        <table>
+            <tr><th style="width:18%;">Minihra</th><th style="width:18%;">CD-Romky</th><th style="width:24%;">Mřížka &amp; Scroll</th><th>Specifika, OnTop &amp; Logické vazby (Vrstva 4)</th></tr>
+            <tr>
+                <td><strong>LaserMania</strong><br><code>(laser)</code></td>
+                <td><strong>20, 30, 38</strong></td>
+                <td><code>100 × 80</code> se scrollováním</td>
+                <td>Zrcadla, vysílače, tlačítka, laser cíle a dveře. 2 režimy vazeb: <code>Cíl &gt; Dveře (T)</code> a <code>Tlačítko &gt; Zrcadlo (A)</code>. Ochrana před nefunkčními otevřenými dveřmi (#42–#49) a neaktivními cíli (#2,#4,#6,#8,#10).</td>
+            </tr>
+            <tr>
+                <td><strong>Skladník</strong><br><code>(soko)</code></td>
+                <td><strong>21, 32, 42</strong><br><small><em>(42 jen RO)</em></small></td>
+                <td><code>100 × 80</code> se scrollováním</td>
+                <td>Bedny, cíle, dveře, hradla AND i laserové bloky z LaserManie. 3 režimy vazeb: <code>Cíl &gt; Dveře/Laser (L)</code>, <code>Cíl &gt; AND (T)</code>, <code>AND &gt; Dveře/Laser (A)</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Housenka</strong><br><code>(worm)</code></td>
+                <td><strong>24, 38</strong></td>
+                <td><strong>Fixní <code>25 × 19</code> (<code>800×600</code>, bez scrollu!)</strong></td>
+                <td>Pouze 3 vrstvy (bez vazeb); 7 OnTop objektů (Budík, Hruška, Jablko, Třešně, Kytky měnící osvětlení, Jídlo HAM); housenka začíná bez směru jako kulička.</td>
+            </tr>
+        </table>
+
+        <div class="callout file">
+            <div class="callout-title">Společná ochrana INI pro všechny 3 hry (<code>';'</code> → <code>'~'</code> &amp; Auto-stíny)</div>
+            <ul>
+                <li><strong>Automatická sanitizace znaku <code>';'</code>:</strong> Protože středník <code>';'</code> znamená v INI souborech komentář, editor jej při načtení, kreslení i ukládání automaticky převádí na bezpečný znak <strong><code>'~'</code></strong> (např. Zeď #10 / Frame 37 v Soko i Laseru a Ontop #11 / Frame 26 v Laseru).</li>
+                <li><strong>Automatické stíny a okraje:</strong> Zaškrtávátko <em>Automatické stíny a okraje</em> v panelu <em>Vrstvy a kreslení</em> je pouze vizuální náhled v editoru — samotná hra si stíny dopočítává za běhu, do INI se ukládá čistá mapa.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z BLUD.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (z <code>blud.rom</code> v ROM Editoru)</h2>
+        <p>
+            Všechny tři minihry MGA3 se spouštějí ve dvou krocích přes herní scénu <strong><code>blud.rom</code></strong>
+            v <a href="../editors/rom.html">ROM Editoru</a>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry (mimo Režim úprav):</strong> Ve stromu projektu otevřete <strong><code>blud.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> (v rozbalovacím seznamu bludišť) nejprve vyberte požadovanou minihru (<strong><code>laser</code> / <code>soko</code> / <code>worm</code></strong>).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do MGA3 Editoru:</strong> Horní lišta se přepne na <strong>MGA3 Toolbar</strong>, pravý panel načte nástroje pro vybranou minihru a spodní <strong>Obsah gfx</strong> zobrazí příslušnou paletu dlaždic. <em>(Teprve uvnitř MGA3 Editoru otevírá klávesa <kbd>F1</kbd> přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/mga3_rom_select.png" alt="Otevřený soubor blud.rom v ROM Editoru mimo režim úprav s vybranou variantou MGA3">
+            <figcaption>Obr. 1 — Krok 1 (mimo Režim úprav): otevřete blud.rom a v rozbalovacím seznamu vyberte variantu minihry (laser / soko / worm)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga3_rom_enter.png" alt="Otevřený soubor blud.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit pro vstup do MiniGameAssembly3">
+            <figcaption>Obr. 2 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do MiniGameAssembly3</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MiniGameAssembly3</h2>
+
+        <figure class="figure">
+            <img src="../Img/mga3_toolbar.png" alt="Nástrojová lišta MiniGameAssembly3 se všemi 15 tlačítky">
+            <figcaption>Obr. 3 — Nástrojová lišta MGA3: Ukončit editaci, 7 kreslicích/entitních nástrojů (V–P), 3 nástroje logických vazeb (L, T, A), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav MGA3 a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>blud.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Přísně podle aktivní vrstvy: Vrstva 1/2 = vybere buňku do Content Browseru (prázdná buňka výběr zruší); Vrstva 3 = vybere a tažením přesouvá hráče.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Kreslí vybranou dlaždici podle velikosti štětce (<code>1×1</code> až <code>15×15</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Maže dlaždice/objekty na <code>'0'</code> a na Vrstvě 2 bezpečně přepočítá indexy vazeb.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Vyplní souvislou oblast stejného znaku (limit <code>8000</code> buněk, respektuje pravidla dané hry).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Tažením vyznačí obdélník a po puštění jej vyplní vybraným znakem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Nabere znak pod kurzorem, označí jej v Content Browseru a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Umístit entitu</strong></td><td><kbd>P</kbd></td><td>Přepne na <strong>Vrstvu 3 (Entity)</strong> pro umístění a posun startovní pozice hráče (<code>plr_pos</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_line.svg" alt=""></td><td><strong>Propojení objektů</strong></td><td><kbd>L</kbd></td><td><em>(Pouze Laser &amp; Soko)</em> Zapne / vypne <strong>Vrstvu 4 (Vazby)</strong> — zůstává zapnuté po celou dobu práce v režimech <code>L / T / A</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/link_entite.svg" alt=""></td><td><strong>Vazba entit / Cíl &gt; Dveře</strong></td><td><kbd>T</kbd></td><td><em>(Aktivní na Vrstvě 4)</em> LaserMania: <strong>Cíl &gt; Dveře</strong>; Skladník: <strong>Cíl &gt; AND</strong>. Druhý stisk ukončí režim vazeb.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/link_and.svg" alt=""></td><td><strong>Vazba AND / Tlačítko &gt; Zrcadlo</strong></td><td><kbd>A</kbd></td><td><em>(Aktivní na Vrstvě 4)</em> LaserMania: <strong>Tlačítko &gt; Zrcadlo</strong>; Skladník: <strong>AND &gt; Dveře / Laser</strong>. Druhý stisk ukončí režim vazeb.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Centruje startovní pozici hráče přesně na střed buňky mřížky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnoví původní INI minihry i případné úpravy medailí v <code>cdromek.ini</code> a vyčistí historii.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přečísluje vazby <code>ontop_data2_N</code>, zakóduje INI minihry a případně uloží medaile do <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ (SPOLEČNÉ) ===================== -->
+    <section id="level-management" data-sec>
+        <h2>Společné panely: „Správa úrovně“ &amp; „Vrstvy a kreslení“</h2>
+        <p>
+            Horní dvě sekce pravého panelu <strong>Nástroje</strong> jsou sdílené pro všechny tři hry: umožňují přepínat,
+            přidávat, duplikovat a mazat úrovně (poslední level smazat nelze), nastavit <strong>Časový limit</strong> v ms,
+            vybrat <strong>Hudbu</strong> ze složek <code>Exported-speech.res</code> / <code>Edited</code>, upravit
+            <strong>Medaile po</strong> (<code>medalsafter</code> v <code>cdromek.ini</code>), vyčistit mapu na <code>'0'</code>
+            a přepínat mezi vrstvami a jejich viditelností.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga3_panel_level.png" alt="Sekce Správa úrovně v pravém panelu MiniGameAssembly3">
+            <figcaption>Obr. 4 — Sekce Správa úrovně: aktivní soubor, výběr/přidání/duplikace/smazání levelu, časový limit, rozměr mřížky, hudba, medaile a Smazat mapu</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga3_panel_layers.png" alt="Sekce Vrstvy a kreslení a Vlastnosti dlaždic v MiniGameAssembly3">
+            <figcaption>Obr. 5 — Sekce Vrstvy a kreslení: přepínač vrstev, Automatické stíny a okraje, Znak v INI, velikost štětce (1–15) a 4 přepínače viditelnosti</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== MINIHRA 1: LASERMANIA ===================== -->
+    <section id="game-laser" data-sec>
+        <h2>Minihra 1: LaserMania (<code>laser</code> — CDR 20, 30 &amp; 38)</h2>
+        <p>
+            <strong>LaserMania</strong> je logická hra postavená na vedení laserového paprsku pomocí otočných zrcadel,
+            tlačítek, laserových cílů a zavřených dveří k výstupní bráně (<code>['='] Exit Brána</code> na Vrstvě 1).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga3_laser_main.png" alt="MiniGameAssembly3 v režimu LaserMania s laserovými vysílači, zrcadly, cíli a vazbami">
+            <figcaption>Obr. 6 — LaserMania: celkový pohled na úroveň se zrcadly, vysílači laseru, cíli, dveřmi a logickými vazbami</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Vrstva 2 (OnTop) v LaserManii &amp; Ochrana proti nefunkčním objektům</strong><span>Které bloky fungují a které ne</span></div>
+        <p>
+            V paletě <strong>Obsah gfx</strong> na Vrstvě 2 jsou některé snímky pouze <em>animační nebo použité stavy</em>,
+            které v enginu hry nefungují jako aktivní objekty. Editor je v paletě jasně označuje a při pokusu o jejich výběr či propojení zobrazí varování:
+        </p>
+        <ul>
+            <li><strong>Aktivní spouštěče (zdroje vazeb):</strong> Pouze <strong><code>Ontop #1</code> (znak <code>'1'</code> — Tlačítko)</strong> a <strong><code>Ontop #3, #5, #7, #9</code> (znaky <code>'3', '5', '7', '9'</code> — Laser Cíle)</strong>.</li>
+            <li><strong>Automatická podlaha pod Laser Cílem:</strong> Laserový paprsek v enginu hry nikdy nevstoupí do pevné zdi. Pokud položíte Laser Cíl (<code>'3','5','7','9'</code>) na zeď, editor pod ním <strong>automaticky přepne Vrstvu 1 na průchozí podlahu <code>'1'</code></strong>, aby jej paprsek mohl zasáhnout!</li>
+            <li><strong>NEAKTIVNÍ spouštěče (nepoužívat!):</strong> <code>Ontop #2, #4, #6, #8, #10</code> (označené <code>[NEAKTIVNÍ]</code>, <code>ONTOPEDIT=2</code>) jsou pouze již použité stavy — ve hře nebudou fungovat jako spouštěče.</li>
+            <li><strong>Funkční vs. NEFUNKČNÍ dveře:</strong> Pro dveře ovládané laserem vždy používejte <strong>zavřené dveře <code>Ontop #34 až #41</code> (znaky <code>'R'..'Y'</code>, <code>FX 17</code>)</strong>. Objekty <strong><code>Ontop #42 až #49</code></strong> (označené <code>[NEFUNKČNÍ DVEŘE]</code>, <code>ONTOPFX=0</code>) jsou pouze vizuální stav otevřených dveří a ve hře se neotevřou ani nezavřou!</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga3_laser_ontop.png" alt="Vrstva 2 (OnTop) v LaserManii s paletou tlačítek, cílů, zrcadel, dveří a označených nefunkčních bloků">
+            <figcaption>Obr. 7 — LaserMania (Vrstva 2 — OnTop): paleta aktivních spouštěčů (#1, #3, #5, #7, #9), zrcadel, zavřených dveří a varovně označených nefunkčních bloků</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>Vrstva 4: Jak fungují vazby v LaserManii (<kbd>T</kbd> &amp; <kbd>A</kbd>)</strong><span>Dva typy propojení + chytré auto-přepínání</span></div>
+        <p>
+            V LaserManii má Vrstva 4 přesně <strong>2 režimy vazeb</strong> (třetí režim ze Skladníka je zde skryt):
+        </p>
+        <ul>
+            <li><strong><kbd>T</kbd> — <code>Vazba Cíl &gt; Dveře</code>:</strong> Propojí aktivní <strong>Laser Cíl (<code>#3, #5, #7, #9</code>)</strong> na <strong>Zavřené dveře (<code>#34–#41</code>, <code>FX 17</code>)</strong>. Jakmile laserový paprsek zasáhne cíl, připojené dveře se otevřou.</li>
+            <li><strong><kbd>A</kbd> — <code>Vazba Tlačítko &gt; Zrcadlo</code>:</strong> Propojí aktivní <strong>Tlačítko (<code>#1</code>, <code>FX 10</code>)</strong> na otočné <strong>Zrcadlo (<code>#24–#27</code>, <code>FX 14</code>)</strong>. Sešlápnutí tlačítka hráčem otočí propojené zrcadlo.</li>
+            <li><strong>Chytré auto-přepínání režimu:</strong> Při zahájení tažení vazby na mapě nemusíte režim přepínat ručně — kliknete-li na Tlačítko (<code>'1'</code>), editor se sám přepne na <kbd>A</kbd> (<em>Tlačítko &gt; Zrcadlo</em>); kliknete-li na Laser Cíl (<code>'3','5','7','9'</code>), sám se přepne na <kbd>T</kbd> (<em>Cíl &gt; Dveře</em>)!</li>
+            <li><strong>Bezpečné indexování <code>(0, 0)</code>:</strong> Každý nenapojený spouštěč v LaserManii dostane automaticky záznam <code>ontop_data2_N = 0,0</code>, aby se při čtení v enginu nikdy neposunuly indexy následujících vazeb.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga3_laser_links.png" alt="Vrstva 4 (Logické vazby) v LaserManii ukazující propojení Cíl > Dveře a Tlačítko > Zrcadlo">
+            <figcaption>Obr. 8 — LaserMania (Vrstva 4 — Vazby): vykreslené propojení Laser Cíl &gt; Zavřené dveře (T) a Tlačítko &gt; Zrcadlo (A) + panel Navigace a Logické vazby</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== MINIHRA 2: SKLADNÍK (SOKOBAN) ===================== -->
+    <section id="game-soko" data-sec>
+        <h2>Minihra 2: Skladník / Sokoban (<code>soko</code> — CDR 21, 32 &amp; 42 RO)</h2>
+        <p>
+            <strong>Skladník (<code>soko</code>)</strong> kombinuje klasické tlačení beden na barevné cíle (<em>Bílý, Červený, Modrý, Zelený</em>)
+            s <strong>logickými hradly AND</strong>, dveřmi a <strong>laserovými bloky převzatými z LaserManie</strong>
+            (přítomné ve všech vydáních: <strong>CDR 21, 32 a 42 RO</strong> — kde CDR-42 je čistě rumunské vydání).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga3_soko_main.png" alt="MiniGameAssembly3 v režimu Skladník (Sokoban) s bednami, cíli, AND bloky a laserovými prvky">
+            <figcaption>Obr. 9 — Skladník (Sokoban): skladová úroveň s bednami, cíli, AND hradly, dveřmi a laserovými bloky</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Vrstva 2 (OnTop) ve Skladníkovi &amp; Pravidla pokládání</strong><span>Kde lze co položit</span></div>
+        <ul>
+            <li><strong>Hradlo AND (<code>Frame 132</code>):</strong> Lze jej položit <strong>kamkoliv na mapu</strong> (i mimo podlahu do prázdného prostoru jako skrytý logický uzel).</li>
+            <li><strong>Nástěnné a laserové objekty (<code>1-based ID 20–23</code> a <code>56–83</code>):</strong> Lze je pokládat <strong>na zeď i na podlahu</strong>.</li>
+            <li><strong>Ostatní objekty (bedny, barevné cíle <code>Frame 128–131</code>):</strong> Lze je položit <strong>pouze na průchozí podlahu <code>'1'</code></strong> (v paletě Vrstvy 1 najdete také 4 cílové/finish bloky <code>Frame 50–53</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga3_layer1_2_soko_lasers.png" alt="Vrstva 2 (OnTop) ve Skladníkovi včetně beden, AND hradla a laserových bloků v Obsahu GFX">
+            <figcaption>Obr. 10 — Skladník (Vrstva 2 — OnTop): kombinace sokobanových beden, barevných cílů, AND bloků a laserových bloků z LaserManie v Obsahu gfx</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>Vrstva 4: Jak fungují 3 režimy vazeb ve Skladníkovi (<kbd>L</kbd>, <kbd>T</kbd>, <kbd>A</kbd>)</strong><span>Přímé ovládání i hradla AND</span></div>
+        <p>
+            Ve Skladníkovi mohou cílové bloky (když na ně hráč natlačí bednu) ovládat buď přímo <strong>dveře / laser</strong>,
+            nebo se nejprve sloučit do <strong>logického hradla AND</strong> (dveře či laser se aktivují až tehdy, když jsou splněny
+            <em>všechny</em> cíle připojené do daného AND bloku):
+        </p>
+        <ul>
+            <li><strong><kbd>L</kbd> — <code>Vazba Entita &gt; Entita (Cíl &gt; Dveře/Laser)</code>:</strong> Přímé propojení 1:1 — zasunutí bedny na <strong>Cíl</strong> okamžitě otevře <strong>Dveře</strong> nebo aktivuje/přepne <strong>Laser</strong>.</li>
+            <li><strong><kbd>T</kbd> — <code>Vazba Entit &gt; AND (Cíl &gt; AND)</code>:</strong> Připojí <strong>Cíl</strong> jako vstup do <strong>Hradla AND (<code>Frame 132</code>)</strong>. Do jednoho AND bloku můžete zapojit libovolný počet cílů!</li>
+            <li><strong><kbd>A</kbd> — <code>Vazba AND &gt; Entitě (AND &gt; Dveře/Laser)</code>:</strong> Připojí výstup <strong>Hradla AND</strong> na cílové <strong>Dveře</strong> nebo <strong>Laser</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga3_soko_links.png" alt="Vrstva 4 (Logické vazby) ve Skladníkovi ukazující Cíl > AND > Dveře / Laser">
+            <figcaption>Obr. 11 — Skladník (Vrstva 4 — Vazby): propojení barevných cílů do hradla AND (T) a z hradla AND na Dveře / Laser (A) + seznam OVLÁDÁ / VSTUP Z</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== MINIHRA 3: HOUSENKA (SNAKE-2) ===================== -->
+    <section id="game-worm" data-sec>
+        <h2>Minihra 3: Housenka / Snake-2 (<code>worm</code> — CDR 24 &amp; 38)</h2>
+        <p>
+            <strong>Housenka (<code>worm</code>)</strong> je arkádová minihra typu Had (Snake-2), která se od LaserManie a Skladníka
+            zásadně liší svou jednoduchou a pevnou strukturou:
+        </p>
+        <ul>
+            <li><strong>Pevné plátno <code>800 × 600 px</code> BEZ scrollování:</strong> Mřížka je pevně uzamčena na <strong><code>25 × 19</code> buněk</strong> (<code>32 × 32 px</code>), takže celá aréna je vidět najednou na jedné obrazovce.</li>
+            <li><strong>Pouze 3 vrstvy (žádné logické vazby):</strong> Vrstva 4 je v editoru zcela skrytá (stisk <kbd>L</kbd> zobrazí informaci, že Housenka vazby nemá) a přepínače <em>Zobrazit logiku / vazby</em> jsou vypnuté.</li>
+            <li><strong>Automatická podlaha pod objekty:</strong> Kdykoliv na Vrstvě 2 položíte libovolný z 7 objektů (<code>'1'..'7'</code>), editor pod ním na Vrstvě 1 automaticky zajistí průchozí podlahu <code>'1'</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga3_worm_main.png" alt="MiniGameAssembly3 v režimu Housenka (Snake-2) s pevnou mapou 25x19 (800x600) bez scrollování">
+            <figcaption>Obr. 12 — Housenka (Snake-2): pevná aréna 25 × 19 buněk vyplňující přesně 800 × 600 px bez scrollování</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Vrstva 2 (OnTop) v Housence — Co dělá ovoce, budík, kytky (osvětlení) a Jídlo HAM</strong><span>Všech 7 objektů</span></div>
+        <table>
+            <tr><th style="width:14%;">Znak</th><th style="width:28%;">Název v paletě</th><th>Efekt ve hře</th></tr>
+            <tr><td><strong><code>'1'</code></strong></td><td><strong>Budík (+15s čas)</strong></td><td>Po sebrání přičte hráči <strong>+15 sekund</strong> k časovému limitu úrovně.</td></tr>
+            <tr><td><strong><code>'2'</code></strong></td><td><strong>Hruška (Zkrátí ocas -1)</strong></td><td>Zkrátí délku ocasu housenky o <strong>1 článek</strong>.</td></tr>
+            <tr><td><strong><code>'3'</code></strong></td><td><strong>Jablko (Zkrátí ocas -2)</strong></td><td>Zkrátí délku ocasu housenky o <strong>2 články</strong>.</td></tr>
+            <tr><td><strong><code>'4'</code></strong></td><td><strong>Třešně (Zkrátí ocas -3)</strong></td><td>Zkrátí délku ocasu housenky o <strong>3 články</strong>.</td></tr>
+            <tr><td><strong><code>'5'</code></strong></td><td><strong>Kytka 1 (Dekorace)</strong></td><td>Dekorativní květina na mapě — <strong>ovlivňuje / mění barevné osvětlení scény</strong> kolem sebe.</td></tr>
+            <tr><td><strong><code>'6'</code></strong></td><td><strong>Kytka 2 (Dekorace)</strong></td><td>Druhá varianta dekorativní květiny — rovněž <strong>mění barevné osvětlení</strong> v okolí.</td></tr>
+            <tr><td><strong><code>'7'</code></strong></td><td><strong>Jídlo HAM (Cíl úrovně)</strong></td><td>Hlavní cílové jídlo — po sebrání všech HAM objektů v aréně je úroveň splněna.</td></tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/mga3_worm_ontop.png" alt="Vrstva 2 (OnTop) v Housence se všemi 7 objekty (Budík, Hruška, Jablko, Třešně, Kytky, Jídlo HAM) v Obsahu GFX">
+            <figcaption>Obr. 13 — Housenka (Vrstva 2 — OnTop): paleta všech 7 objektů (Budík, ovoce zkracující ocas, Kytky měnící osvětlení a Jídlo HAM)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: ENTITY ===================== -->
+    <section id="entities" data-sec>
+        <h2>Vrstva 3: Entity (Startovní pozice hráče — <code>plr_pos</code>)</h2>
+        <p>
+            Na <strong>Vrstvě 3</strong> (klávesa <strong><kbd>P</kbd></strong>) nastavujete startovní pozici (<code>Pozice X / Y</code>)
+            a počáteční směr hráče (<code>0: Nahoru, 1: Vpravo, 2: Dolů, 3: Vlevo</code>).
+        </p>
+        <ul>
+            <li><strong>Skladník (Soko):</strong> Hráče lze umístit a táhnout pouze po průchozí podlaze (<code>'1'</code>).</li>
+            <li><strong>Housenka (Worm):</strong> Souřadnice jsou omezeny na pevnou obrazovku <strong><code>0–800 × 0–600 px</code></strong> a orientace je uzamčena na <strong><code>Fixní (Bez směru - kulička)</code></strong>, protože housenka začíná jako jediná kulička.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga3_panel_entities.png" alt="Inspektor entit na Vrstvě 3 v MiniGameAssembly3">
+            <figcaption>Obr. 14 — Vrstva 3 (Inspektor entit): výběr startovní pozice hráče, počáteční směr (u Housenky fixní) a přesné souřadnice X/Y</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== KONFIGURACE INI ([GENERAL]) ===================== -->
+    <section id="general-props" data-sec>
+        <h2>Sekce „Soubory a vlastnosti entit“ (<code>[general]</code> — 9 kategorií)</h2>
+        <p>
+            Spodní Property Grid v panelu <strong>Nástroje</strong> rozděluje kompletní sekci <strong><code>[general]</code></strong>
+            do <strong>9 sbalovacích kategorií</strong> (soubory <code>.gfx</code> a zvuky jsou zvýrazněny modře):
+            <em>Základní</em>, <em>GFX soubory</em>, <em>Zakódování</em>, <em>GFX Nastavení</em>, <em>Zdi (Velikost pole)</em>,
+            <em>Konec (Podmínka výhry)</em>, <em>Zvuky a Hudba</em>, <em>Vlastnosti entit (creatX)</em> a <em>Ostatní</em>.
+        </p>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav MGA3 a vrátit se do ROM Editoru (<code>blud.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Umístit / přesunout startovní pozici hráče (Vrstva 3)</td></tr>
+            <tr><td><kbd>L</kbd></td><td><em>(Laser &amp; Soko)</em> Zapnout / vypnout režim <strong>Propojení objektů</strong> (Vrstva 4)</td></tr>
+            <tr><td><kbd>T</kbd> / <kbd>A</kbd></td><td><em>(Na Vrstvě 4)</em> Podrežimy vazeb: Laser (<code>Cíl&gt;Dveře</code> / <code>Tlačítko&gt;Zrcadlo</code>) nebo Soko (<code>Cíl&gt;AND</code> / <code>AND&gt;Dveře/Laser</code>)</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Vycentrovat kameru přímo na hráče</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit roztaženou vazbu (Vrstva 4) nebo zrušit výběr buňky (Vrstva 1/2)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) editor nejprve sanitizuje případné neplatné znaky, přepočítá přísné pořadí vazeb
+            <code>ontop_data2_N</code> (řádek po řádku <code>Y=0..79, X=0..99</code>) a pomocí dedikovaného kodéru
+            (<code>LaserEncoder</code> / <code>SokoEncoder</code> / <code>WormEncoder</code>) zapíše upravený INI soubor
+            do <code>Edit/Edited/</code> i do databáze projektu. Při změně medailí zároveň aktualizuje klíč <code>medalsafter</code>
+            ve všech odpovídajících sekcích <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše upravené nebo zcela nové úrovně pro
+            <strong>LaserManii</strong>, <strong>Skladníka (včetně laserových hádanek a AND hradel)</strong> i pevné
+            <code>25 × 19</code> arény pro <strong>Housenku (Snake-2)</strong> včetně všech logických vazeb, ovoce, osvětlení, hudby a medailí.
+        </p>
+    </section>
+
+</body>
+</html>

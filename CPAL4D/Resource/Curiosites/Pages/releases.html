@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>Zajímavosti - Přehled vydání CD-Romek (CDR 14–42) &amp; Seznam miniher</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .rel-table td {
+            vertical-align: top;
+            font-size: 12.5px;
+        }
+
+        .rel-games {
+            margin: 0;
+            padding-left: 16px;
+        }
+
+            .rel-games li {
+                margin-bottom: 3px;
+            }
+
+        .rel-meta {
+            color: #9ca3af;
+            font-size: 11.5px;
+            margin-top: 3px;
+        }
+
+        .icon-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 14px auto 0;
+        }
+
+        .icon-card {
+            flex: 0 1 155px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #252528;
+            border: 1px solid #3c3c42;
+            border-radius: 6px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+            .icon-card.unused {
+                border-color: #d97706;
+                background: rgba(217, 119, 6, 0.10);
+            }
+
+            .icon-card.hidden-ro {
+                border-color: #a855f7;
+                background: rgba(168, 85, 247, 0.10);
+            }
+
+            .icon-card .ic-name {
+                font-size: 12px;
+                font-weight: 600;
+                color: #f3f4f6;
+                margin-top: 2px;
+            }
+
+            .icon-card .ic-note {
+                font-size: 11px;
+                color: #fbbf24;
+                margin-top: 2px;
+            }
+
+            .icon-card.hidden-ro .ic-note {
+                color: #c084fc;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Přehled vydání Čtyřlístek CD-Romek (CDR 14–42) &amp; Seznam miniher</h1>
+        <p>Kompletní chronologický přehled všech 19 čtyřlístkovských vydání magazínu <strong>CD-Romek</strong> (vyjma čísel s Ferdou) vytvořených studiem <strong>Centauri Production</strong> — včetně odhadovaných dat vydání, komiksových předloh adventur, kompletního výpisu obsažených miniher</p>
+        <div class="badge-row">
+            <span class="badge blue">19 vydání Čtyřlístku (CDR 14–42)</span>
+            <span class="badge green">2001–2005 (CZ) &amp; 2008 (RO)</span>
+            <span class="badge amber">Seznam Miniher(včetně 2 nepoužitých)</span>
+            <span class="badge purple">Zdroj: Knihovnička ČTYŘLÍSTEK (chrz.wz.cz)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">O sérii Čtyřlístek CD-Romek</a>
+        <a href="#releases-table">Přehled všech 19 vydání (CDR 14–42)</a>
+        <a href="#minigames-icons">Kompletní seznam miniher</a>
+        <a href="#sources">Zdroje informací</a>
+    </div>
+
+    <!-- ===================== O SÉRII ===================== -->
+    <section id="overview" data-sec>
+        <h2>O sérii Čtyřlístek CD-Romek (CDR 14–42)</h2>
+        <p>
+            V letech <strong>2000–2005</strong> vycházel v Česku dětský časopis <strong>CD-Romek</strong> s přiloženým
+            CD plným her a výuky angličtiny. Prvních 13 čísel (<em>Rodinný CD-Romek</em>) bylo lokalizací polského
+            originálu, ale od <strong>čísla 14</strong> převzala vývoj her česká firma <strong>Centauri Production</strong>
+            (engine <strong>CPal2D</strong>) ve spolupráci s redakcí <strong>Čtyřlístku</strong> a distributorem
+            <strong>Cenega Czech</strong>. Od čísla 23 se pak Čtyřlístek střídal na přeskáčku s <em>Ferdou Mravencem</em>
+            (lichá čísla patřila Ferdovi, sudá Čtyřlístku).
+        </p>
+        <ul>
+            <li><strong>Ztracené číslo CDR-42 (<em>Zdivočelá peřina</em>):</strong> V roce 2005 bylo vydávání magazínu v Česku náhle ukončeno, ačkoliv 42. číslo už bylo hotové. Nakonec vyšlo až v roce <strong>2008 v Rumunsku</strong> v edici <strong>PC Campion</strong> (č. 19) — a právě v něm se ukrývá i skrytá, v <code>cdromek.ini</code> zakomentovaná minihra <strong>Křížovka</strong>.</li>
+            <li><strong>Odhadovaná data vydání:</strong> Měsíce vydání uvedené v tabulce níže jsou orientační odhady odvozené přímo z časových razítek (<em>timestamps</em>) souborů na originálních CD.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PŘEHLED VYDÁNÍ ===================== -->
+    <section id="releases-table" data-sec>
+        <h2>Přehled všech 19 vydání Čtyřlístek CD-Romek (CDR 14–42)</h2>
+        <table class="rel-table">
+            <tr>
+                <th style="width:11%;">Číslo &amp; Odhad</th>
+                <th style="width:19%;">Sešit &amp; PC adventura</th>
+                <th style="width:22%;">Předloha (komiks)</th>
+                <th style="width:48%;">Obsažené minihry</th>
+            </tr>
+
+            <!-- CDR 14 -->
+            <tr>
+                <td><strong>CDR-14</strong><div class="rel-meta">srpen 2001</div></td>
+                <td><strong>Tajemství pyramidy</strong><div class="rel-meta">Adventura: Fifinka tapetuje</div></td>
+                <td>Volně podle kapitoly <em>Zítra se bude tapetovat</em> z příběhu <em>Čtyři ve Čtyřlístku</em> (č. 47, 1975)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — „Timova rodina“, „Timův pokoj“ (obsahuje obraz z obýváku Čtyřlístku, pastelky a lampu z Myšpulínovy laboratoře a stejný model dveří jako má Čtyřlístek v domečku)</li>
+                        <li><strong>Pexeso</strong> — různé obrázky od Karla Matějky (paprika, Santa Claus, brýle, houby atd.)</li>
+                        <li><strong>Matematické pexeso</strong> — ovoce a zelenina</li>
+                        <li><strong>Puzzle</strong> — Čtyřlístek v létajícím autě, Pinďa na raketovém skateboardu, loď</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Xichty</strong> (v reedici Xichtíky) — „Páni“</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 15 -->
+            <tr>
+                <td><strong>CDR-15</strong><div class="rel-meta">říjen 2001</div></td>
+                <td><strong>Čtyřlístek na turnaji</strong><div class="rel-meta">Adventura: Bobík hubne</div></td>
+                <td>Volně podle kapitoly <em>To všechno jsou svaly</em> z příběhu <em>Čtyři ve Čtyřlístku</em> (č. 47, 1975)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — „Barvy“, „V ZOO“</li>
+                        <li><strong>Pexeso</strong> — obrázky z beletrie „Festival vynálezů“ a 3D modely z CD-Romku</li>
+                        <li><strong>Puzzle</strong> — projížďka autem s Pinďou, Čtyřlístek v jeskyni (znovupoužitá animace z multimediálního CD „Vzhůru na myši“), Myšpulín v ponorce</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Rakety</strong></li>
+                        <li><strong>Kaňky</strong> — s obrázky se Čtyřlístkem (použity obrázky z beletrie „Festival vynálezů“)</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 16 -->
+            <tr>
+                <td><strong>CDR-16</strong><div class="rel-meta">listopad 2001</div></td>
+                <td><strong>Čtyřlístek na plese</strong><div class="rel-meta">Adventura: Fifinka na dovolené</div></td>
+                <td>Volně podle kapitoly <em>Opravdu podařený prášek</em> z příběhu <em>Čtyři ve Čtyřlístku</em> (č. 47, 1975)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — „Škola“, „Lidské tělo“</li>
+                        <li><strong>Matematika</strong></li>
+                        <li><strong>Puzzle</strong> — Čtyřlístek na nás mává, Panda (znovupoužitá animace z multimediálního CD „Vzhůru na myši“), průzkumník</li>
+                        <li><strong>Omalovánky</strong> — pejsek, klaun, Myšpulín na mechanickém drakovi</li>
+                        <li><strong>Vláček</strong></li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Xichty</strong> (v reedici Xichtíky) — „Dámy“</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 17 -->
+            <tr>
+                <td><strong>CDR-17</strong><div class="rel-meta">leden 2002</div></td>
+                <td><strong>Vejce z pravěku</strong><div class="rel-meta">Adventura: Pinďa zaspal</div></td>
+                <td>Volně podle kapitoly <em>Ve srubu někdo je</em> z příběhu <em>Čtyři ve Čtyřlístku</em> (č. 47, 1975)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — vlastnosti, ovoce a zelenina</li>
+                        <li><strong>Puzzle</strong> — veselý hopík, lyžař, větrný mlýn</li>
+                        <li><strong>Zvukové pexeso + Pexeso</strong> — zvířata</li>
+                        <li><strong>Astro</strong></li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Atomix</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 18 -->
+            <tr>
+                <td><strong>CDR-18</strong><div class="rel-meta">březen 2002</div></td>
+                <td><strong>Čtyřlístek a automobil</strong><div class="rel-meta">Adventura: Myšpulínovy zmenšovací tablety</div></td>
+                <td>Volně podle příběhu <em>V džungli trav</em> (č. 79, 1979)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — dopravní prostředky, činnosti</li>
+                        <li><strong>Puzzle</strong> — beruška, rybičky, vlak</li>
+                        <li><strong>Omalovánky</strong> — prádlo na šňůře, váza s květinou, rybičky</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Plošinky</strong></li>
+                        <li><strong>Xixit</strong></li>
+                        <li><strong>Kaňky</strong> — stejné obrázky jako v CD-Romku 15</li>
+                        <li><strong>Xichty</strong> (v reedici Xichtíky) — mimozemšťané</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 19 -->
+            <tr>
+                <td><strong>CDR-19</strong><div class="rel-meta">květen 2002</div></td>
+                <td><strong>Případ ztraceného psa</strong><div class="rel-meta">Adventura: Bobíkova motokára Červený ďábel</div></td>
+                <td>Volně podle příběhu <em>Modrý přízrak</em> (č. 42, 1975)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — jídlo, dům</li>
+                        <li><strong>Básničky</strong></li>
+                        <li><strong>Puzzle</strong> — letadla, modrá mašinka, Myšpulín odlétá s vrtulníkem a Fifinka mu mává</li>
+                        <li><strong>Pexeso</strong> — různé (vodní živočichové, foťák, fotbalový míč, rostliny, trofej atd.)</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Splašenej Pinďa</strong> — v rumunském vydání <em>Modrého přízraku</em> byly původní levely z českého vydání nahrazeny levely z dílu „Pinďa na brigádě“ (zřejmě kvůli chybě, kdy se po dokončení jednoho z posledních levelů hráč vrátí do prvního a nelze získat zlatou medaili)</li>
+                        <li><strong>Ponorka</strong> — Myšpulín převáží své kamarády</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 20 -->
+            <tr>
+                <td><strong>CDR-20</strong><div class="rel-meta">červenec 2002</div></td>
+                <td><strong>Čtyřlístek a čarodějnice</strong><div class="rel-meta">Adventura: Hlídání Lucinky</div></td>
+                <td>Volně podle příběhu <em>Víkend s Luckou</em> (č. 125, 1985)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — povolání, dny v týdnu</li>
+                        <li><strong>Puzzle</strong> — Fifinka chce umýt Lucku, domeček Ferdy Mravence, ohňostroj</li>
+                        <li><strong>Pamatovák</strong> — škeble, kladivo, křížák, plážový míč, želva, tenisky, hruška s jablkem, koloběžka, dva hrníčky, nůžky s šitím, bubínek, slunečnice</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Lasermania</strong> (s Myšpulínem)</li>
+                        <li><strong>Bomber Girl</strong></li>
+                        <li><strong>Rakety</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 21 -->
+            <tr>
+                <td><strong>CDR-21</strong><div class="rel-meta">září 2002</div></td>
+                <td><strong>Čtyřlístek v pohádkové zemi</strong><div class="rel-meta">Adventura: Haló, tady ufoni!</div></td>
+                <td>Volně podle příběhu <em>Haló, tady ufoni!</em> (č. 93, 1981)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Taufman</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — oblečení, vyučovací předměty</li>
+                        <li><strong>Puzzle</strong> — Bobík a Myšpulín poskakují s létajícím vajíčkem, ufonka hladí ufona, Bobík a Myšpulín létají s létajícím vajíčkem kolem domu, přistanou na střeše a odletí</li>
+                        <li><strong>Písař</strong> — šibenice, klášter, observatoř, antická stavba, staveniště, raketová základna, velkoměsto, lanovka</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Skladník</strong> (s Myšpulínem)</li>
+                        <li><strong>Banditi</strong></li>
+                        <li><strong>Astro</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 22 -->
+            <tr>
+                <td><strong>CDR-22</strong><div class="rel-meta">listopad 2002</div></td>
+                <td><strong>Kde se vzali, tu se vzali</strong><div class="rel-meta">Adventura: Velký bengál</div></td>
+                <td>Volně podle příběhu <em>Velký bengál</em> (č. 92, 1981)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Matějka</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — měsíce, činnosti II.</li>
+                        <li><strong>Puzzle</strong> — Čtyřlístek na čtyřlístku (v pozadí screenshoty z předchozích her z CDR, Fifinka drží v ruce panenku z CDR 20), hrad z kostek, šampión z kostek</li>
+                        <li><strong>Pamatovák</strong> — stejné obrázky jako v CDR 20</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Vláček</strong></li>
+                        <li><strong>Houbařský ráj</strong> (v reedici Houbař)</li>
+                        <li><strong>Ponorka</strong> — Myšpulín převáží své kamarády</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 24 -->
+            <tr>
+                <td><strong>CDR-24</strong><div class="rel-meta">leden 2003</div></td>
+                <td><strong>Učitelé z vesmíru</strong><div class="rel-meta">Adventura: Učitelé z vesmíru</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — zvířata II., číslovky</li>
+                        <li><strong>Puzzle</strong> — vánoční stromeček, dřevěné letadlo, ufoni z CDR 21 bruslí (přebarveni na modro)</li>
+                        <li><strong>Pexeso</strong> — různé (kormidlo, ostrov, filmová kamera, smějící se vousáč, pepř, dřevěný kůň, listí plující po větru, palec nahoru atd.)</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Plošinky</strong></li>
+                        <li><strong>Hladová housenka</strong></li>
+                        <li><strong>Xichty</strong> (v reedici Xichtíky) — „Dámy“ (stejné jako v CDR 16)</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 26 -->
+            <tr>
+                <td><strong>CDR-26</strong><div class="rel-meta">duben 2003</div></td>
+                <td><strong>Zkrocení zlého robota</strong><div class="rel-meta">Adventura: Pinďa na brigádě</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — roční období, předložky</li>
+                        <li><strong>Skládačka + Puzzle</strong> — nafukovací hrad (na tři části)</li>
+                        <li><strong>Trojrozměrné puzzle</strong> (v reedici 3D puzzle) — Fifinka, purpurová mašinka, čtyřlístek (jetelový list)</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Piškvorky</strong></li>
+                        <li><strong>Splašenej Pinďa</strong></li>
+                        <li><strong>Xixit</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 28 -->
+            <tr>
+                <td><strong>CDR-28</strong><div class="rel-meta">červenec 2003</div></td>
+                <td><strong>Princezny nevysvobozovat!</strong><div class="rel-meta">Adventura: Vězni na hradě</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — hodiny, protiklady</li>
+                        <li><strong>Básničky</strong></li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Loďka“, „Zvonice“, „Ovce“ (stádo ovcí Lucek)</li>
+                        <li><strong>Zvukové pexeso + Pexeso</strong> — dopravní prostředky a vozidla</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Atomix</strong></li>
+                        <li><strong>Arkanoid</strong></li>
+                        <li><strong>Bomber Girl</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 30 -->
+            <tr>
+                <td><strong>CDR-30</strong><div class="rel-meta">říjen 2003</div></td>
+                <td><strong>Čaj zapomnění</strong><div class="rel-meta">Adventura: Sami doma</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — městské domy, obchody</li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Astrounaut“, „Blaťák“ (se Čtyřlístkem), „Monster“</li>
+                        <li><strong>Omalovánky</strong> — sporťák, kolibřík, pirát Myšpulín (obrázek z obálky příběhu „Čtyřlístek mezi piráty“)</li>
+                        <li><strong>Písař</strong> — historické památky</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Lasermania</strong> (s Myšpulínem)</li>
+                        <li><strong>Vesmírná cesta</strong></li>
+                        <li><strong>Kaňky</strong> — screenshoty ze hry „Čtyřlístek a strašidelný hrad“</li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 32 -->
+            <tr>
+                <td><strong>CDR-32</strong><div class="rel-meta">leden 2004</div></td>
+                <td><strong>Loupežníci na Krákoříně</strong><div class="rel-meta">Adventura: Nafukovací domek</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — hodiny a roční období, jídlo, ovoce a zelenina</li>
+                        <li><strong>Zeměpis</strong> — kontinenty, oceány, řeky, země, města</li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Kolesa“, „Ufoni“ (z CDR 21, fandové), „Ship GBye“ (plavba lodí u přístavu)</li>
+                        <li><strong>Pamatovák</strong> — klokan, Geisha, lilie, kůň, kytara, snowboarďák, auto, vzducholoď, Pisa, terénní auto, pes, egyptská malba</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Skladník</strong> (s Myšpulínem)</li>
+                        <li><strong>Banditi</strong></li>
+                        <li><strong>Rakety</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 34 -->
+            <tr>
+                <td><strong>CDR-34</strong><div class="rel-meta">duben 2004</div></td>
+                <td><strong>Hrátky s Gabrielem</strong><div class="rel-meta">Adventura: Říďa to zařídí</div></td>
+                <td>Volně podle příběhu <em>Říďa to zařídí</em> (č. 92, 1981)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Taufman</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — povolání II., činnosti III.</li>
+                        <li><strong>Zeměpis</strong> — poledníky, obratníky, polární kruhy, rovník, pouště, ostrovy, poloostrovy, průlivy</li>
+                        <li><strong>Skládačka + Puzzle</strong> — „LOTR B“ (rytíři ze Smíškoprsk), „Elephant“, „Fifi“ (Fifinka tančí v květinách a hihňá se)</li>
+                        <li><strong>Pexeso</strong> — 3D modely z předchozích CD-Romků (včetně členů Čtyřlístku)</li>
+                        <li><strong>Atomica</strong> (s Myšpulínem)</li>
+                        <li><strong>Piškvorky</strong></li>
+                        <li><strong>Plošinky</strong></li>
+                        <li><strong>Houbařský ráj</strong> (v reedici Houbař)</li>
+                        <li><strong>Xichty</strong> (v reedici Xichtíky) — manga</li>
+                        <li><strong>Astro</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 36 -->
+            <tr>
+                <td><strong>CDR-36</strong><div class="rel-meta">září 2004</div></td>
+                <td><strong>Jeden Čtyřlístek a sedm trpaslíků</strong><div class="rel-meta">Adventura: Fifinka má narozeniny</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — spotřebiče, nábytek</li>
+                        <li><strong>Matematika</strong></li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Ufouni“ (z CDR 21, uklízejí), „Horská dráha“ (s Fifinčinou panenkou z dílu „Víkend s Luckou“), „Houpačka“</li>
+                        <li><strong>Trojrozměrné puzzle</strong> (v reedici 3D puzzle) — dům Čtyřlístku (ve své 2D podobě), Fifinčina panenka (z dílu „Víkend s Luckou“), talíř s koláči (z dílu „Víkend s Luckou“ i pozdějších dílů)</li>
+                        <li><strong>Atomix</strong></li>
+                        <li><strong>Vláček</strong></li>
+                        <li><strong>Hladovci</strong> — Fifinka krmí kluky</li>
+                        <li><strong>Ponorka</strong> — Myšpulín převáží své kamarády</li>
+                        <li><strong>Xixit</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 38 -->
+            <tr>
+                <td><strong>CDR-38</strong><div class="rel-meta">únor 2005</div></td>
+                <td><strong>Vetřelec v domě</strong><div class="rel-meta">Adventura: První cena Loskuták</div></td>
+                <td>Volně podle příběhu <em>První cena Loskuták</em> (č. 110, 1983)<div class="rel-meta">Námět: Ljuba Štíplová, napsal: Karel Taufman</div></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — vesnice, les</li>
+                        <li><strong>Básničky</strong></li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Hmoždíř“, „Galleon“, „Kolotoč“ (pozadí poutě z hlavní hry „Na pouti“)</li>
+                        <li><strong>Zvukové pexeso + Pexeso</strong> — hudební nástroje, dopravní prostředky, přístroje, pistole a zvon</li>
+                        <li><strong>Dáma</strong> — obsahuje vyryté portréty Bobíka, Pindi a Myšpulína na žetonech protihráče</li>
+                        <li><strong>Lasermania</strong> (s Myšpulínem)</li>
+                        <li><strong>Arkanoid</strong></li>
+                        <li><strong>Hladová housenka</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 40 -->
+            <tr>
+                <td><strong>CDR-40</strong><div class="rel-meta">červenec 2005</div></td>
+                <td><strong>Poklad v mušli</strong><div class="rel-meta">Adventura: Silák Bobík</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — pláž, činnosti IV.</li>
+                        <li><strong>Zeměpis</strong> — Česko (v rumunské verzi hra chybí)</li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Řeka“, „Souboj“ (rytíři ze Smíškoprsk; dílky puzzle vykreslují postavy členů Čtyřlístku), „Město“</li>
+                        <li><strong>Písař</strong> — u hor</li>
+                        <li><strong>Bublanina</strong> — v hlavní roli Bobík, v pozadí siluety členů Čtyřlístku z dřívějších obrázků od Jaroslava Němečka</li>
+                        <li><strong>Atomica</strong> (s Myšpulínem)</li>
+                        <li><strong>Bomber Girl</strong></li>
+                        <li><strong>Vesmírná cesta</strong></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- CDR 42 -->
+            <tr>
+                <td><strong>CDR-42</strong><div class="rel-meta">květen 2008 <em>(RO)</em></div></td>
+                <td><strong>Zdivočelá peřina</strong><div class="rel-meta">Ztracené číslo (v ČR nevydáno; RO: PC Campion 19)</div></td>
+                <td><em>Původní herní příběh</em></td>
+                <td>
+                    <ul class="rel-games">
+                        <li><strong>Angličtina</strong> — trávení volného času vevnitř a venku</li>
+                        <li><strong>Skládačka + Puzzle</strong> — „Oslík“, „Hřiště“, „Maják“ (dílky puzzle pravděpodobně vykreslují Bobíka zvedajícího činku)</li>
+                        <li><strong>Omalovánky</strong> — bobr a ježek, chaloupka u hor, stavění sněhuláka</li>
+                        <li><strong>Flappy</strong></li>
+                        <li><strong>Skladník</strong> (s Myšpulínem)</li>
+                        <li><strong>Splašenej Pinďa</strong></li>
+                        <li><strong>Xichty</strong> — „Páni“ (jiní než v CD-Romku 14)</li>
+                        <li><strong>Křížovka</strong> — <em>skrytá minihra zakomentovaná v <code>cdromek.ini</code> (lze odemknout v CPal4D Editoru)</em></li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== GALERIE IKON MINIHER ===================== -->
+    <section id="minigames-icons" data-sec>
+        <h2>Kompletní seznam miniher</h2>
+
+        <div class="icon-grid">
+            <div class="icon-card"><div class="ic-name">Flappy</div></div>
+            <div class="icon-card"><div class="ic-name">Ksichty</div></div>
+            <div class="icon-card"><div class="ic-name">Pexeso (malé)</div></div>
+            <div class="icon-card"><div class="ic-name">Angličtina</div></div>
+            <div class="icon-card"><div class="ic-name">Puzzle</div></div>
+            <div class="icon-card"><div class="ic-name">Matematika (lehká)</div></div>
+            <div class="icon-card"><div class="ic-name">Matematika (těžká)</div></div>
+            <div class="icon-card"><div class="ic-name">Pexeso</div></div>
+            <div class="icon-card"><div class="ic-name">Adventura</div></div>
+            <div class="icon-card"><div class="ic-name">Rakety (Galao)</div></div>
+            <div class="icon-card"><div class="ic-name">Kaňky (Quixy)</div></div>
+            <div class="icon-card"><div class="ic-name">Vláček (Loco)</div></div>
+            <div class="icon-card"><div class="ic-name">Omalovánky</div></div>
+            <div class="icon-card"><div class="ic-name">Atomix</div></div>
+            <div class="icon-card unused"><div class="ic-name">Červený Flappy</div><div class="ic-note">Nikdy nepoužito</div></div>
+            <div class="icon-card unused"><div class="ic-name">Zelený Flappy</div><div class="ic-note">Nikdy nepoužito</div></div>
+            <div class="icon-card"><div class="ic-name">Plošiny (Platfus)</div></div>
+            <div class="icon-card"><div class="ic-name">Xixit</div></div>
+            <div class="icon-card"><div class="ic-name">Básničky</div></div>
+            <div class="icon-card"><div class="ic-name">Ponorka (UGH!)</div></div>
+            <div class="icon-card"><div class="ic-name">LaserMania</div></div>
+            <div class="icon-card"><div class="ic-name">BomberGirl</div></div>
+            <div class="icon-card"><div class="ic-name">Pamatovák</div></div>
+            <div class="icon-card"><div class="ic-name">Písař (KeyKill)</div></div>
+            <div class="icon-card"><div class="ic-name">Skladník (Soko)</div></div>
+            <div class="icon-card"><div class="ic-name">Banditi (Quickmania)</div></div>
+            <div class="icon-card"><div class="ic-name">Houbařský ráj (Pacman)</div></div>
+            <div class="icon-card"><div class="ic-name">Hladová housenka</div></div>
+            <div class="icon-card"><div class="ic-name">Skládačka</div></div>
+            <div class="icon-card"><div class="ic-name">Piškvorky</div></div>
+            <div class="icon-card"><div class="ic-name">3D Puzzle</div></div>
+            <div class="icon-card"><div class="ic-name">Arkanoid</div></div>
+            <div class="icon-card"><div class="ic-name">Vesmírná cesta (xQuest)</div></div>
+            <div class="icon-card"><div class="ic-name">Zeměpis</div></div>
+            <div class="icon-card"><div class="ic-name">Atomica</div></div>
+            <div class="icon-card"><div class="ic-name">Hladovci (Tapper)</div></div>
+            <div class="icon-card"><div class="ic-name">Dáma (Checkers)</div></div>
+            <div class="icon-card"><div class="ic-name">Bublanina (Boulder)</div></div>
+            <div class="icon-card hidden-ro"><div class="ic-name">Křížovka</div><div class="ic-note">Skrytá — pouze RO CDR-42</div></div>
+        </div>
+    </section>
+
+    <!-- ===================== ZDROJE ===================== -->
+    <section id="sources" data-sec>
+        <h2>Zdroje informací</h2>
+        <p>
+            Údaje o vydáních, názvech sešitů, adventurách, jejich komiksových předlohách a přehledech miniher byly čerpány
+            z fanouškovského archivu <strong>Knihovnička ČTYŘLÍSTEK</strong>:
+        </p>
+        <ul>
+            <li><a href="https://chrz.wz.cz/?stranka=1504">CD-Romek — kompletní přehled vydání a miniher (chrz.wz.cz)</a></li>
+            <li><a href="https://chrz.wz.cz/?stranka=1709">Příběhy v PC hrách z CD-Romku (chrz.wz.cz)</a></li>
+        </ul>
+    </section>
+
+</body>
+</html>

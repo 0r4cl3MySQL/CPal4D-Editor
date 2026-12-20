@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Nápověda</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="help.js"></script>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>CPal4D Editor — Dokumentace</h1>
+        <p>Modifikační a vývojová sada pro herní engine Centauri Production Adventure Language 2D - CPal2D</p>
+        <div class="badge-row">
+            <span class="badge blue">CPal2D</span>
+            <span class="badge green">CD-Romek &amp; Strašidelný Hrad</span>
+            <span class="badge amber">Nedestruktivní projekty</span>
+            <span class="badge purple">Kontextová nápověda F1</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#uvod">Úvod</a>
+        <a href="#rychly-start">Rychlý start</a>
+        <a href="#plocha">Pracovní plocha</a>
+        <a href="#zkratky">Zkratky</a>
+    </div>
+
+    <!-- ===================== ÚVOD ===================== -->
+    <section id="uvod" data-sec>
+        <h2>Úvod</h2>
+        <p>
+            <strong>CPal4D Editor</strong> je komplexní nástroj pro prohlížení, úpravu a tvorbu obsahu her postavených na engine
+            <strong>CPal2D</strong>(především série <em>CD-Romek</em> a <em>Strašidelný Hrad</em>).
+            Umožňuje upravovat grafiku, animace, zvuky, videa, navigační cesty, logiku scén i samotné minihry bez nutnosti ručního hex-editování.
+        </p>
+
+        <div class="grid-2">
+            <div class="card stripe-blue">
+                <h2 style="margin-top:0;">Jak fungují projekty</h2>
+                <p style="margin:0;">
+                    Editor pracuje <strong>nedestruktivně</strong>. Originální složka hry zůstává nedotčena — veškerá rozbalená data
+                    se ukládají do vaší pracovní složky projektu. Do hry se změny propíší až při zabalení (<kbd>F4</kbd> nebo <kbd>F5</kbd>).
+                </p>
+            </div>
+            <div class="card stripe-green">
+                <h2 style="margin-top:0;">Co všechno lze upravovat</h2>
+                <ul style="margin:0;">
+                    <li><strong>Grafika &amp; Animace:</strong> <code>.gfx</code>, <code>.spr</code>, <code>.ani</code>, <code>.lay</code>, <code>.crs</code></li>
+                    <li><strong>Scény &amp; Logika:</strong> <code>.rom</code>, <code>.pth</code>, <code>.cbx</code>, <code>.flt</code>, <code>.ans</code>, <code>.mnu</code></li>
+                    <li><strong>Texty, Zvuk &amp; Video:</strong> <code>.txf</code>, <code>.tlk</code>, <code>.wav</code>, <code>.avi</code> / <code>.mp4</code></li>
+                    <li><strong>Nástroje:</strong> Save Editor, RAW/Hex prohlížeč, Online žebříčky</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout game">
+            <div class="callout-title">Doporučení před první úpravou</div>
+            Než začnete upravovat starší vydání, udělejte si kopii originálních souborů <code>cdromek.res</code> a <code>speech.res</code> (nebo celé složky hry).
+            Při úpravě uložených pozic v Save Editoru použijte tlačítko <strong>Zálohovat registr</strong>.
+        </div>
+
+        <div class="grid-2">
+            <div class="card stripe-amber">
+                <h2 style="margin-top:0;">Obecné &amp; Nástroje</h2>
+                <ul>
+                    <li><a href="Editors/shortcuts_global.html">Kompletní seznam zkratek</a></li>
+                    <li><a href="Editors/ini_tricks.html">In-Game Level Editor (INI xSekce)</a></li>
+                    <li><a href="Editors/save_editor.html">Editor uložených pozic (Save Editor)</a></li>
+                    <li><a href="Editors/raw_viewer.html">RAW / Hex Prohlížeč</a></li>
+                </ul>
+            </div>
+            <div class="card stripe-blue">
+                <h2 style="margin-top:0;">Nejčastější editory</h2>
+                <ul>
+                    <li><a href="Editors/rom.html">ROM Editor (Scény &amp; Minihry)</a></li>
+                    <li><a href="Editors/gfx.html">GFX Editor (Grafika &amp; Vrstvy)</a></li>
+                    <li><a href="Editors/pth.html">PTH Editor (Navigační cesty)</a></li>
+                    <li><a href="Editors/video.html">Video Editor (AVI / MP4)</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout tip">
+            <div class="callout-title">Tip — Kontextová nápověda</div>
+            Toto okno můžete nechat otevřené vedle editoru. Při stisku <kbd>F1</kbd> se obsah automaticky přepne na právě otevřený modul.
+        </div>
+    </section>
+
+    <!-- ===================== RYCHLÝ START ===================== -->
+    <section id="rychly-start" data-sec>
+        <h2>Rychlý start</h2>
+        <p class="lead">Od čisté instalace hry k první vlastní úpravě ve 4 krocích:</p>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <strong>Vytvořte nebo otevřete projekt (<kbd>Ctrl+N</kbd> / <kbd>Ctrl+O</kbd>)</strong>
+                    Zvolte název projektu, pracovní složku a cestu ke složce s nainstalovanou hrou (kde leží <code>cdromek.exe</code> a <code>cdromek.res</code>).
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <strong>Rozbalte herní archivy (<kbd>Ctrl+Shift+O</kbd> / <kbd>Ctrl+Alt+O</kbd>)</strong>
+                    Přes horní lištu rozbalte hlavní archiv <code>cdromek.res</code> (a volitelně zvukový <code>speech.res</code>).
+                    Strom projektu vlevo se automaticky naplní všemi soubory hry.
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    <strong>Vyberte soubor a zapněte úpravy (<kbd>Ctrl+E</kbd>)</strong>
+                    Kliknutím na soubor ve stromu se otevře odpovídající editor. Pro úpravy přepněte režim úprav (<kbd>Ctrl+E</kbd>)
+                    a změny průběžně ukládejte pomocí <kbd>Ctrl+S</kbd>.
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                    <strong>Zabalte a otestujte přímo ve hře (<kbd>F5</kbd>)</strong>
+                    Stiskem <kbd>F5</kbd> editor uloží rozdělanou práci, zabalí upravené archivy, zkopíruje je do složky hry a rovnou spustí <code>cdromek.exe</code>.
+                </div>
+            </div>
+        </div>
+
+        <div class="callout file">
+            <div class="callout-title">Rozdíl mezi F4 a F5</div>
+            Klávesa <kbd>F4</kbd> soubory pouze zabalí a nakopíruje do složky hry bez jejího spuštění.
+            <kbd>F5</kbd> provede totéž a hru ihned spustí, zatímco <kbd>Shift+F5</kbd> spustí hru bez přebalování archivů.
+        </div>
+    </section>
+
+    <!-- ===================== PRACOVNÍ PLOCHA ===================== -->
+    <section id="plocha" data-sec>
+        <h2>Pracovní plocha editoru</h2>
+        <div class="grid-2">
+            <div class="card stripe-amber">
+                <h2 style="margin-top:0;">Levý panel — Strom projektu</h2>
+                <p style="margin:0;">
+                    Zobrazuje rozbalenou strukturu archivu. Podporuje filtrování, rychlé vyhledávání a kontextové menu
+                    (export vybraného souboru <kbd>F3</kbd>, otevření v RAW/Hex prohlížeči).
+                </p>
+            </div>
+            <div class="card stripe-purple">
+                <h2 style="margin-top:0;">Střed — Plátno &amp; Nástrojová lišta</h2>
+                <p style="margin:0;">
+                    Hlavní pracovní plocha aktivního editoru včetně kontextových nástrojů pro daný formát
+                    (přiblížení, mřížka, vrstvy, časová osa apod.).
+                </p>
+            </div>
+            <div class="card stripe-blue">
+                <h2 style="margin-top:0;">Pravý panel — Vlastnosti &amp; Historie (<kbd>F11</kbd>)</h2>
+                <p style="margin:0;">
+                    Zobrazuje detailní vlastnosti vybraného prvku (souřadnice, barvy, parametry minihry) a panel
+                    <strong>Historie</strong> (<kbd>F11</kbd>), který umožňuje vracet kroky (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>) napříč celým editorem.
+                </p>
+            </div>
+            <div class="card stripe-green">
+                <h2 style="margin-top:0;">Spodní panel — Content Browser</h2>
+                <p style="margin:0;">
+                    Vizuální prohlížeč GFX a video souborů s náhledy. Umožňuje okamžitě procházet
+                    grafiku a upravovat ji přímo v příslušném editoru.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== ZKRATKY ===================== -->
+    <section id="zkratky" data-sec>
+        <h2>Nejdůležitější klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>F1</kbd></td><td>Kontextová nápověda (otevře sekci pro aktuální editor)</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd> / <kbd>Ctrl+O</kbd></td><td>Nový projekt / Otevřít existující projekt</td></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Přepnout režim úprav (Edit Mode)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny aktuálního souboru</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Zpět / Vpřed (Globální historie)</td></tr>
+            <tr><td><kbd>F3</kbd></td><td>Exportovat vybraný soubor mimo projekt</td></tr>
+            <tr><td><kbd>F4</kbd></td><td>Uložit, zabalit a nakopírovat do hry (bez spuštění)</td></tr>
+            <tr><td><kbd>F5</kbd> / <kbd>Shift+F5</kbd></td><td>Zabalit a spustit hru / Pouze spustit hru</td></tr>
+            <tr><td><kbd>F10</kbd></td><td>Editor uložených pozic (Save Editor)</td></tr>
+            <tr><td><kbd>F11</kbd></td><td>Přepnout panel Historie</td></tr>
+        </table>
+    </section>
+
+</body>
+</html>

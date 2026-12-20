@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - UGH / Ponorka</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>UGH — Editor minihry Ponorka (<code>ugh/ugh.rom</code>)</h1>
+        <p>Specializovaný 3vrstvý editor podvodní taxi-minihry <strong>Ponorka</strong> (inspirováno klasikou <em>UGH!</em>, <code>ugh/ugh.rom</code> → <code>ugh/ugh.ini</code>) — mřížka <code>20 × 15</code>, kombinování barev pozadí a skal (od CDR-22+), jeskyně s cedulemi, cestující (Bobík, Fifinka, Pinďa), zóny bublin (<code>bsXX</code>) a kontrola pravidel enginu <code>INITPLAYGROUND</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v ugh/ugh.rom (CDR 19, 22 &amp; 36)</span>
+            <span class="badge green">3 Vrstvy &amp; 8 Nástrojů (V, B, E, G, M, I, P, U)</span>
+            <span class="badge amber">Zóny bublin (bs_xsz / bs_ysz / bs_delta)</span>
+            <span class="badge purple">Kombinace barev &amp; Validace jeskyní</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Rozdíly mezi vydáními</a>
+        <a href="#how-to-enter">Jak editor spustit (z ugh/ugh.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně, Kombinace barev &amp; Medaile</a>
+        <a href="#layer1-map">Vrstva 1: Podlaha, Skály &amp; Pravidla jeskyní</a>
+        <a href="#layer2-entities">Vrstva 2: Entity (Ponorka &amp; Osoby perX)</a>
+        <a href="#layer3-bubbles">Vrstva 3: Zóny bublin (bsXX — Detailní průvodce)</a>
+        <a href="#general-props">Sekce [general] &amp; Parametry</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Validace INITPLAYGROUND &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ROZDÍLY MEZI VYDÁNÍMI ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je UGH (Ponorka) &amp; Rozdíly mezi vydáními (CDR 19, 22 &amp; 36)</h2>
+        <p>
+            <strong>UGH (Ponorka)</strong> je podvodní arkádová minihra postavená na principu klasické hry <em>UGH!</em> —
+            hráč pilotuje ponorku v podmořské jeskyni o pevném rozměru <strong><code>20 × 15</code> buněk</strong>
+            (<code>line00</code> až <code>line14</code>) a převáží postavy Čtyřlístku (<em>Bobíka, Fifinku, Pinďu</em>) mezi
+            jednotlivými jeskyněmi dříve, než vyprší časový limit. Minihra se nachází v <strong>CD-Romcích 19, 22 a 36</strong>.
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">Důležité rozdíly prvního vydání (CDR-19) oproti novějším (CDR-22 &amp; CDR-36)</div>
+            <ul>
+                <li><strong>Kombinování barev pozadí a skal (<code>gfx_back</code> / <code>gfx_tiles</code>):</strong> V novějších vydáních (<strong>CDR-22 a CDR-36</strong>) obsahuje hra jak modrou, tak zelenou grafiku (<code>back.gfx / back_g.gfx</code> a <code>tiles.gfx / tiles_g.gfx</code>), které můžete v editoru <strong>libovolně kombinovat</strong> (např. modré pozadí + zelené skály). V <strong>CDR-19</strong> zelené varianty neexistují, takže obě roletky zůstávají uzamčeny na modré.</li>
+                <li><strong>Systém bublin (<code>bs_num</code> / <code>bsXX</code>):</strong> V <strong>CDR-19</strong> (kde Ponorka debutovala) <strong>ještě nebyl systém bublin v enginu naprogramován</strong> — pokus o přidání emitoru bublin zobrazí informační hlášku a počet emitorů se vrátí na <code>0</code>. Zóny bublin fungují až od <strong>CDR-22 a CDR-36</strong>!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/ugh_main.png" alt="Hlavní okno editoru UGH (Ponorka) s mapou 20x15, jeskyněmi, zónami bublin, pravým panelem Nástroje a paletou skal dole">
+            <figcaption>Obr. 1 — Editor UGH (Ponorka): podvodní jeskyně 20 × 15 se skalami, jeskyněmi, zónami bublin, pravým panelem Nástroje a paletou dlaždic dole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z UGH/UGH.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>ugh/ugh.rom</code>)</h2>
+        <p>
+            Ponorka má vlastní složku <strong><code>ugh</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>ugh/ugh.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>ugh</code></strong>, otevřete <strong><code>ugh.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>ugh</code> / <code>ugh2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do UGH Editoru:</strong> Horní lišta se přepne na <strong>UGH Toolbar</strong>, pravý panel načte nástroje pro <em>Ponorku</em> a spodní <strong>Obsah gfx</strong> zobrazí paletu skal a jeskyní. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/ugh_rom_select.png" alt="Otevřený soubor ugh/ugh.rom v ROM Editoru mimo režim úprav s vybranou variantou UGH">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete ugh/ugh.rom a v rozbalovacím seznamu vyberte variantu minihry (ugh)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/ugh_rom_enter.png" alt="Otevřený soubor ugh/ugh.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do UGH Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta UGH (Ponorka)</h2>
+
+        <figure class="figure">
+            <img src="../Img/ugh_toolbar.png" alt="Nástrojová lišta UGH se všemi 13 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta UGH: Ukončit, Výběr (V), Štětec (B), Guma (E), Plechovka (G), Obdélník (M), Kapátko (I), Osoby/Hráč (P), Kreslit bubliny (U), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav UGH a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>ugh.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Na Vrstvě 1 vybere buňku a označí její dlaždici v Content Browseru; na Vrstvě 3 vybírá a posouvá zóny bublin.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1)</em> Kreslí vybranou dlaždici skal/jeskyně (<code>1–10 × 1–10</code>) s kontrolou limitů jeskyní (<code>ID 36</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td><em>(Vrstva 1)</em> Maže dlaždice skal na prázdnou vodu (<code>'0'</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1)</em> Vyplní souvislou oblast stejného znaku (respektuje ochranu jeskyní <code>ID 36</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1)</em> Tažením vyznačí obdélník a po puštění jej vyplní vybranou dlaždicí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td><em>(Vrstva 1)</em> Nabere dlaždici pod kurzorem, označí ji v Content Browseru a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Režim entit (Hráč / Osoby)</strong></td><td><kbd>P</kbd></td><td>Automaticky přepne na <strong>Vrstvu 2 (Entity)</strong> — umožňuje přesun ponorky (<code>plr_pos</code>) a správu cestujících (<code>perX</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_bubles.svg" alt=""></td><td><strong>Kreslit bubliny</strong></td><td><kbd>U</kbd></td><td>Automaticky přepne na <strong>Vrstvu 3 (Bubliny)</strong> — kliknutím na existující zónu ji vybere/posune, tažením mimo vytvoří novou zónu bublin!</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk <code>20 × 15</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Spustí kontrolu enginu <code>INITPLAYGROUND</code> a uloží INI minihry i medaile v <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ, KOMBINACE BAREV & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ — Levely, Kombinace barev, Čas, Přesuny &amp; Medaile</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam úrovní, barevné téma celé minihry, časový limit,
+            počet požadovaných přesunů cestujících a medaile.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ugh_panel_level.png" alt="Sekce Správa úrovně v pravém panelu UGH s výběrem Barva pozadí, Barva skal, Časový limit a Počet přesunů">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání levelu, kombinování Barvy pozadí a Barvy skal, Časový limit, Počet přesunů, Medaile a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td><em>Přidat úroveň</em> vytvoří čistou mapu <code>20 × 15</code> (<code>time=60000</code>, <code>transports=3</code>, <code>plr_pos=10,7</code>). <em>Smazat úroveň</em> přečísluje zbývající levely od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Barva pozadí (<code>gfx_back</code>) &amp; Barva skal (<code>gfx_tiles</code>)</strong></td>
+                <td><em>(Aktivní od CDR-22+, v CDR-19 zamčeno na Modrou)</em> Umožňuje <strong>nezávisle kombinovat</strong> modré a zelené grafické sady (<code>ugh\back.gfx</code> / <code>back_g.gfx</code> a <code>ugh\tiles.gfx</code> / <code>tiles_g.gfx</code>). Změna okamžitě přenačte plátno i paletu Content Browseru!</td>
+            </tr>
+            <tr>
+                <td><strong>Časový limit (<code>time</code>)</strong></td>
+                <td>Časový limit aktuální úrovně v <strong>milisekundách</strong> (např. <code>60000</code> = 60 s).</td>
+            </tr>
+            <tr>
+                <td><strong>Počet přesunů (<code>transports</code>)</strong></td>
+                <td>Kolik cestujících musí hráč v dané úrovni úspěšně přepravit mezi jeskyněmi, aby úroveň splnil (<code>0–99</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> v příslušné sekci <code>[ugh...]</code> v souboru <strong><code>cdromek.ini</code></strong> (příp. <code>cdromek_XX.ini</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Vyčistí celou mřížku <code>20 × 15</code> aktuálního levelu na prázdnou vodu <code>'0'</code> (vratné přes <kbd>Ctrl+Z</kbd>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1: PODLAHA, SKÁLY & PRAVIDLA JESKYNÍ ===================== -->
+    <section id="layer1-map" data-sec>
+        <h2>2. Vrstva 1: Podlaha, Skály &amp; Přísná pravidla jeskyní (<code>ID 36</code>)</h2>
+        <p>
+            Na <strong>Vrstvě 1</strong> kreslíte podvodní skály, rovné přistávací plošiny, vchody do jeskyní a cedule.
+            Spodní <strong>Obsah gfx</strong> zobrazuje všechny dlaždice z aktuálně zvoleného <code>gfx_tiles</code> (znak <code>';'</code>
+            je automaticky nahrazen bezpečným <code>'~'</code>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ugh_panel_layers.png" alt="Sekce Kreslení a Vlastnosti dlaždic v pravém panelu UGH">
+            <figcaption>Obr. 6 — Sekce Kreslení: přepínač 3 vrstev, Znak v INI, velikost štětce (1–10) a 3 přepínače viditelnosti (Pozadí, Skály, Mřížka)</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">Pravidla enginu pro Jeskyně (<code>ID 36</code>) a Cedule (<code>ID 37–40</code>)</div>
+            <ul>
+                <li><strong>Max. 4 jeskyně na úroveň:</strong> Pokus o umístění 5. jeskyně (<code>ID 36</code>) editor okamžitě zablokuje (engine hlásí <em>„Too many caves.“</em>).</li>
+                <li><strong>Zákaz na spodním řádku (řádek 14):</strong> Jeskyni nelze položit na úplně spodní řádek (<em>„Invalid cave pos (at the bottom).“</em>), protože pod ní musí být podlaha.</li>
+                <li><strong>Podlaha + Cedule před jeskyní:</strong> Na řádku přímo pod jeskyní (<code>y + 1</code>) musí být pochozí plošina (<code>ID 0–9</code>) a přímo na ní (na řádku <code>y</code>) musí stát <strong>cedule (<code>ID 37–40</code> → <code>sign0–sign3</code>)</strong> ukazující směr, kudy cestující přichází a kde přistává ponorka.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== VRSTVA 2: ENTITY (PONORKA & OSOBY) ===================== -->
+    <section id="layer2-entities" data-sec>
+        <h2>3. Vrstva 2: Entity — Hráč / Ponorka (<code>plr_pos</code>) &amp; Osoby (<code>perX</code>)</h2>
+        <p>
+            Přepnutím na <strong>Vrstvu 2</strong> (nebo stiskem <strong><kbd>P</kbd></strong>) se otevře
+            <strong>Inspektor a Vkládání entit</strong> se dvěma podrežimy:
+        </p>
+        <ul>
+            <li><strong><code>Hráč (plr_pos)</code>:</strong> Startovní pozice ponorky v souřadnicích mřížky (<strong><code>X: 0–19</code>, <code>Y: 0–14</code></strong>). Můžete ji nastavit číselníky nebo jednoduše kliknutím/tažením přímo na plátně (hráče nelze smazat).</li>
+            <li>
+                <strong><code>Osoby (perX)</code>:</strong> Správa jednotlivých cestujících (<code>Osoba #0, #1…</code>):
+                <ul>
+                    <li><strong>Typ osoby (<code>perX_typ</code>):</strong> <strong><code>0 - Bobík</code></strong>, <strong><code>1 - Fifinka</code></strong> nebo <strong><code>2 - Pinďa</code></strong>.</li>
+                    <li><strong>Počáteční a cílová jeskyně (<code>perX_cave</code>):</strong> Seznam čísel jeskyní oddělený čárkami (např. <code>0,2,1</code> — max. <code>20</code> bodů), mezi kterými chce postava postupně cestovat. <em>Nikdy nedávejte stejnou jeskyni dvakrát za sebou (ani začátek stejný jako konec), jinak postava vleze a hned vyleze!</em></li>
+                    <li><strong>Čas čekání (<code>perX_wait</code>):</strong> Seznam časů v ms oddělený čárkami (odpovídá počtu jeskyní v <code>perX_cave</code>) — jak dlouho postava čeká, než vyjde z jeskyně.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/ugh_panel_entities.png" alt="Inspektor a Vkládání entit na Vrstvě 2 v UGH zobrazující nastavení osoby (Typ osoby, Počáteční a cílová jeskyně, Čas čekání)">
+            <figcaption>Obr. 7 — Vrstva 2 (Inspektor entit): přepínač Hráč / Osoby, volba postavy (Bobík, Fifinka, Pinďa), trasa jeskyní (perX_cave) a časy čekání (perX_wait)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: ZÓNY BUBLIN (BSXX) ===================== -->
+    <section id="layer3-bubbles" data-sec>
+        <h2>4. Vrstva 3: Zóny bublin (<code>bsXX</code> — Nástroj <kbd>U</kbd>) — Detailní průvodce</h2>
+        <p>
+            <strong>Zóny bublin</strong> (dostupné od <strong>CDR-22 a CDR-36</strong>; v CDR-19 engine bubliny neumí) vytvářejí
+            podvodní stoupavé proudy, které tlačí ponorku směrem vzhůru a ztěžují přistání nebo průlet úzkými chodbami.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ugh_panel_bubbles.png" alt="Panel Bubliny na Vrstvě 3 v UGH s nastavením Počet emiterů, Velikost X/Y, Síla vztlaku a Pozice emiterů bublin">
+            <figcaption>Obr. 8 — Vrstva 3 (Bubliny): globální parametry všech zón v úrovni (Počet emiterů, Velikost X/Y, Síla vztlaku) a individuální pozice vybraného emitoru</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Co přesně dělá každé nastavení zón bublin (a jak funguje sdílená velikost!)</strong><span>Pozor na sdílené <code>bs_xsz / bs_ysz</code></span></div>
+        <table>
+            <tr><th style="width:28%;">Parametr (INI klíč)</th><th>Přesná funkce v enginu hry</th></tr>
+            <tr>
+                <td><strong>Počet emiterů (<code>bs_num</code>)</strong></td>
+                <td>Celkový počet zón bublin v aktuální úrovni (<code>0–99</code>). Při navýšení číselníkem se nové emitory automaticky umístí na střed (<code>400, 300</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Velikost X (<code>bs_xsz</code>) &amp; Velikost Y (<code>bs_ysz</code>)</strong></td>
+                <td><strong>Šířka a výška zóny bublin v pixelech — SPOLEČNÁ pro všechny emitory v dané úrovni!</strong> Engine UGH neukládá velikost zvlášť pro každý emitor, takže změna <code>bs_xsz</code> / <code>bs_ysz</code> (nebo nakreslení nové zóny myší) upraví rozměr všech zón v aktuálním levelu.</td>
+            </tr>
+            <tr>
+                <td><strong>Síla vztlaku (<code>bs_delta</code>)</strong></td>
+                <td>Desetinná hodnota (<code>0.000000 – 1.000000</code>, výchozí <code>0.010000</code>), která určuje, <strong>jak silně proud bublin zvedá ponorku nahoru</strong>, jakmile do zóny vpluje. Vyšší hodnota = silnější vztlak.</td>
+            </tr>
+            <tr>
+                <td><strong>Emitor bublin &amp; X / Y pozice (<code>bsX_pos</code>)</strong></td>
+                <td>Pixelová pozice konkrétního emitoru (<code>0–800 px</code>). <strong>Pozor na kotevní bod:</strong> souřadnice <code>[X, Y]</code> představuje <strong>spodní střed sloupce bublin</strong>! Aktivní obdélník zóny tedy sahá vodorovně od <code>X - bs_xsz/2</code> do <code>X + bs_xsz/2</code> a svisle <strong>směrem nahoru</strong> od <code>Y - bs_ysz</code> až po <code>Y</code>.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head blue"><strong>Interaktivní kreslení, přesun a mazání bublin na plátně (Nástroj <kbd>U</kbd>)</strong><span>Práce přímo myší</span></div>
+        <ul>
+            <li><strong>Nakreslení nové zóny bublin:</strong> V režimu <strong>Kreslit bubliny (<kbd>U</kbd>)</strong> klikněte na volné místo mimo existující zóny a <strong>táhněte myší</strong> — vykreslí se náhled obdélníku. Po puštění myši editor vytvoří nový emitor (<code>bs_num + 1</code>), nastaví <code>bs_xsz / bs_ysz</code> podle taženého obdélníku a jeho <code>bsX_pos</code> uloží přesně na spodní střed.</li>
+            <li><strong>Výběr a přesun existující zóny:</strong> Klikněte dovnitř libovolného existujícího sloupce bublin (tím se vybere) a <strong>tažením myši jej plynule přesuňte</strong> na novou pozici <code>bsX_pos</code>.</li>
+            <li><strong>Smazání vybrané zóny:</strong> Stiskněte <kbd>Del</kbd> — editor vybraný emitor odstraní, přečísluje zbývající <code>bsX_pos</code> a sníží <code>bs_num</code>. Pravý klik výběr zruší.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/ugh_layer3_bubbles.png" alt="Vrstva 3 na plátně UGH s vykreslenými a vybranými zónami bublin nad podvodními skalami">
+            <figcaption>Obr. 9 — Vrstva 3 na plátně: vykreslené obdélníky zón bublin (ukotvené na spodním středu bsX_pos) připravené k tažení nebo smazání</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SEKCE [GENERAL] ===================== -->
+    <section id="general-props" data-sec>
+        <h2>5. Sekce „Soubory a vlastnosti“ (<code>[general]</code>)</h2>
+        <p>
+            Spodní Property Grid zobrazuje globální parametry ze sekce <code>[general]</code>:
+            <code>numlevels</code> (pouze pro čtení), editovatelný <strong><code>startlevel</code></strong> a aktuálně zvolené
+            grafické soubory <code>gfx_tiles</code> a <code>gfx_back</code>.
+        </p>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav UGH a vrátit se do ROM Editoru (<code>ugh.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>P</kbd> / <kbd>U</kbd></td><td>Režim entit — Hráč &amp; Osoby (Vrstva 2) / <strong>Kreslit &amp; posouvat bubliny</strong> (Vrstva 3)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybraný emitor bublin (Vrstva 3) nebo vybranou dlaždici (Vrstva 1)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku <code>20 × 15</code> / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro mapu, barvy, osoby, bubliny i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (s kontrolou <code>INITPLAYGROUND</code>) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr buňky nebo zóny bublin</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Validace <code>INITPLAYGROUND</code> &amp; Co mění ve hře</h2>
+        <p>
+            Před každým uložením (<kbd>Ctrl+S</kbd>) spustí editor kompletní diagnostiku <strong><code>INITPLAYGROUND</code></strong>
+            přes všechny úrovně a upozorní vás na případné chyby, které by ve hře způsobily pád nebo zaseknutí:
+            více než 4 jeskyně, jeskyně na spodním řádku, chybějící podlaha nebo cedule (<code>ID 37–40</code>) u jeskyně,
+            chybějící podlaha ve směru cedule, více než 20 bodů v trase osoby, chybějící časy čekání nebo dvě stejné jeskyně hned za sebou.
+        </p>
+        <p>
+            Po uložení a zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše upravené nebo zcela nové podvodní jeskyně
+            pro <strong>Ponorku (UGH)</strong> včetně nakombinovaných barev pozadí a skal (od CDR-22+), vlastních tras cestujících,
+            zón bublin s nastaveným vztlakem, časových limitů i medailí.
+        </p>
+    </section>
+
+</body>
+</html>

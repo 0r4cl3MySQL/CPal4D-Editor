@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Atomix (Skládání molekul)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Atomix — Editor minihry skládání molekul (<code>atomix.rom</code>)</h1>
+        <p>Specializovaný 3vrstvý editor logické minihry <strong>Atomix</strong> (<code>Atomix/atomix.rom</code> → <code>atomix.ini</code> / <code>atomix2.ini</code> / <code>atomix3.ini</code>) — mřížka <code>32 × 24</code>, napojení názvu molekuly na <code>texts.txf</code>, 23 typů atomů s vlastními chemickými značkami, chytré propojování vazeb (<kbd>L</kbd>) a matice řešení <code>4 × 9</code> (<code>mol00–mol03</code>)</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v Atomix/atomix.rom (CDR 17, 28 &amp; 36)</span>
+            <span class="badge green">3 Vrstvy &amp; 8 Nástrojů (V, B, E, G, M, I, A, L)</span>
+            <span class="badge amber">Matice řešení 4×9 &amp; Chytré vazby (L)</span>
+            <span class="badge purple">Napojeno na texts.txf &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Kde se nachází</a>
+        <a href="#how-to-enter">Jak editor spustit (z Atomix/atomix.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně, Text v TXF &amp; Medaile</a>
+        <a href="#layer1-map">Vrstva 1: Podlaha, Zdi &amp; Auto-stíny</a>
+        <a href="#layer2-atoms">Vrstva 2: Atomy, Text atomu &amp; 23 typů vazeb</a>
+        <a href="#layer3-matrix">Vrstva 3: Vazba molekul (Režim L &amp; Matice 4×9)</a>
+        <a href="#general-props">Sekce [general] &amp; Kalibrace textů atomů</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Validace &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & KDE SE NACHÁZÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Atomix &amp; Kde se nachází</h2>
+        <p>
+            <strong>Atomix</strong> je logická minihra, ve které hráč posouvá jednotlivé atomy po bludišti (mřížka pevně
+            <strong><code>32 × 24</code> buněk</strong> po <code>25 × 25 px</code>), aby z nich složil cílovou chemickou molekulu.
+            Minihra se nachází v <strong>CD-Romcích 17, 28 a 36</strong>.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Zvláštnost prvního vydání (CDR-17): <code>atomix_test</code> → <code>atomix.ini</code></div>
+            <ul>
+                <li><strong>CDR-17:</strong> V souboru <code>cdromek.ini</code> je sekce minihry z neznámých důvodů pojmenovaná <strong><code>[atomix_test]</code></strong> (pevně zapsáno v EXE), ale uvnitř odkazuje na standardní soubor <strong><code>atomix/atomix.ini</code></strong>.</li>
+                <li><strong>CDR-28 &amp; CDR-36:</strong> Novější vydání již používají standardní pojmenování <strong><code>atomix2.ini</code></strong> a <strong><code>atomix3.ini</code></strong> (<code>atomixX.ini</code>).</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/atomix_main.png" alt="Hlavní okno editoru Atomix s mřížkou 32x24, atomy, pravým panelem Nástroje a spodním Content Browserem">
+            <figcaption>Obr. 1 — Editor Atomix: herní plocha 32 × 24 s atomy a stíny zdí, horní Atomix Toolbar, pravý panel Nástroje a paleta dlaždic/atomů dole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z ATOMIX/ATOMIX.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>Atomix/atomix.rom</code>)</h2>
+        <p>
+            Na rozdíl od bludišťových miniher MGA0–MGA3 (které sídlí v <code>blud.rom</code>) má <strong>
+                Atomix vlastní složku
+                i vlastní <code>.rom</code> scénu
+            </strong>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>Atomix/atomix.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>Atomix</code></strong>, otevřete <strong><code>atomix.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>atomix</code> / <code>atomix_test</code> / <code>atomix2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Atomix Editoru:</strong> Horní lišta se přepne na <strong>Atomix Toolbar</strong>, pravý panel načte nástroje pro <em>Atomix</em> a spodní <strong>Obsah gfx</strong> zobrazí paletu podlahy/zdí nebo 23 typů atomů. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/atomix_rom_select.png" alt="Otevřený soubor Atomix/atomix.rom v ROM Editoru mimo režim úprav s vybranou variantou Atomix">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete Atomix/atomix.rom a v rozbalovacím seznamu vyberte variantu minihry (atomix / atomix_test)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/atomix_rom_enter.png" alt="Otevřený soubor Atomix/atomix.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Atomix Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Atomix</h2>
+
+        <figure class="figure">
+            <img src="../Img/atomix_toolbar.png" alt="Nástrojová lišta Atomix se všemi 13 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Atomix: Ukončit, Výběr (V), Štětec (B), Guma (E), Plechovka (G), Obdélník (M), Kapátko (I), Umístit atom (A), Propojit atomy (L), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+        
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Atomixu a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>atomix.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Na Vrstvě 1 vybere dlaždici; na Vrstvě 2 a 3 vybere atom na mapě, zvýrazní jej v Inspektoru i v Matici řešení.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1)</em> Kreslí podlahu (<code>1</code>) nebo zeď (<code>2</code>) podle velikosti štětce (<code>1×1</code> až <code>15×15</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Vrstva 1 = maže na prázdno (<code>0</code>); Vrstva 2 = maže atom z mapy; Vrstva 3 = odpojí atom z matice řešení (atom na mapě zůstane).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1)</em> Vyplní souvislou oblast stejných buněk (respektuje ochranu podlahy pod atomy).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1)</em> Tažením vyznačí obdélník a po puštění jej vyplní vybranou dlaždicí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td>Na Vrstvě 1 nabere dlaždici a přepne na Štětec (<kbd>B</kbd>); na Vrstvě 2 nabere typ a značku atomu a přepne na Umístit atom (<kbd>A</kbd>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_atom.svg" alt=""></td><td><strong>Umístit atom</strong></td><td><kbd>A</kbd></td><td>Automaticky přepne na <strong>Vrstvu 2 (Atomy)</strong>. Klikem na volnou podlahu vloží nový atom; tažením přesouvá vybraný atom.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_line.svg" alt=""></td><td><strong>Propojit atomy</strong></td><td><kbd>L</kbd></td><td>Automaticky přepne na <strong>Vrstvu 3 (Vazba molekul)</strong>. Kliknutím na dva atomy na mapě je automaticky spojí do matice řešení <code>4 × 9</code>!</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk (<code>32 × 24</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zkontroluje, že žádný aktivní level nemá prázdnou matici řešení, a uloží INI minihry i medaile v <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ, TEXT V TXF & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ — Levely, Text v <code>texts.txf</code> &amp; Medaile</h2>
+        <p>
+            Horní sekce pravého panelu <strong>Nástroje</strong> řídí seznam úrovní, jejich pojmenování přes textový soubor
+            <code>texts.txf</code> a medaile v <code>cdromek.ini</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/atomix_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Atomix s polem Skládaná molekula a Text v txf">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr levelu, Přidat/Duplikovat/Smazat, název molekuly z texts.txf, Medaile po a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level</strong></td>
+                <td>Seznam všech úrovní ve formátu <code>Úroveň N: &lt;Název molekuly z TXF&gt; (X atomů)</code> nebo <code>Prázdná (-1)</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat / Duplikovat / Smazat úroveň</strong></td>
+                <td><em>Přidat</em> nejprve využije první prázdný slot (<code>mname = -1</code>), jinak přidá nový level na konec (vytvoří místnost <code>12×8</code> se 2 propojenými atomy vodíku a <code>mname = 565</code>). <em>Smazat úroveň</em> přečísluje zbývající levely od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Skládaná molekula &amp; Text v txf (<code>mname</code>)</strong></td>
+                <td>Číselník <strong>Text v txf</strong> (<code>-1 až 99999</code>) nastavuje klíč <code>mname</code> v INI, což je <strong>ID textu ze souboru <a href="../editors/txf.html"><code>texts.txf</code></a></strong> (např. „Voda“, „Metan“, „Kyselina sírová“). Vedlejší pole <strong>Skládaná molekula</strong> okamžitě zobrazí živý náhled načteného textu. Hodnota <strong><code>-1</code></strong> označuje nepoužitou/prázdnou úroveň!</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> ve všech sekcích začínajících na <code>[atomix...]</code> v kořenovém souboru <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Vyčistí celou mřížku <code>32 × 24</code> na <code>0</code>, smaže všechny atomy a vynuluje celou matici řešení na <code>-1</code> (vratné přes <kbd>Ctrl+Z</kbd>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1: PODLAHA & ZDI ===================== -->
+    <section id="layer1-map" data-sec>
+        <h2>2. Vrstva 1: Podlaha, Zdi &amp; Automatické stíny (<code>lineXX</code>)</h2>
+        <p>
+            Na <strong>Vrstvě 1</strong> stavíte stěny a podlahu bludiště. Spodní <strong>Obsah gfx</strong> nabízí 2 základní dlaždice:
+            <strong>Podlaha <code>'1'</code> (GFX ID 2)</strong> a <strong>Zeď <code>'2'</code> (GFX ID 1)</strong> (Guma <kbd>E</kbd> maže na <code>0</code> — prázdno).
+        </p>
+        <ul>
+            <li><strong>Automatické okraje (stíny):</strong> Zaškrtávátko zapíná/vypíná vizuální náhled automatických stínů podlahy (<code>GFX ID 2–8</code>) podél zdí.</li>
+            <li><strong>Ochrana podlahy pod atomy:</strong> Editor vám nedovolí smazat ani zazdít žádnou buňku podlahy <code>'1'</code>, na které aktuálně leží atom.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/atomix_panel_layers.png" alt="Sekce Vrstvy a kreslení a Vlastnosti dlaždic v Atomixu">
+            <figcaption>Obr. 6 — Sekce Vrstvy a kreslení: přepínač 3 vrstev, Automatické okraje (stíny), Znak v INI, velikost štětce (1–15) a 3 přepínače viditelnosti</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 2: ATOMY & TEXT ATOMU ===================== -->
+    <section id="layer2-atoms" data-sec>
+        <h2>3. Vrstva 2: Atomy (<code>molXX_X</code>) — Text atomu &amp; 23 typů vazeb</h2>
+        <p>
+            Přepnutím na <strong>Vrstvu 2</strong> (nebo stiskem <strong><kbd>A</kbd></strong>) se otevře <strong>Inspektor a Vkládání atomů</strong>
+            a spodní <strong>Obsah gfx</strong> zobrazí všech <strong>23 typů atomů (<code>Typ 0–22</code> → <code>GFX 9–31</code>)</strong>
+            rozlišených barvou a přesným rozložením vazebních nožiček (jednoduché i dvojné vazby ve všech 8 směrech):
+        </p>
+        <ul>
+            <li><strong>Červené atomy (<code>Typ 0–7</code> / výchozí <code>C</code>):</strong> 3 až 4 vazby (uhlíkové křižovatky, jednoduché i dvojné).</li>
+            <li><strong>Bílé atomy (<code>Typ 8–15</code> / výchozí <code>H</code>):</strong> 1 jednoduchá vazba v jednom z 8 směrů (Z, V, J, S, SZ, SV, JV, JZ).</li>
+            <li><strong>Modré atomy (<code>Typ 16, 18–22</code> / výchozí <code>O</code>):</strong> Dvojné vazby a 2vazebné rohové/přímé prvky.</li>
+            <li><strong>Zelený atom (<code>Typ 17</code> / výchozí <code>N</code>):</strong> 4 vazby (S, J, JZ, JV).</li>
+        </ul>
+
+        <div class="ed-head blue"><strong>Jak funguje „Text Atomu“ (<code>molXX_name</code>)</strong><span>Chemická značka vykreslovaná přímo na atom</span></div>
+        <p>
+            Každý atom má v INI svůj vlastní textový popisek <code>molXX_name</code> (např. <code>H</code>, <code>C</code>, <code>O</code>, <code>N</code>, <code>Cl</code>, <code>S</code>),
+            který se vykresluje černým tučným písmem doprostřed kuličky atomu:
+        </p>
+        <ul>
+            <li>Při výběru typu atomu z <em>Obsahu gfx</em> se pole <strong>Text Atomu</strong> automaticky předvyplní výchozí značkou (<code>C / H / O / N</code>), pokud jste tam již nenapsali vlastní prvek.</li>
+            <li>Značku vybraného atomu můžete kdykoliv přepsat v poli <strong>Text Atomu</strong> (potvrďte klávesou <kbd>Enter</kbd> nebo kliknutím jinam) — změna se okamžitě projeví na mapě i v matici řešení!</li>
+            <li><strong>Umístění &amp; přesun (<kbd>A</kbd>):</strong> Atomy lze položit a táhnout <strong>pouze na volnou podlahu <code>'1'</code></strong> (nesmí do zdi, do prázdna ani na jiný atom).</li>
+            <li><strong>Smazání atomu:</strong> Při smazání atomu (<kbd>Del</kbd>, Guma <kbd>E</kbd> nebo tlačítko <em>Smazat vybraný atom</em>) editor <strong>automaticky přeindexuje všechny zbývající atomy v matici řešení <code>4 × 9</code></strong>!</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/atomix_panel_atoms.png" alt="Inspektor a Vkládání atomů na Vrstvě 2 v Atomixu s polem Text Atomu a pozicí X/Y">
+            <figcaption>Obr. 7 — Vrstva 2 (Inspektor a Vkládání atomů): seznam atomů molXX, pole Text Atomu, souřadnice X/Y (0–31 × 0–23) a tlačítko Smazat</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/atomix_layer2_atoms.png" alt="Vrstva 2 na plátně s umístěnými atomy a spodním Content Browserem zobrazujícím 23 typů atomů">
+            <figcaption>Obr. 8 — Vrstva 2 na plátně: vybraný atom na podlaze a spodní Content Browser se všemi 23 typy atomů (Typ 0–22 / GFX 9–31)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: VAZBA MOLEKUL (REŽIM L & MATICE 4x9) ===================== -->
+    <section id="layer3-matrix" data-sec>
+        <h2>4. Vrstva 3: Vazba molekul — Režim <kbd>L</kbd> &amp; Matice řešení <code>4 × 9</code> (<code>mol00–mol03</code>)</h2>
+        <p>
+            Aby hra věděla, jak má vypadat <strong>cílová složená molekula</strong>, ukládá INI soubor v každé úrovni
+            <strong>matici řešení o rozměru <code>4 řádky × 9 sloupců</code></strong> (klíče <code>mol00</code>, <code>mol01</code>,
+            <code>mol02</code>, <code>mol03</code>). Každá buňka matice obsahuje buď <code>-1</code> (prázdno), nebo číslo atomu
+            (<code>00, 01, 02…</code>). Každý atom může být v matici nejvýše jednou; atomy, které v matici nejsou, slouží ve hře
+            jako <strong>volné / falešné (návnadové) atomy</strong>!
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/atomix_panel_matrix.png" alt="Panel Vazba atomů na Vrstvě 3 v Atomixu s horními roletkami m00-m03, Sloupec 0-8, tlačítky Zapsat/Odpojit a tabulkou Matice řešení">
+            <figcaption>Obr. 9 — Vrstva 3 (Vazba atomů): roletka Vybraný atom, lišta pro ruční přiřazení slotu (m00–m03, Sloupec 0–8, Zapsat / Odpojit) a tabulka Matice řešení</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Způsob 1 (Nejrychlejší): Chytré propojování přímo na mapě — Režim <kbd>L</kbd></strong><span>Automatická kontrola nožiček &amp; posun matice</span></div>
+        <ol>
+            <li>Zapněte nástroj <strong>Propojit atomy (<kbd>L</kbd>)</strong>.</li>
+            <li><strong>1. klik</strong> na první atom na mapě (např. <code>mol00</code>) jej zvolí jako zdroj vazby.</li>
+            <li>
+                <strong>2. klik</strong> na druhý atom (např. <code>mol01</code>): editor <strong>automaticky zkontroluje geometrii vazebních nožiček obou atomů ve všech 8 směrech</strong>!
+                <ul>
+                    <li>Pokud proti sobě atomy <strong>nemají kompatibilní nožičky</strong> (např. oba mají nožičku jen doleva), editor zobrazí varování <em>Nekompatibilní vazba atomů</em> a spojení odmítne.</li>
+                    <li>Pokud jsou nožičky kompatibilní, editor <strong>automaticky umístí oba atomy vedle sebe do matice <code>4 × 9</code></strong> (včetně automatického posunutí celé molekuly uvnitř matice, aby nikdy nepřetekla mimo rozsah <code>0–3 × 0–8</code>!).</li>
+                </ul>
+            </li>
+            <li><strong>Řetězení vazeb:</strong> Druhý atom se rovnou stane novým zdrojem pro další klik, takže celou molekulu naklikáte na jeden zátah. <strong>Pravý klik</strong> řetězec ukončí.</li>
+        </ol>
+
+        <div class="ed-head amber"><strong>Způsob 2: Ruční přiřazení v panelu (Roletky <code>m00–m03</code> / <code>Sloupec 0–8</code> &amp; Tabulka)</strong><span>Přesná kontrola slotů a falešných atomů</span></div>
+        <ul>
+            <li><strong>Výběr atomu:</strong> Klikněte na atom v roletce <strong>Vybraný atom</strong> nebo přímo na řádek v tabulce <strong>Matice řešení molekuly</strong> (atom se zvýrazní na mapě a jeho aktuální slot se načte do horních roletek).</li>
+            <li>
+                <strong>Barevné rozlišení v tabulce:</strong>
+                <ul>
+                    <li><strong style="color:#6eeb91;">Zelený řádek (<code>m01 : Sloupec 2</code>):</strong> Atom je <strong>zapojen</strong> do cílové molekuly.</li>
+                    <li><strong style="color:#ffa550;">Oranžový řádek (<code>[Nezapojen / Volný]</code>):</strong> Atom je na mapě jako <strong>volný / falešný atom</strong>.</li>
+                </ul>
+            </li>
+            <li><strong>Tlačítko <em>Zapsat</em>:</strong> Zapíše vybraný atom přesně do zvoleného řádku (<code>m00–m03</code>) a sloupce (<code>0–8</code>). Pokud byl atom dříve na jiném slotu, automaticky se odtamtud přesune.</li>
+            <li><strong>Tlačítko <em>Odpojit</em> (nebo <kbd>Del</kbd> / Guma <kbd>E</kbd> na Vrstvě 3):</strong> Odebere vybraný atom z matice řešení (změní se na oranžový volný atom), ale na mapě zůstane.</li>
+            <li><strong>Tlačítko <em>Smazat řešení</em>:</strong> Vymaže celou matici <code>4 × 9</code> na <code>-1</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/atomix_layer3_links.png" alt="Vrstva 3 na plátně Atomixu se zobrazenými vazbami mezi atomy na mapě">
+            <figcaption>Obr. 10 — Vrstva 3 na plátně: vizuálně propojené atomy v režimu L (zeleně zapojené v matici řešení)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SEKCE [GENERAL] & KALIBRACE TEXTŮ ===================== -->
+    <section id="general-props" data-sec>
+        <h2>5. Sekce „Soubory a vlastnosti“ (<code>[general]</code> &amp; Kalibrace textů atomů)</h2>
+        <p>
+            Spodní Property Grid v panelu <strong>Nástroje</strong> obsahuje dvě kategorie:
+        </p>
+        <ul>
+            <li><strong>Sekce <code>[general]</code> (INI parametry):</strong> <code>numlevels</code> (pouze pro čtení), <code>startlevel</code> a případné další klíče z INI.</li>
+            <li><strong>Kalibrace textů atomů (<code>ID 9..31</code>):</strong> Pro každý z 23 typů atomů můžete jemně doladit <code>Offset X</code> a <code>Offset Y</code> vykreslování chemické značky (změna se okamžitě promítne na plátno i do miniatur v Content Browseru).</li>
+        </ul>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Atomixu a vrátit se do ROM Editoru (<code>atomix.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>A</kbd> / <kbd>L</kbd></td><td><strong>Umístit atom</strong> (Vrstva 2) / <strong>Propojit atomy</strong> do matice řešení (Vrstva 3)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Vrstva 1 = smazat dlaždici; Vrstva 2 = smazat atom (s přeindexováním matice); Vrstva 3 = odpojit atom z matice řešení</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro mapu, atomy, matici řešení, texty i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (s kontrolou matice řešení) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Ukončit řetězec propojování (<kbd>L</kbd>) nebo zrušit aktuální výběr</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Validace &amp; Co mění ve hře</h2>
+        <p>
+            Před uložením (<kbd>Ctrl+S</kbd>) editor zkontroluje všechny aktivní úrovně (kde <code>mname ≠ -1</code> a existují atomy):
+            pokud má některá úroveň <strong>zcela prázdnou matici řešení <code>4 × 9</code></strong>, uložení zablokuje a upozorní vás.
+            Po úspěšné validaci zapíše <code>AtomixEncoder</code> kompletní INI soubor (<code>atomix.ini</code> / <code>atomix2.ini</code> /
+            <code>atomix3.ini</code>) do <code>Edit/Edited/</code> i databáze a při změně medailí aktualizuje klíč <code>medalsafter</code>
+            v kořenovém <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše nová bludiště, vlastní chemické molekuly,
+            jejich názvy z <code>texts.txf</code>, falešné (volné) atomy i upravené limity medailí.
+        </p>
+    </section>
+
+</body>
+</html>

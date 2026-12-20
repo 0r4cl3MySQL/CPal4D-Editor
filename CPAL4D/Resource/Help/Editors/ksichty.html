@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Ksichty / Xichty (ksichty/ksichty.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Ksichty / Xichty — Editor obličejů (<code>ksichty/ksichty.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Specializovaný editor skládací minihry <strong>Xichty</strong> (v souborech hry <code>ksichty/ksichty.rom</code>, <code>ksichtyX/ksichtyX.rom</code> → sekce <code>[ksichty]</code> / <code>[xichty]</code> v <code>cdromek.ini</code>, inspirováno klasikou <em>Mr. Potato Head</em>) — konfigurace 8 kategorií obličeje (<code>startgfx</code>, <code>numgfx</code>, <code>defsprites</code>), živý náhled jednotlivých dílů i celého obličeje, správa <code>gfxfname</code> a medailí</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v ksichty*/ksichty*.rom (CDR 14, 16, 18, 24, 34 &amp; 42 RO)</span>
+            <span class="badge green">8 kategorií obličeje &amp; Živý náhled dílů</span>
+            <span class="badge amber">V souborech „Ksichty“, ve hře „Xichty“</span>
+            <span class="badge purple">Napojeno na cdromek.ini &amp; Undo/Redo</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, „Ksichty vs. Xichty“ &amp; Zbytková data</a>
+        <a href="#how-to-enter">Jak editor spustit (z ksichty/ksichty.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně &amp; Medaile</a>
+        <a href="#face-parts">8 kategorií obličeje, Nastavení GFX &amp; Živý náhled</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & KSICHTY VS XICHTY ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co jsou Ksichty / Xichty &amp; Jak fungují v datech hry</h2>
+        <p>
+            <strong>Xichty (Ksichty)</strong> jsou kreativní skládací minihra na principu klasického <em>Mr. Potato Head</em> —
+            hráč skládá obličej z <strong>8 samostatných kategorií</strong> (hlava, nos, oči, ústa, uši, vlasy, vousy a brýle).
+            Minihra se vyskytuje v <strong>CD-Romcích 14, 16, 18, 24, 34 a v rumunském vydání 42 (RO)</strong>.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Zajímavost: V souborech „Ksichty“, ale ve hře „Xichty“!</div>
+            <ul>
+                <li><strong>Dvojí pojmenování:</strong> Zatímco složky a soubory v datech hry nesou název <strong><code>ksichty</code></strong> nebo <strong><code>ksichtyX</code></strong> (např. <code>ksichty/ksichty.rom</code>, <code>ksichty2/ksichty2.rom</code>), přímo ve hře se minihra jmenuje <strong>Xichty</strong>. Editor podporuje oba názvy sekcí v <code>cdromek.ini</code> (<code>[ksichty*]</code> i <code>[xichty]</code>).</li>
+                <li><strong>Rozdíl mezi CDR-14 a novějšími vydáními:</strong> Nejstarší verze (CDR-14) nepoužívá klíč <code>gfxfname</code> a slepuje grafiku ze dvou souborů (<code>main.gfx</code> + <code>casti.gfx</code>). Novější verze mají všechny díly v jediném <code>.gfx</code> souboru zadaném přes <code>gfxfname=</code>.</li>
+                <li><strong>Zbytková data (<code>Leftover_CDR14</code>):</strong> Pokud v některém vydání zůstaly soubory <code>ksichty</code> na disku, ale v <code>cdromek.ini</code> chybí jejich sekce, ROM Editor zobrazí červené varování a minihru vykreslí pouze v režimu náhledu (editace se nespouští).</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/ksichty_main.png" alt="Hlavní okno editoru Ksichty / Xichty se složeným obličejem na plátně, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Ksichty (Xichty): živě složený obličej na plátně, horní 3tlačítková lišta a pravý panel Nástroje s náhledem vybraného dílu</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>ksichty/ksichty.rom</code> nebo <code>ksichtyX/ksichtyX.rom</code>)</h2>
+        <p>
+            Každá varianta má vlastní složku i <code>.rom</code> scénu stejného jména:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>ksichty*/ksichty*.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>ksichty</code></strong> (příp. <code>ksichty2</code>…), otevřete příslušný <strong><code>.rom</code></strong> soubor a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>(Ksichty - Ksichty)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Ksichty Editoru:</strong> Horní lišta se přepne na <strong>Ksichty Toolbar</strong> a pravý panel načte nastavení všech 8 kategorií obličeje, medaile i náhledové okno. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/ksichty_rom_select.png" alt="Otevřený soubor ksichty/ksichty.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete ksichty/ksichty.rom (nebo ksichtyX.rom) a vyberte variantu Ksichty</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/ksichty_rom_enter.png" alt="Otevřený soubor ksichty/ksichty.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Ksichty Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Ksichty</h2>
+
+        <figure class="figure">
+            <img src="../Img/ksichty_toolbar.png" alt="Nástrojová lišta Ksichty se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 4 — Nástrojová lišta Ksichty: Ukončit úpravy, Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Ksichtů a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše aktualizovanou sekci <code>[ksichty*]</code> / <code>[xichty]</code> do <code>cdromek.ini</code> v <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Aktivní soubor &amp; Medaile)</h2>
+        <p>
+            Horní část panelu <strong>Nástroje</strong> zobrazuje aktivní Master INI soubor a sekci (např.
+            <code>cdromek.ini [ksichty]</code>) a umožňuje nastavit prahy pro <strong>Medaile po</strong>
+            (<code>medalsafter=B,S,G</code>, rozsah <code>0 – 9 999 999</code>). Všechny změny podporují globální
+            historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ksichty_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Ksichty s aktivním souborem a nastavením Medailí">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: aktivní INI soubor/sekce a prahy pro Bronzovou, Stříbrnou a Zlatou medaili</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 8 KATEGORIÍ OBLIČEJE & ŽIVÝ NÁHLED ===================== -->
+    <section id="face-parts" data-sec>
+        <h2>2. Části obličeje, Nastavení GFX &amp; Živý náhled</h2>
+        <p>
+            V sekci <strong>Části obličeje</strong> vyberete jednu z <strong>8 pevných kategorií</strong> (přesně v tomto
+            pořadí se ukládají do 8prvkových polí v <code>cdromek.ini</code>):
+            <strong>0: Hlava</strong>, <strong>1: Nos</strong>, <strong>2: Oči</strong>, <strong>3: Ústa</strong>,
+            <strong>4: Uši</strong>, <strong>5: Vlasy</strong>, <strong>6: Vousy</strong>, <strong>7: Brýle</strong>.
+            <em>(Při vykreslování na plátně skládá engine vrstvy v pořadí: Hlava → Uši → Oči → Ústa → Nos → Vousy → Brýle → Vlasy.)</em>
+        </p>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek (INI klíč)</th><th>Přesná funkce</th></tr>
+            <tr>
+                <td><strong>Počáteční GFX (<code>startgfx</code>)</strong></td>
+                <td>Index prvního snímku (<code>0–999</code>) v <code>.gfx</code> bance, odkud začínají varianty vybrané části obličeje.</td>
+            </tr>
+            <tr>
+                <td><strong>Počet snímků GFX (<code>numgfx</code>)</strong></td>
+                <td>Kolik po sobě jdoucích snímků (<code>0–99</code>) patří do vybrané kategorie. Změna okamžitě aktualizuje seznam variant.</td>
+            </tr>
+            <tr>
+                <td><strong>Definice spritů (<code>defsprites</code>)</strong></td>
+                <td>Výchozí index varianty (<code>-1 až 99</code>, kde <code>-1</code> = nevykreslovat) při spuštění minihry. <em>(Aktivní pouze tehdy, pokud INI sekce klíč <code>defsprites</code> používá.)</em></td>
+            </tr>
+            <tr>
+                <td><strong>Náhled varianty &amp; Okno náhledu</strong></td>
+                <td>Přepíná aktuálně testovanou variantu vybrané kategorie (<code>Žádné (-1)</code>, <code>Varianta 1 (Frame X)</code>…), zobrazuje samostatný náhled dílu v panelu a <strong>okamžitě jej nasazuje na obličej na hlavním plátně</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Soubory a vlastnosti (Property Grid)</strong></td>
+                <td>Umožňuje přímo upravit cestu <strong><code>gfxfname</code></strong> (pokud ji verze používá) a případné další INI parametry sekce.</td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/ksichty_panel_parts.png" alt="Sekce Části obličeje, Nastavení části obličeje s Náhledem varianty a spodní Property Grid">
+            <figcaption>Obr. 6 — Části obličeje, startgfx / numgfx / defsprites, živý náhled vybraného dílu a spodní Property Grid</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro <code>startgfx</code>, <code>numgfx</code>, <code>defsprites</code>, medaile i <code>gfxfname</code></td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit sekci do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>KsichtyEncoder</code> aktualizovanou sekci <code>[ksichty*]</code> /
+            <code>[xichty]</code> (<code>medalsafter</code>, <code>gfxfname</code>, <code>defsprites</code>,
+            <code>startgfx</code>, <code>numgfx</code> i ostatní parametry) do <code>Edit/Edited/cdromek.ini</code>
+            a projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě použije vaše upravené rozsahy snímků pro
+            jednotlivé části obličeje v minihře <strong>Xichty (Ksichty)</strong>, nové výchozí složení i prahy pro medaile.
+        </p>
+    </section>
+
+</body>
+</html>

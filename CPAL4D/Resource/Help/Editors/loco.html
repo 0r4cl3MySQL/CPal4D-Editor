@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Loco / Vláček (Posuvné koleje)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Loco — Editor minihry Vláček (<code>loco/loco.rom</code>)</h1>
+        <p>Specializovaný editor posuvné kolejové minihry <strong>Vláček / Loco</strong> (<code>loco/loco.rom</code> → <code>loco.ini</code> / <code>loco2.ini</code>) — pevná mřížka <code>12 × 10</code> buněk (<code>50 × 50 px</code>), 15 typů kolejí a překážek (<code>01–15</code>), automatická ochrana posledního volného posuvného pole (<code>00</code>), časový limit, kalibrace mřížky a medaile v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v loco/loco.rom (CDR 16, 22 &amp; 36)</span>
+            <span class="badge green">Mřížka 12×10 &amp; 6 Nástrojů (V, B, E, G, M, I)</span>
+            <span class="badge amber">Ochrana volného pole '00'</span>
+            <span class="badge purple">Napojeno na ROM Editor &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Pravidlo volného pole (00)</a>
+        <a href="#how-to-enter">Jak editor spustit (z loco/loco.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Levely, Čas, Medaile)</a>
+        <a href="#drawing-tiles">Kreslení &amp; Přehled všech 15 dlaždic (01–15)</a>
+        <a href="#general-props">Sekce [general] &amp; Kalibrace mřížky</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Validace &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PRAVIDLO VOLNÉHO POLE ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Loco (Vláček) &amp; Pravidlo posledního volného pole (<code>00</code>)</h2>
+        <p>
+            <strong>Loco (Vláček)</strong> je logická posuvná minihra (na principu „patnáctky“), ve které hráč posouvá jednotlivé
+            díly kolejí na mřížce <strong><code>12 × 10</code> buněk</strong> (každá buňka má <code>50 × 50 px</code>), aby před
+            vypršením časového limitu sestavil souvislou trať pro vláček.
+            Minihra se nachází v <strong>CD-Romcích 16, 22 a 36</strong> (konfigurační soubory <code>loco/loco.ini</code>,
+            <code>loco/loco2.ini</code> apod.).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/loco_main.png" alt="Hlavní okno editoru Loco (Vláček) s mřížkou 12x10, kolejemi, pravým panelem Nástroje a paletou dlaždic dole">
+            <figcaption>Obr. 1 — Editor Loco (Vláček): pevná mřížka 12 × 10 s kolejemi a volným polem '00', horní Loco Toolbar, pravý panel Nástroje a paleta 15 dlaždic dole</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">KRITICKÉ PRAVIDLO: V každé úrovni musí zůstat alespoň 1 prázdné pole (<code>00</code>)!</div>
+            Aby hráč mohl ve hře posouvat kolejemi a úroveň vůbec vyřešit (pokud není složená už od startu), musí mapa obsahovat
+            <strong>minimálně jedno volné posuvné místo (hodnota <code>00</code>)</strong>. Editor toto pravidlo aktivně hlídá:
+            <ul>
+                <li><strong>Při kreslení (Štětec, Plechovka, Obdélník):</strong> Jakmile zbývá na mapě poslední pole <code>00</code>, editor jej <strong>odmítne přepsat pevnou dlaždicí</strong> a zobrazí varovné okno <em>Chráněné posuvné pole (00)</em>.</li>
+                <li><strong>Při uložení (<kbd>Ctrl+S</kbd>):</strong> Editor zkontroluje všechny aktivní úrovně — pokud by některá byla zaplněna na 100 % bez jediného <code>00</code>, uložení zablokuje.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z LOCO/LOCO.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>loco/loco.rom</code>)</h2>
+        <p>
+            Stejně jako Atomix má i <strong>Vláček vlastní složku i vlastní <code>.rom</code> scénu</strong>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>loco/loco.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>loco</code></strong>, otevřete <strong><code>loco.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>loco</code> / <code>loco2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Loco Editoru:</strong> Horní lišta se přepne na <strong>Loco Toolbar</strong>, pravý panel načte nástroje pro <em>Vláček</em> a spodní <strong>Obsah gfx</strong> zobrazí všech 15 dlaždic kolejí a překážek. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/loco_rom_select.png" alt="Otevřený soubor loco/loco.rom v ROM Editoru mimo režim úprav s vybranou variantou Loco">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete loco/loco.rom a v rozbalovacím seznamu vyberte variantu minihry (loco)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/loco_rom_enter.png" alt="Otevřený soubor loco/loco.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Loco Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Loco</h2>
+
+        <figure class="figure">
+            <img src="../Img/loco_toolbar.png" alt="Nástrojová lišta Loco se všemi 11 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Loco: Ukončit, Výběr (V), Štětec (B), Guma (E), Plechovka (G), Obdélník (M), Kapátko (I), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Vláčku a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>loco.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Vybere buňku na mřížce <code>12 × 10</code> a označí odpovídající dlaždici ve spodním Content Browseru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td>Kreslí vybranou dlaždici (<code>01–15</code>) podle velikosti štětce (<code>1–12 × 1–10</code>) s ochranou posledního pole <code>00</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Maže buňky na <strong><code>00</code> (volné posuvné pole)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td>Vyplní souvislou oblast stejného ID vybranou dlaždicí (při vyplňování nul vždy ponechá alespoň jedno <code>00</code> volné).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td>Tažením vyznačí obdélník a po puštění jej vyplní vybranou dlaždicí (chrání poslední <code>00</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td>Nabere dlaždici pod kurzorem a <strong>přepne na Štětec (<kbd>B</kbd>)</strong>; pokud kliknete na prázdné pole <code>00</code>, <strong>přepne na Gumu (<kbd>E</kbd>)</strong>!</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk (synchronizováno s políčkem <em>Zobrazit mřížku</em> v panelu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Ověří přítomnost pole <code>00</code> ve všech úrovních a uloží INI minihry i medaile v <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Časový limit &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> spravuje všechny úrovně v INI souboru. Všechny akce mají
+            plnou podporu globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/loco_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Loco">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr levelu s časem, Přidat/Duplikovat/Smazat úroveň, Časový limit, Medaile po a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level</strong></td>
+                <td>Rozbalovací seznam všech úrovní ve formátu <code>Úroveň N (Čas: X ms / Y.Z s)</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat úroveň</strong></td>
+                <td>Vytvoří novou úroveň na konci seznamu s časem <code>15 000 ms</code> (<code>15 s</code>), trávou (<code>08</code>), základním okruhem kolejí a jedním volným posuvným polem <code>00</code>. Automaticky navýší <code>numlevels</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Duplikovat / Smazat úroveň</strong></td>
+                <td><em>Duplikovat</em> vytvoří 1:1 kopii aktuálního levelu; <em>Smazat úroveň</em> jej odstraní a přečísluje zbývající od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Časový limit (<code>time</code>)</strong></td>
+                <td>Časový limit aktuální úrovně v <strong>milisekundách</strong> (<code>0 – 9 999 999 ms</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> ve všech sekcích začínajících na <code>[loco...]</code> v souboru <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení vynuluje celou mřížku <code>12 × 10</code> aktuálního levelu na <code>00</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== KRESLENÍ & PŘEHLED 15 DLAŽDIC ===================== -->
+    <section id="drawing-tiles" data-sec>
+        <h2>2. Sekce „Kreslení“ &amp; Přehled všech 15 dlaždic (<code>01–15</code>)</h2>
+        <p>
+            Loco má pouze jedinou vrstvu dlaždic (<code>line00</code> až <code>line09</code>, každá po 12 dvouciferných hodnotách).
+            V panelu <strong>Kreslení</strong> vidíte aktivní <strong>Znak v INI</strong>, nastavujete <strong>Velikost štětce</strong>
+            (<code>1–12 × 1–10</code>) a přepínáte viditelnost <strong>Zobrazit koleje</strong> a <strong>Zobrazit mřížku</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/loco_panel_drawing.png" alt="Sekce Kreslení, Vlastnosti dlaždic a Soubory a vlastnosti v pravém panelu Loco">
+            <figcaption>Obr. 6 — Sekce Kreslení, Vlastnosti dlaždic a Soubory a vlastnosti ([general] + Kalibrace mřížky)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:16%;">ID v INI</th><th style="width:34%;">Dlaždice v Content Browseru</th><th>Kategorie</th></tr>
+            <tr><td><strong><code>00</code></strong></td><td><strong>Prázdné posuvné pole</strong></td><td><em>(Guma <kbd>E</kbd> / <kbd>Del</kbd>)</em> Volné místo pro posouvání kolejí — alespoň 1 na mapě je povinné!</td></tr>
+            <tr><td><strong><code>01 – 04</code></strong></td><td><strong>Zatáčky (<code>J→V</code>, <code>S→V</code>, <code>S→Z</code>, <code>J→Z</code>)</strong></td><td>Posuvné kolejové zatáčky ve všech 4 orientacích.</td></tr>
+            <tr><td><strong><code>05</code></strong></td><td><strong>Křižovatka</strong></td><td>Posuvná kolejová křižovatka (křížení S-J a Z-V).</td></tr>
+            <tr><td><strong><code>06 – 07</code></strong></td><td><strong>Kolej svislá (<code>S-J</code>) &amp; vodorovná (<code>Z-V</code>)</strong></td><td>Rovné posuvné koleje (výchozí při vstupu do editoru je <code>07</code>).</td></tr>
+            <tr><td><strong><code>08 – 11</code></strong></td><td><strong>Pevné bloky (Tráva, Štěrk, Varovná zeď, Štěrk s trávou)</strong></td><td>Neprůjezdné pevné podklady a překážky.</td></tr>
+            <tr><td><strong><code>12 – 14</code></strong></td><td><strong>Dekorace (Kámen, Cedule, Barel)</strong></td><td>Dekorativní bloky na herní ploše.</td></tr>
+            <tr><td><strong><code>15</code></strong></td><td><strong>Kolej konečná (Koncový blok)</strong></td><td>Ukončení / zarážka tratě.</td></tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/loco_tiles_cb.png" alt="Spodní Content Browser v editoru Loco se všemi 15 dlaždicemi kolejí, pevných bloků a dekorací">
+            <figcaption>Obr. 7 — Content Browser v Loco: všech 15 dlaždic (01–15) — zatáčky, křižovatka, rovné koleje, pevné bloky, dekorace a koncový blok</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SEKCE [GENERAL] & KALIBRACE MŘÍŽKY ===================== -->
+    <section id="general-props" data-sec>
+        <h2>3. Sekce „Soubory a vlastnosti“ (<code>[general]</code> &amp; Kalibrace mřížky)</h2>
+        <p>
+            Spodní Property Grid obsahuje dvě skupiny:
+        </p>
+        <ul>
+            <li><strong>Sekce <code>[general]</code> (INI parametry):</strong> <code>numlevels</code> (pouze pro čtení), <code>startlevel</code> a případné další klíče z INI.</li>
+            <li><strong>Kalibrace mřížky (<code>12×10</code> po <code>50 px</code>):</strong> Pouze vizuální kalibrace náhledu v editoru — <code>Offset X (161)</code>, <code>Offset Y (20)</code>, <code>Velikost buňky (50 px)</code> a <code>Posun ID GFX</code>.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Vláčku a vrátit se do ROM Editoru (<code>loco.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma (<code>00</code>) / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Vymazat vybranou buňku na <code>00</code> (volné posuvné pole)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro úpravy mapy, úrovní, času i medailí</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (s kontrolou pole <code>00</code>) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr buňky</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Validace &amp; Co mění ve hře</h2>
+        <p>
+            Před uložením (<kbd>Ctrl+S</kbd>) editor projde všechny aktivní úrovně (<code>1..numlevels</code>) a ověří, že každá
+            obsahuje <strong>alespoň jedno prázdné posuvné místo (<code>00</code>)</strong>. Následně <code>LocoEncoder</code>
+            zapíše upravený soubor (<code>loco.ini</code> / <code>loco2.ini</code>) do <code>Edit/Edited/</code> i databáze projektu
+            a při změně medailí aktualizuje klíč <code>medalsafter</code> v <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše nové nebo přepracované kolejové hádanky pro
+            <strong>Vláček (Loco)</strong> včetně vlastních časových limitů a prahů pro získání medailí.
+        </p>
+    </section>
+
+</body>
+</html>

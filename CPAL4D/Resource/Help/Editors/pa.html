@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - PA Editor (Akce &amp; Animace postav)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .dot-sample {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .diamond-sample {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            background: #ff3232;
+            transform: rotate(45deg);
+            vertical-align: middle;
+            margin-right: 9px;
+            margin-left: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>PA Editor (Akční skripty &amp; Animace postav — <code>.pa</code>)</h1>
+        <p>Editor animací postav (chůze, mluvení, interakce) rozdělených až do 8 směrových/akčních skupin — časová osa s událostmi, Single &amp; Bulk Edit a Content Browser</p>
+        <div class="badge-row">
+            <span class="badge blue">Až 8 skupin animací</span>
+            <span class="badge green">Single &amp; Bulk Edit dialog</span>
+            <span class="badge amber">Události (Event ID / Kroky)</span>
+            <span class="badge purple">24-Byte akční záznam</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Časová osa</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava snímků (Single &amp; Bulk)</a>
+        <a href="#cb-properties">Content Browser &amp; Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.pa)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ČASOVÁ OSA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.pa</code> &amp; Jak funguje časová osa</h2>
+        <p>
+            Soubor <code>.pa</code> (<em>CP PAction 2.5 — Person Action</em>) definuje <strong>animace herních postav</strong>
+            (např. chůze v 8 směrech, stání, zvedání předmětů nebo mluvení). Na rozdíl od jednoduchého <code>.ani</code>
+            obsahuje <strong>až 8 samostatných skupin (sekvencí)</strong> a pro každý snímek ukládá kromě indexu obrázku z <code>.gfx</code>
+            také jeho <strong>zpoždění (Delay)</strong>, <strong>stav akce (Action ID)</strong>, <strong>Z-Offset</strong>
+            a <strong>ID události (Event ID)</strong> — například spuštění zvuku kroku v přesný okamžik došlapu.
+        </p>
+        <p>
+            Ve spodní části plátna se nachází <strong>interaktivní časová osa klíčových snímků</strong>.
+            Ve výchozím režimu <em>Zobrazit vše (All)</em> zobrazuje všechny neprázdné skupiny vedle sebe (každá má vlastní barvu a podtržení);
+            přepnutím filtru v panelu <strong>Vlastnosti</strong> můžete izolovat jedinou <strong>Skupinu 1–8</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pa_main.png" alt="Hlavní okno PA Editoru s náhledem postavy a barevnou časovou osou skupin">
+            <figcaption>Obr. 1 — PA Editor: náhled postavy z .gfx a spodní časová osa s barevně rozlišenými skupinami, červenými diamanty událostí a vybraným snímkem</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda časové osy</strong><span>Orientace ve skupinách a událostech</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na časové ose</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="dot-sample" style="background:#c83232;"></span><strong>Barevné body &amp; spodní pruh</strong></td>
+                <td>Běžné snímky animace. Každá z 8 skupin má svou vlastní barvu; v režimu <em>Zobrazit vše</em> jsou jednotlivé skupiny podtrženy barevnou linkou.</td>
+            </tr>
+            <tr>
+                <td><span class="diamond-sample"></span><strong>Červený diamant</strong></td>
+                <td>Snímek s aktivní <strong>událostí (<code>Event ID &gt; 0</code>)</strong> — typicky spouští zvuk kroku nebo herní trigger.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #00c8ff;"></span><strong>Tyrkysový rámeček</strong></td>
+                <td>Aktuálně <strong>vybraný snímek</strong>, jehož parametry vidíte a upravujete v panelu <strong>Vlastnosti</strong> nebo přes Single Edit (<kbd>Ctrl+E</kbd>).</td>
+            </tr>
+            <tr>
+                <td><span class="dot-sample" style="background:#ffc800;"></span><strong>Žlutá tečka pod bodem</strong></td>
+                <td>Označuje snímek, který byl v aktuální relaci <strong>upraven nebo nově přidán</strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px solid #ffffff;"></span><strong>Bílá svislá čára (Playhead)</strong></td>
+                <td>Aktuální přehrávaný snímek. Nad osou běží stavový řádek: <code>Snímek | Action ID | Z-Offset | Event</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta PA Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/pa_toolbar.png" alt="Nástrojová lišta PA Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta PA Editoru (přehrát, pauza, přidat/smazat snímek, Single Edit, Bulk Edit, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <div class="callout file">
+            <div class="callout-title">Uzamčení úprav během přehrávání</div>
+            Zatímco animace běží (<strong>Přehrát</strong>), jsou všechna editační tlačítka, mazání, obnova i ukládání dočasně zašedlá.
+            Jakmile přehrávání pozastavíte (<kbd>Mezerník</kbd> nebo <strong>Pauza</strong>), aktuální snímek se vybere a všechny nástroje se odemknou.
+        </div>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát animaci</strong></td><td><kbd>Mezerník</kbd></td><td>Spustí přehrávání (v režimu <em>Vše</em> projíždí skupiny postupně za sebou, při vybrané skupině smyčkuje jen ji).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pause.svg" alt=""></td><td><strong>Pozastavit animaci</strong></td><td><kbd>Mezerník</kbd></td><td>Pozastaví přehrávání a vybere aktuální snímek pro editaci.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_frame.svg" alt=""></td><td><strong>Přidat snímek</strong></td><td><kbd>Ctrl+N</kbd></td><td>Vloží nový snímek hned za aktuálně vybraný bod (zkopíruje jeho hodnoty z vybraného snímku) a označí jej žlutou tečkou.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/remove_frame.svg" alt=""></td><td><strong>Smazat snímek</strong></td><td><kbd>Del</kbd></td><td>Odstraní aktuálně vybraný snímek z jeho skupiny (poslední zbývající snímek v sekvenci nelze smazat).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit_frames.svg" alt=""></td><td><strong>Úprava snímku (Single Edit)</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře dialog pro přesnou úpravu <strong>jediného vybraného snímku</strong> (absolutní hodnoty všech 6 parametrů).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/bulk_edit_frames.svg" alt=""></td><td><strong>Hromadné úpravy (Bulk Edit)</strong></td><td><kbd>Ctrl+Shift+E</kbd></td><td>Otevře dialog pro hromadnou úpravu <strong>všech snímků v aktuálně vyfiltrované skupině</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i ze složky <code>Edit/Edited/</code> a načte původní <code>.pa</code> soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží všechny skupiny do databáze projektu a zakóduje fyzický <code>.pa</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.pa</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA SNÍMKŮ (SINGLE & BULK EDIT) ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava jednoho snímku (Single Edit) &amp; Hromadné úpravy (Bulk Edit)</h2>
+        <p>
+            PA Editor nabízí kromě přímé editace v panelu <strong>Vlastnosti</strong> také dva režimy specializovaného dialogu:
+            <strong>Single Edit</strong> (<kbd>Ctrl+E</kbd>) pro jeden konkrétní snímek a <strong>Bulk Edit</strong> (<kbd>Ctrl+Shift+E</kbd>)
+            pro celou vybranou skupinu najednou. Všechny úpravy jsou napojeny na globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <div class="ed-head green"><strong>1. Úprava jednoho snímku — Single Edit (<kbd>Ctrl+E</kbd>)</strong><span>Absolutní hodnoty všech 6 polí</span></div>
+        <p>
+            Pozastavte přehrávání, klikněte na konkrétní bod na časové ose a stiskněte <kbd>Ctrl+E</kbd>.
+            Dialog se předvyplní přesnými hodnotami vybraného snímku a všech 6 zaškrtávátek je automaticky zapnutých.
+            Upravte libovolné hodnoty a potvrďte tlačítkem <strong>Upravit</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pa_single_edit.png" alt="Dialog Úprava snímku (Single Edit) v PA Editoru">
+            <figcaption>Obr. 3 — Dialog Single Edit (Ctrl+E): absolutní úprava GFX indexu, zpoždění, Action ID, Z-Offsetu, Event ID a parametru pro vybraný snímek</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>2. Hromadné úpravy skupiny — Bulk Edit (<kbd>Ctrl+Shift+E</kbd>)</strong><span>Vyžaduje vybranou Skupinu 1–8</span></div>
+        <div class="callout warn">
+            <div class="callout-title">Před spuštěním Bulk Editu vyberte konkrétní Skupinu!</div>
+            Aby nedošlo k nechtěnému přepsání všech směrů chůze najednou, funguje <strong>Hromadná úprava</strong> pouze tehdy,
+            když v panelu <strong>Vlastnosti → Filtr časové osy</strong> přepnete z <em>Zobrazit vše (All)</em> na konkrétní
+            <strong>Skupinu 1–8</strong>.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/pa_select_group_bulk.png" alt="Výběr konkrétní skupiny v panelu Vlastnosti před spuštěním Bulk Editu">
+            <figcaption>Obr. 4 — Výběr konkrétní Skupiny 1–8 v poli Filtr časové osy (nutný krok před otevřením hromadných úprav)</figcaption>
+        </figure>
+
+        <p>
+            Jakmile je skupina vyfiltrovaná, stiskněte <kbd>Ctrl+Shift+E</kbd> (nebo tlačítko <strong>Hromadné úpravy</strong> na liště).
+            V dialogu jsou všechna zaškrtávátka ve výchozím stavu vypnutá — zaškrtněte pouze ta pole, která chcete hromadně upravit,
+            a potvrďte tlačítkem <strong>Upravit</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pa_bulk_edit.png" alt="Dialog Hromadné úpravy (Bulk Edit) v PA Editoru">
+            <figcaption>Obr. 5 — Dialog Bulk Edit (Ctrl+Shift+E): hromadný posun GFX ID nebo sjednocení zpoždění, Action ID, Z-Offsetu a událostí v celé skupině</figcaption>
+        </figure>
+
+        <table>
+            <tr>
+                <th style="width:24%;">Pole v dialogu</th>
+                <th style="width:18%;">Rozsah</th>
+                <th style="width:29%;">Chování v Single Edit (<kbd>Ctrl+E</kbd>)</th>
+                <th style="width:29%;">Chování v Bulk Edit (<kbd>Ctrl+Shift+E</kbd>)</th>
+            </tr>
+            <tr>
+                <td><strong>GFX Index</strong></td>
+                <td><code>-1000 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví přesný index obrázku z <code>.gfx</code> (min. <code>0</code>).</td>
+                <td><strong>Relativní (<code>Posunout GFX ID o</code>):</strong> Přičte / odečte hodnotu od GFX indexu každého snímku ve skupině (min. <code>0</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Zpoždění animace (Delay)</strong></td>
+                <td><code>0 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví zpoždění vybraného snímku (v náhledu <code>Delay × 5 ms</code>).</td>
+                <td><strong>Absolutní:</strong> Nastaví stejné zpoždění všem snímkům v celé skupině.</td>
+            </tr>
+            <tr>
+                <td><strong>ID sekvence (Action ID)</strong></td>
+                <td><code>-1 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví stav akce / čítač sekvence (<code>seqCounter</code>).</td>
+                <td><strong>Absolutní:</strong> Nastaví stejné Action ID všem snímkům ve skupině.</td>
+            </tr>
+            <tr>
+                <td><strong>Z-Offset (<code>moveY</code>)</strong></td>
+                <td><code>-100 .. 100</code></td>
+                <td><strong>Absolutní:</strong> Nastaví svislý / hloubkový posun snímku.</td>
+                <td><strong>Absolutní:</strong> Nastaví stejný Z-Offset všem snímkům ve skupině.</td>
+            </tr>
+            <tr>
+                <td><strong>Event ID</strong></td>
+                <td><code>0 .. 100</code></td>
+                <td><strong>Absolutní:</strong> Nastaví ID události (např. <code>1</code> = zvuk kroku; <code>0</code> = bez události).</td>
+                <td><strong>Absolutní:</strong> Nastaví stejné Event ID všem snímkům ve skupině.</td>
+            </tr>
+            <tr>
+                <td><strong>Parametr</strong></td>
+                <td><code>0 .. 100</code></td>
+                <td><strong>Absolutní:</strong> Nastaví doplňkový parametr události / akce.</td>
+                <td><strong>Absolutní:</strong> Nastaví stejný parametr všem snímkům ve skupině.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CONTENT BROWSER & VLASTNOSTI ===================== -->
+    <section id="cb-properties" data-sec>
+        <h2>Content Browser (Obsah GFX) &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head blue"><strong>Content Browser (Obsah GFX)</strong><span>Přehled snímků 128 × 128 px</span></div>
+        <p>
+            Spodní lišta <strong>Obsah gfx</strong> zobrazuje miniatury všech obrázků ze zdrojového <code>.gfx</code> balíku
+            uvedeného v hlavičce <code>.pa</code> (<code>Snímek [0]</code>, <code>Snímek [1]</code>…). Slouží jako rychlý
+            vizuální tahák, abyste při úpravě <strong>GFX Indexu</strong> přesně věděli, které číslo odpovídá které póze postavy.
+        </p>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Filtr skupin &amp; přímá editace snímku</span></div>
+        <p>
+            PA Editor nepoužívá samostatnou záložku Nástroje — přepínání filtru skupin i okamžitá editace všech 6 polí
+            vybraného snímku probíhá přímo v pravém panelu <strong>Vlastnosti</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pa_properties.png" alt="Panel Vlastnosti v PA Editoru s filtrem časové osy a parametry vybraného snímku">
+            <figcaption>Obr. 5 — Panel Vlastnosti: cílový .gfx soubor, modře zvýrazněný Filtr časové osy (Skupiny 1–8) a editovatelné parametry vybraného snímku (červeně zvýrazněné Event ID &gt; 0)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti Action Skriptu (.pa)</strong></td>
+                <td>Zdrojový soubor, cesta k cílovému <code>.gfx</code> a modře zvýrazněné rozbalovací menu <strong>Filtr časové osy</strong> (<em>Zobrazit vše (All)</em> nebo <em>Skupina 1–8</em>).</td>
+            </tr>
+            <tr>
+                <td><strong>Vlastnosti vybraného snímku</strong></td>
+                <td>Okamžitá editace všech 6 hodnot vybraného bodu na časové ose (<code>Obrázek</code>, <code>Délka trvání</code>, <code>Stav akce</code>, <code>Z-Offset</code>, <code>Událost</code> a <code>Parametr</code>). Pokud je <code>Událost (Event ID) &gt; 0</code>, řádek se automaticky podbarví červeně.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Spustit / pozastavit přehrávání animace (Play / Pause)</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td><em>(Při pauze)</em> Přidat (duplikovat) nový snímek za aktuálně vybraný bod</td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td><em>(Při pauze)</em> Smazat vybraný snímek z časové osy</td></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td><em>(Při pauze)</em> Otevřít dialog <strong>Úprava snímku (Single Edit)</strong></td></tr>
+            <tr><td><kbd>Ctrl+Shift+E</kbd></td><td><em>(Při pauze a vybrané skupině)</em> Otevřít dialog <strong>Hromadné úpravy (Bulk Edit)</strong></td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td><em>(Při pauze)</em> Uložit změny do DB a zakódovat <code>.pa</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td><em>(Při pauze)</em> Obnovit originální <code>.pa</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun pohledu na plátně (Pan)</td></tr>
+            <tr><td><strong>Levý klik / Tažení na časové ose</strong></td><td>Výběr konkrétního snímku a okamžitý náhled postavy (Scrubbing)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.PA) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.pa</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor všechny změny do projektové databáze a <code>PaEncoder</code>
+            automaticky aktualizuje pole počtů snímků <code>frameCounts[8]</code> ve slovníku metadat, zachová úhly i kolizní metadata
+            a vyexportuje výsledný binární soubor do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x0F</code></td><td>16 B</td><td><code>char[16]</code></td><td>Signatura hlavičky <code>"CP paction 2.5\n\n"</code> (zarovnáno na 4 B).</td></tr>
+            <tr><td><code>0x10 .. 0x4F</code></td><td>64 B</td><td><code>char[64]</code></td><td>Interní cesta ke zdrojovému <code>.gfx</code> souboru postavy.</td></tr>
+            <tr><td><code>0x50 .. 0x8F</code></td><td>64 B</td><td><code>char[64]</code></td><td>Název zdrojového archivu <code>.res</code> (např. <code>cdromek.res</code>).</td></tr>
+            <tr>
+                <td><strong>Slovník metadat</strong><br><small><code>0x90 .. 0x153</code></small></td>
+                <td><strong>196 B</strong></td>
+                <td><code>struct PaMetadata</code></td>
+                <td>
+                    4× <code>int32</code> hlavička (včetně <code>sequenceCount</code>),
+                    <code>angles[8]</code> (<code>double[8]</code>, 64 B — směrové úhly skupin),
+                    <code>frameCounts[8]</code> (<code>int32[8]</code>, 32 B — počet snímků v každé ze 8 skupin),
+                    <code>collision[8]</code> (<code>int32[8]</code>, 32 B) a <code>padding[13]</code> (52 B).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Záznam snímku</strong><br><small>od offsetu <code>0x154</code> (<code>340</code>)</small></td>
+                <td><strong>24 B</strong> / snímek</td>
+                <td><code>int32[6]</code></td>
+                <td>
+                    Skupiny <code>0..7</code> uložené plynule za sebou podle <code>frameCounts[s]</code> (bez terminátorů):<br>
+                    <code>+0x00</code> <code>gfxFrameIndex</code>, <code>+0x04</code> <code>delay</code>,
+                    <code>+0x08</code> <code>seqCounter</code> (Action ID), <code>+0x0C</code> <code>moveY</code> (Z-Offset),
+                    <code>+0x10</code> <code>eventId</code> (Událost), <code>+0x14</code> <code>param</code>.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravené animační sekvence postavy:
+            můžete zrychlit či zpomalit chůzi nebo gesta (<code>Delay</code>), přidat nebo odebrat snímky jednotlivých směrů,
+            vyměnit přiřazené obrázky z <code>.gfx</code> a přesně načasovat zvuky kroků či jiné spouštěné události (<code>Event ID</code>).
+        </p>
+    </section>
+
+</body>
+</html>

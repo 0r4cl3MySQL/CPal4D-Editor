@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Křížovka (krizovka/krizovka.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .inst-icon {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            vertical-align: middle;
+            background: #252528;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Křížovka — Editor skryté minihry (<code>krizovka/krizovka.rom</code> → <code>cdromek.ini</code> + <code>texts.txf</code>)</h1>
+        <p>Specializovaný editor pro <strong>jedinou skrytou a částečně nedokončenou minihru v celé sérii CD-Romků</strong> (<code>krizovka/krizovka.rom</code> → <strong>pouze rumunské vydání CDR-42 RO</strong>) — odemknutí minihry v <code>[mainmenu2]</code> jedním kliknutím, doplnění chybějících slov do <code>texts.txf</code>, oprava chybných pozic protnutí (<code>place=</code>), kompletní katalog všech 22 ikon hudebních nástrojů a živý náhled tajenky</p>
+        <div class="badge-row">
+            <span class="badge blue">Pouze CDR-42 (RO) — krizovka/krizovka.rom</span>
+            <span class="badge amber">Ve výchozí hře skrytá (zakomentovaná v [mainmenu])</span>
+            <span class="badge green">Neomezený počet úrovní &amp; Živá tajenka</span>
+            <span class="badge purple">Duální ukládání: cdromek.ini + texts.txf (CAPS)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Skrytá nedokončená minihra (CDR-42)</a>
+        <a href="#enable-in-ini">Jak Křížovku odemknout (INI diff)</a>
+        <a href="#how-to-enter">Jak editor spustit (z krizovka/krizovka.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovní &amp; Medaile</a>
+        <a href="#words-editor">Tajenka, Slova, Pozice protnutí &amp; Content Browser</a>
+        <a href="#restore-guide">Návod na zprovoznění 4 původních úrovní &amp; Katalog 22 ikon</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Duální ukládání (INI + TXF) &amp; Jak vypadá ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & SKRYTÁ MINIHRA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Křížovka &amp; Proč je v CDR-42 skrytá</h2>
+        <p>
+            <strong>Křížovka (<code>krizovka</code>)</strong> je pravděpodobně <strong>
+                jediná částečně nedokončená a ve hře
+                skrytá minihra v celé sérii CD-Romků
+            </strong>. Nachází se výhradně v <strong>rumunském vydání CDR-42 (RO)</strong>
+            ve složce <code>krizovka/krizovka.rom</code>.
+        </p>
+        <ul>
+            <li><strong>Jak se hraje:</strong> Hráč vidí u každého řádku ikonu hudebního nástroje a doplňuje jeho název do políček. Zvýrazněný svislý sloupec (<strong>tajenka</strong>) se tím automaticky vyplní a po doplnění všech slov je úroveň vyřešena.</li>
+            <li><strong>Proč nefunguje bez úprav:</strong> Vývojáři v <code>cdromek.ini</code> zakomentovali její odkaz v hlavním menu (<code>//kn4_*</code>), <strong>úplně chybí texty slov v <code>texts.txf</code></strong> (editor na plátně zobrazuje červené štítky <code>CHYBI TXF #XXXX</code>) a u 3 ze 4 úrovní jsou chybně nastavené <code>Pozice protnutí</code> (<code>place=</code>).</li>
+            <li><strong>Počet úrovní:</strong> Na rozdíl od Puzzle nemá Křížovka pevný limit počtu úrovní (<code>krizovky=kriz1,kriz2,kriz3,kriz4…</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_disabled_editor.png" alt="Křížovka v editoru před opravou — červené štítky CHYBI TXF a odškrtnuté Povolit Křížovku">
+            <figcaption>Obr. 1 — Výchozí (nedokončený) stav v CDR-42: chybějící texty v texts.txf (červené štítky) a nezaškrtnuté Povolit Křížovku</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK ODEMKNOUT (INI DIFF) ===================== -->
+    <section id="enable-in-ini" data-sec>
+        <h2>Jak Křížovku odemknout v hlavním menu i v Gratulaci (<code>cdromek.ini</code>)</h2>
+        <p>
+            V horní části pravého panelu <strong>Správa úrovně</strong> stačí zaškrtnout jediné políčko
+            <strong>Povolit Křížovku</strong> a uložit (<kbd>Ctrl+S</kbd>). <code>KrizovkaEncoder</code> automaticky
+            odkomentuje (odstraní <code>//</code>) jak její položku v sekci <strong><code>[mainmenu]</code></strong>
+            (<code>kn4_*</code>), tak její sloupec medailí v sekci <strong><code>[gratulace]</code></strong>
+            (<code>col2_*</code>); při odškrtnutí obě místa opět zakomentuje:
+        </p>
+
+        <pre><code>; PŘED (skryto ve výchozím CDR-42):
+            [mainmenu]
+            //kn4_... = ...
+            //kn4_area = krizovka
+
+            [gratulace]
+            //col2_gfxframe=152
+            //col2_typ=37
+            //col2_area=krizovka
+
+            ; PO (zaškrtnuto "Povolit Křížovku" + Ctrl+S):
+            [mainmenu]
+            kn4_... = ...
+            kn4_area = krizovka
+
+            [gratulace]
+            col11_gfxframe=152
+            col11_typ=37
+            col11_area=krizovka</code></pre>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_ini_disabled.png" alt="Sekce [mainmenu] v cdromek.ini se zakomentovanými řádky //kn4_">
+            <figcaption>Obr. 2 — Původní cdromek.ini ([mainmenu]): řádky //kn4_* jsou zakomentované, takže hra Křížovku nenačte</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_ini_enabled.png" alt="Sekce [mainmenu] v cdromek.ini s odkomentovanými řádky kn4_">
+            <figcaption>Obr. 3 — Po zaškrtnutí „Povolit Křížovku“ a uložení ([mainmenu]): řádky kn4_* jsou aktivní a Křížovka se objeví v herním menu</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_disabled_gratulace.png" alt="Sekce [gratulace] v cdromek.ini se zakomentovanými řádky //col2_ pro Křížovku">
+            <figcaption>Obr. 4 — Původní cdromek.ini ([gratulace]): sloupec //col2_* (Křížovka) je v Síni slávy zakomentovaný</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_enabled_gratulace.png" alt="Sekce [gratulace] v cdromek.ini s odkomentovanými řádky col2_ pro Křížovku">
+            <figcaption>Obr. 5 — Po zaškrtnutí „Povolit Křížovku“ a uložení ([gratulace]): sloupec col2_* je odkomentovaný a Křížovka se zobrazí i v Gratulaci</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>krizovka/krizovka.rom</code>)</h2>
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>krizovka/krizovka.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>krizovka</code></strong>, otevřete <strong><code>krizovka.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>krizovka</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Křížovka Editoru:</strong> Horní lišta se přepne na <strong>Křížovka Toolbar</strong>, spodní <strong>Content Browser</strong> načte všech 22 ikon hudebních nástrojů z <code>icongfx</code> a pravý panel zobrazí živou tajenku i editor řádků. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_rom_select.png" alt="Otevřený soubor krizovka/krizovka.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 4 — Krok 1 (mimo Režim úprav): otevřete krizovka/krizovka.rom v CDR-42 (RO)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_rom_enter.png" alt="Otevřený soubor krizovka/krizovka.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 5 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete do Křížovka Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Křížovka</h2>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_toolbar.png" alt="Nástrojová lišta Křížovka se 6 tlačítky">
+            <figcaption>Obr. 6 — Nástrojová lišta Křížovka: Ukončit, Výběr (V), Přidat slovo (A), Odebrat slovo (Del), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Křížovky a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr řádku</strong></td><td><kbd>V</kbd></td><td>Kliknutím na řádek křížovky na plátně jej vybere (azurový rámeček) a načte jeho text, TXF ID, pozici protnutí i ikonu do panelu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat slovo</strong></td><td><kbd>A</kbd></td><td>Je-li vybrán řádek, zapíše do něj text z pole <em>Text řádku</em>; není-li nic vybráno, přidá nový řádek na konec s prvním volným TXF ID.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Odebrat slovo</strong></td><td><kbd>Del</kbd></td><td>Dvoukrokové mazání: první stisk vymaže text vybraného řádku; druhý stisk na již prázdném řádku odstraní celý řádek z křížovky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code>, zahodí neuložené TXF texty, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží <code>[krizovka]</code>, <code>[krizN]</code> i stav <code>[mainmenu]</code> do <code>cdromek.ini</code> a současně zapíše všechna upravená/nová slova do <code>texts.txf</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNÍ & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Povolení &amp; Medaile)</h2>
+        <p>
+            Horní část panelu <strong>Nástroje</strong> obsahuje výběr úrovně (<code>kriz1, kriz2, kriz3, kriz4…</code>),
+            zaškrtávátko <strong>Povolit Křížovku</strong>, tlačítka <strong>Přidat / Duplikovat / Smazat úroveň</strong>
+            (počet úrovní není omezen; poslední úroveň smazat nelze) a prahy pro <strong>Medaile po</strong>
+            (<code>medalsafter=B,S,G</code> — maximální počet chyb).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Křížovka s výběrem levelu, Povolit Křížovku a Medailemi">
+            <figcaption>Obr. 7 — Sekce Správa úrovně: výběr křížovky, Povolit Křížovku, Přidat / Duplikovat / Smazat úroveň a Medaile po</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== TAJENKA, SLOVA, POZICE PROTNUTÍ & CB ===================== -->
+    <section id="words-editor" data-sec>
+        <h2>2. Panel nástrojů: Tajenka, Slova, Pozice protnutí &amp; Content Browser</h2>
+        <ul>
+            <li><strong>Tajenka (<code>TxtCtrl_Tajenka</code>):</strong> Živý náhled výsledné tajenky poskládané automaticky ze znaků na pozici <code>place</code> v každém řádku (chybějící písmeno se zobrazí jako <code>?</code>).</li>
+            <li><strong>Seznam slov (<code>LstB_Tajenka</code>) &amp; Přidat / Odebrat / Posunout nahoru / dolů:</strong> Přehled všech řádků (<code>#1 | BASA (TXF:6600 | P:0 | Ik:0)</code>) s možností přidávat, mazat i měnit jejich pořadí.</li>
+            <li><strong>Text řádku (<code>TxtCtrl_LineText</code>) &amp; TXF ID:</strong> Přímá editace slova v <code>texts.txf</code> (potvrďte <kbd>Enter</kbd>). <strong>DŮLEŽITÉ:</strong> Veškeré texty v Křížovce <strong>musí být VELKÝMI PÍSMENY (CAPS)</strong> — editor je při uložení automaticky převádí na velká písmena včetně české diakritiky, ale vždy je nejlepší psát rovnou s <kbd>Caps Lock</kbd>.</li>
+            <li><strong>Pozice protnutí (<code>place</code>):</strong> 0-based index písmene ve slově, kterým prochází svislá <strong>tajenka</strong> (<code>0</code> = 1. písmeno, <code>1</code> = 2. písmeno, <code>2</code> = 3. písmeno…). Na plátně se všechna slova automaticky zarovnají právě na tento sloupec.</li>
+            <li><strong>ID Ikony (<code>icons</code>), GFX soubor ikon (<code>icongfx</code>) &amp; Spodní Content Browser:</strong> Číselník i kliknutí na libovolnou ikonu ve spodním <em>Content Browseru</em> okamžitě přiřadí vybranému řádku novou ikonu hudebního nástroje z <code>icongfx</code> (<code>krizovka\icons42.gfx</code>).</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Přímá editace cesty <code>icongfx</code> pro aktivní úroveň.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_panel_words.png" alt="Sekce Panel nástrojů v pravém panelu Křížovka s Tajenkou, seznamem slov, Textem řádku, TXF ID, Pozicí protnutí, ID Ikony, GFX souborem ikon a Property Gridem">
+            <figcaption>Obr. 8 — Panel nástrojů: živá Tajenka, seznam slov, Text řádku + TXF ID, Pozice protnutí, ID Ikony, GFX soubor ikon a spodní Property Grid</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_main.png" alt="Hlavní okno Křížovka Editoru po doplnění slov se zarovnanou tajenkou, spodním Content Browserem ikon a pravým panelem">
+            <figcaption>Obr. 9 — Křížovka Editor po doplnění slov: zarovnaná tajenka na plátně, Content Browser s ikonami hudebních nástrojů a pravý panel</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== NÁVOD NA ZPROVOZNĚNÍ 4 ÚROVNÍ & KATALOG 22 IKON ===================== -->
+    <section id="restore-guide" data-sec>
+        <h2>3. Kompletní návod: Jak zprovoznit všechny 4 původní úrovně v CDR-42</h2>
+        <p>
+            V původních datech CDR-42 tvoří tajenky 4 úrovní jména hlavních hrdinů Čtyřlístku přesně v tomto pořadí:
+            <strong>1. <code>BOBÍK</code></strong>, <strong>2. <code>PINĎA</code></strong>,
+            <strong>3. <code>FIFINKA</code></strong> a <strong>4. <code>MYŠPULÍN</code></strong>.
+            Aby všechny 4 křížovky správně fungovaly, proveďte tyto 3 kroky:
+        </p>
+
+        <ol>
+            <li><strong>Zapněte minihru:</strong> Zaškrtněte <strong>Povolit Křížovku</strong> v pravém panelu.</li>
+            <li><strong>Doplňte chybějící texty (VELKÝMI PÍSMENY):</strong> Podle <code>ID Ikony</code> v každém řádku zadejte odpovídající název hudebního nástroje z tabulky 22 ikon níže.</li>
+            <li>
+                <strong>Opravte 4 chybné <code>Pozice protnutí</code> (<code>place</code>) z původního nedokončeného INI:</strong>
+                <table>
+                    <tr><th style="width:18%;">Úroveň</th><th style="width:18%;">Tajenka</th><th style="width:24%;">Který řádek opravit</th><th>Změna <code>Pozice protnutí</code></th></tr>
+                    <tr><td><strong>Level 1 (<code>kriz1</code>)</strong></td><td><code>BOBÍK</code></td><td><strong>3. slovo</strong></td><td>Změnit z <code>4</code> → <strong><code>2</code></strong></td></tr>
+                    <tr><td><strong>Level 1 (<code>kriz1</code>)</strong></td><td><code>BOBÍK</code></td><td><strong>5. slovo</strong></td><td>Změnit z <code>5</code> → <strong><code>0</code></strong></td></tr>
+                    <tr><td><strong>Level 2 (<code>kriz2</code>)</strong></td><td><code>PINĎA</code></td><td><strong>3. slovo</strong></td><td>Změnit z <code>3</code> → <strong><code>6</code></strong></td></tr>
+                    <tr><td><strong>Level 3 (<code>kriz3</code>)</strong></td><td><code>FIFINKA</code></td><td><strong>7. slovo</strong></td><td>Změnit z <code>3</code> → <strong><code>1</code></strong></td></tr>
+                    <tr><td><strong>Level 4 (<code>kriz4</code>)</strong></td><td><code>MYŠPULÍN</code></td><td><em>Žádná úprava</em></td><td><strong>Jediná úroveň, která je v originálu správně!</strong></td></tr>
+                </table>
+            </li>
+        </ol>
+
+        <h3>Katalog všech 22 ikon hudebních nástrojů (<code>krizovka\icons42.gfx</code>)</h3>
+        <table>
+            <tr><th style="width:10%;">ID</th><th style="width:14%;">Ikona</th><th style="width:26%;">Správný text (CAPS)</th><th style="width:10%;">ID</th><th style="width:14%;">Ikona</th><th style="width:26%;">Správný text (CAPS)</th></tr>
+            <tr><td><code>00</code></td><td><img class="inst-icon" src="../Img/icons42_00.png" alt="BASA"></td><td><strong><code>BASA</code></strong></td><td><code>11</code></td><td><img class="inst-icon" src="../Img/icons42_11.png" alt="MIKROFON"></td><td><strong><code>MIKROFON</code></strong></td></tr>
+            <tr><td><code>01</code></td><td><img class="inst-icon" src="../Img/icons42_01.png" alt="BUBEN"></td><td><strong><code>BUBEN</code></strong></td><td><code>12</code></td><td><img class="inst-icon" src="../Img/icons42_12.png" alt="PALIČKY"></td><td><strong><code>PALIČKY</code></strong></td></tr>
+            <tr><td><code>02</code></td><td><img class="inst-icon" src="../Img/icons42_02.png" alt="HAJTKA"></td><td><strong><code>HAJTKA</code></strong></td><td><code>13</code></td><td><img class="inst-icon" src="../Img/icons42_13.png" alt="PÍŠŤALA"></td><td><strong><code>PÍŠŤALA</code></strong></td></tr>
+            <tr><td><code>03</code></td><td><img class="inst-icon" src="../Img/icons42_03.png" alt="DUDY"></td><td><strong><code>DUDY</code></strong></td><td><code>14</code></td><td><img class="inst-icon" src="../Img/icons42_14.png" alt="ROLNIČKA"></td><td><strong><code>ROLNIČKA</code></strong></td></tr>
+            <tr><td><code>04</code></td><td><img class="inst-icon" src="../Img/icons42_04.png" alt="FLÉTNA"></td><td><strong><code>FLÉTNA</code></strong></td><td><code>15</code></td><td><img class="inst-icon" src="../Img/icons42_15.png" alt="SAXOFON"></td><td><strong><code>SAXOFON</code></strong></td></tr>
+            <tr><td><code>05</code></td><td><img class="inst-icon" src="../Img/icons42_05.png" alt="FAGOT"></td><td><strong><code>FAGOT</code></strong></td><td><code>16</code></td><td><img class="inst-icon" src="../Img/icons42_16.png" alt="TRIANGL"></td><td><strong><code>TRIANGL</code></strong></td></tr>
+            <tr><td><code>06</code></td><td><img class="inst-icon" src="../Img/icons42_06.png" alt="HOUSLE"></td><td><strong><code>HOUSLE</code></strong></td><td><code>17</code></td><td><img class="inst-icon" src="../Img/icons42_17.png" alt="TUBA"></td><td><strong><code>TUBA</code></strong></td></tr>
+            <tr><td><code>07</code></td><td><img class="inst-icon" src="../Img/icons42_07.png" alt="KLARINET"></td><td><strong><code>KLARINET</code></strong></td><td><code>18</code></td><td><img class="inst-icon" src="../Img/icons42_18.png" alt="TRUBKA"></td><td><strong><code>TRUBKA</code></strong></td></tr>
+            <tr><td><code>08</code></td><td><img class="inst-icon" src="../Img/icons42_08.png" alt="KLAVÍR"></td><td><strong><code>KLAVÍR</code></strong></td><td><code>19</code></td><td><img class="inst-icon" src="../Img/icons42_19.png" alt="ZVONKY"></td><td><strong><code>ZVONKY</code></strong></td></tr>
+            <tr><td><code>09</code></td><td><img class="inst-icon" src="../Img/icons42_09.png" alt="LYRA"></td><td><strong><code>LYRA</code></strong></td><td><code>20</code></td><td><img class="inst-icon" src="../Img/icons42_20.png" alt="KASTANĚTY"></td><td><strong><code>KASTANĚTY</code></strong></td></tr>
+            <tr><td><code>10</code></td><td><img class="inst-icon" src="../Img/icons42_10.png" alt="MANDOLÍNA"></td><td><strong><code>MANDOLÍNA</code></strong></td><td><code>21</code></td><td><img class="inst-icon" src="../Img/icons42_21.png" alt="XYLOFON"></td><td><strong><code>XYLOFON</code></strong></td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>A</kbd> / <kbd>Del</kbd></td><td>Výběr řádku / Přidat slovo / Vymazat text (2. stisk = smazat řádek)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr řádku</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro slova, TXF texty, protnutí, ikony i povolení</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>cdromek.ini</code> + <code>texts.txf</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DUÁLNÍ UKLÁDÁNÍ & JAK VYPADÁ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Duální ukládání (<kbd>Ctrl+S</kbd>) &amp; Jak Křížovka vypadá přímo ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor <strong>dva soubory současně</strong>:
+        </p>
+        <ol>
+            <li><strong>Master INI (<code>Edit/Edited/cdromek.ini</code>):</strong> <code>KrizovkaEncoder</code> aktualizuje <code>[mainmenu2]</code> (odkomentování <code>kn4_*</code>), sekci <code>[krizovka]</code> (<code>medalsafter</code>, <code>krizovky</code>) a všechny sub-sekce <code>[krizN]</code> (<code>icongfx</code>, <code>texts</code>, <code>place</code>, <code>icons</code>).</li>
+            <li><strong>Texty (<code>Edit/Edited/texts.txf</code>):</strong> <code>TxfEncoder</code> automaticky uloží všechna vámi doplněná nebo upravená slova (velkými písmeny) přímo do <code>texts.txf</code> i databáze projektu.</li>
+        </ol>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) se Křížovka poprvé objeví přímo v herním menu CDR-42 a je plně hratelná!
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/krizovka_ingame.png" alt="Plně zprovozněná skrytá minihra Křížovka spuštěná přímo ve hře CDR-42">
+            <figcaption>Obr. 10 — Plně zprovozněná Křížovka spuštěná přímo ve hře (CDR-42 RO) po odemknutí v [mainmenu2], doplnění textů a opravě protnutí</figcaption>
+        </figure>
+    </section>
+
+</body>
+</html>

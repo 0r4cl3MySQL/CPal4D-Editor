@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - PID Editor (Profily postav, Barvy &amp; Fonty)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .row-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>PID Editor (Profily postav — Barvy &amp; Fonty titulků — <code>.pid</code>)</h1>
+        <p>Editor globálního souboru <code>persons.pid</code> — přiřazení RGB barvy titulků a ID písma z <code>fonts.fti</code> jednotlivým herním postavám, živý náhled 1:1 a podpora verzí 1.0 i 1.1</p>
+        <div class="badge-row">
+            <span class="badge blue">RGB Barva titulků</span>
+            <span class="badge green">Vazba na fonts.fti</span>
+            <span class="badge amber">Přidání postavy s náhledem (Ctrl+N)</span>
+            <span class="badge purple">Verze 1.0 (16 B) &amp; 1.1 (20 B)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Tabulka postav</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava &amp; Přidání postavy</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.pid)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & TABULKA POSTAV ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.pid</code> &amp; Jak funguje tabulka postav</h2>
+        <p>
+            Soubor <code>.pid</code> (<em>CP Person ID File</em>, typicky <code>persons.pid</code>) definuje
+            <strong>vizuální styl titulků pro každou postavu ve hře</strong> — konkrétně její <strong>RGB barvu textu</strong>
+            a (ve verzi <code>1.1</code>) také <strong>ID písma (<code>Font ID</code>)</strong> ze souboru
+            <a href="fti.html"><code>fonts.fti</code></a>.
+        </p>
+        <p>
+            Tyto profily používá nejen samotná hra, ale živě je přebírá i <a href="ans.html">ANS Editor</a> (pro obarvení štítků
+            kanálů a náhled textu) a nepřímo na ně navazuje také <a href="gid.html">GID Editor</a>.
+            Tabulka v editoru má 3 přehledné sloupce: <strong>Postava (ID)</strong>, <strong>Barva Titulků</strong>
+            (buňka je přímo podbarvena skutečnou RGB barvou postavy s automaticky kontrastním písmem) a <strong>Font ID (z FTI)</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pid_main.png" alt="Hlavní okno PID Editoru s tabulkou postav, barevnými buňkami titulků a Font ID">
+            <figcaption>Obr. 1 — PID Editor: tabulka profilů postav s přímým náhledem RGB barvy titulků a přiřazeným Font ID z fonts.fti</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Barevné rozlišení řádků v tabulce</strong><span>Stav editace</span></div>
+        <table>
+            <tr><th style="width:28%;">Barva řádku</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="row-badge" style="background:#1e1e1e;"></span><strong>Tmavý řádek</strong></td>
+                <td>Původní neupravený profil postavy načtený z originálního souboru.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#282828;"></span><strong>Mírně zesvětlené sloupce 1 a 3</strong></td>
+                <td>Aktivní <strong>Režim úprav</strong> (<kbd>Ctrl+E</kbd>) — tabulka je odemčená pro úpravu postavy, barvy i Font ID.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#006400;"></span><strong>Zelené sloupce 1 a 3</strong></td>
+                <td>Upravený nebo nově přidaný profil postavy (uložený v databázi nebo čekající na uložení). Prostřední sloupec vždy zobrazuje reálnou RGB barvu.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta PID Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/pid_toolbar.png" alt="Nástrojová lišta PID Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta PID Editoru (režim úprav, přidat postavu, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Odemkne úpravy v tabulce (výběr postavy a barvy dvojklikem, přímé přepsání Font ID).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Přidat novou postavu</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vytvoření nového PID profilu s výběrem barvy, fontu z <code>.fti</code> a živým náhledem 1:1.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.pid</code> z <code>Edit/Edited/</code> a načte původní profily postav.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží upravené profily do DB, zakóduje fyzický <code>.pid</code> soubor do <code>Edit/Edited/</code> a vypne režim úprav.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.pid</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA & PŘIDÁNÍ POSTAVY ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava existujícího &amp; Přidání nového profilu postavy</h2>
+
+        <div class="ed-head green"><strong>1. Úprava profilu v tabulce (<kbd>Ctrl+E</kbd>)</strong><span>Postava, barva i Font ID</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>).</li>
+            <li><strong>Změna ID postavy (sloupec 1):</strong> <strong>Dvojklikněte na buňku <code>Postava (ID)</code></strong> — otevře se výběrový seznam známých postav (<code>0–48</code>).</li>
+            <li><strong>Změna barvy titulků (sloupec 2):</strong> <strong>Dvojklikněte na barevnou buňku <code>Barva Titulků</code></strong> — otevře se systémová paleta barev Windows, kde vyberete libovolnou novou RGB barvu.</li>
+            <li><strong>Změna Font ID (sloupec 3):</strong> Klikněte přímo do buňky <code>Font ID (z FTI)</code> a přepište číselné ID písma ze souboru <a href="fti.html"><code>fonts.fti</code></a> (u starší verze <code>1.0</code> se zobrazuje <code>N/A</code>).</li>
+            <li>Všechny změny okamžitě obarví okrajové sloupce řádku zeleně a zapisují se do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/pid_add_dialog.png" alt="Dialog Přidat novou postavu v PID Editoru s výběrem fontu z FTI, barvy a živým náhledem">
+            <figcaption>Obr. 3 — Dialog Přidat novou postavu (Ctrl+N): ID postavy, výběr fontu z fonts.fti, výběr RGB barvy a živý náhled „Ahoj tady Čtyřlístek!“ v měřítku 1:1</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>2. Přidání nového profilu postavy (<kbd>Ctrl+N</kbd>)</strong><span>S živým 1:1 náhledem</span></div>
+        <p>
+            Stiskem <kbd>Ctrl+N</kbd> (nebo tlačítkem <strong>Přidat novou postavu</strong>) otevřete dialog pro vytvoření nového PID záznamu:
+        </p>
+        <ul>
+            <li><strong>ID postavy:</strong> Editor automaticky předvyplní další nejvyšší volné ID (<code>highestId + 1</code>). Duplicitní ID editor nepovolí.</li>
+            <li><strong>Výběr fontu (z <code>.fti</code>):</strong> Editor automaticky vyhledá soubor <code>fonts.fti</code> v projektu (přednostně upravenou verzi z <code>Edit/Edited/</code>) a nabídne všechny dostupné fonty ve formátu <code>ID: X - Název</code>.</li>
+            <li><strong>Barva textu:</strong> Barevný výběr (<em>Color Picker</em>) pro nastavení RGB barvy titulků.</li>
+            <li><strong>Živý náhled:</strong> Spodní panel v reálném čase vykresluje ukázkový text <em>„Ahoj tady Čtyřlístek!“</em> přesně vybraným písmem a barvou v měřítku <strong>1:1</strong>.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            PID Editor nepoužívá záložku Nástroje — pravý panel <strong>Vlastnosti</strong> zobrazuje přehledové informace o otevřeném souboru:
+            název zdrojového souboru, detekovanou <strong>verzi formátu</strong> (<code>1.0</code> nebo <code>1.1</code>)
+            a celkový <strong>počet definic postav</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pid_properties.png" alt="Panel Vlastnosti v PID Editoru">
+            <figcaption>Obr. 4 — Panel Vlastnosti: název zdrojového souboru .pid, verze formátu (1.0 / 1.1) a počet definic postav</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav PID</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Přidat novou postavu</strong></td></tr>
+            <tr><td><strong>Dvojklik na <code>Postava (ID)</code></strong> <em>(v Edit Módu)</em></td><td>Otevřít výběrový dialog pro změnu ID postavy</td></tr>
+            <tr><td><strong>Dvojklik na <code>Barva Titulků</code></strong> <em>(v Edit Módu)</em></td><td>Otevřít systémový výběr barvy Windows (RGB)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat <code>.pid</code> soubor (vypne režim úprav)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.pid</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.PID) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.pid</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor upravené profily do projektové databáze (tabulka <code>PidModifications</code>)
+            a <code>PidEncoder</code> zachová původní verzi souboru (<code>1.0</code> nebo <code>1.1</code>) a vyexportuje binární soubor
+            do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>24 B (zarovnáno na 4 B)</td><td><code>char[]</code></td><td>Signatura <code>"CP personidfile 1.1\n\n"</code> (nebo <code>1.0</code>) doplněná nulami na násobek 4 B.</td></tr>
+            <tr><td><strong>Počet záznamů</strong></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet definic postav v souboru (<code>totalCount</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam postavy</strong> (<code>× N</code>)</td>
+                <td><strong>20 B</strong> (v1.1)<br><small>16 B (v1.0)</small></td>
+                <td><code>struct</code></td>
+                <td>
+                    <code>+0x00</code> (<code>int32</code>) <code>characterId</code> (ID postavy);<br>
+                    <code>+0x04</code> (<code>int32</code>) <code>unk1</code> (rezervované pole, výchozí <code>0</code>);<br>
+                    <code>+0x08 .. +0x0B</code> (<code>uint8[4]</code>) barva titulků <code>[R, G, B, 0]</code>;<br>
+                    <code>+0x0C</code> (<code>int32</code>) <code>shad</code> (barva stínu / obrysu);<br>
+                    <code>+0x10</code> (<code>int32</code>) <code>fontId</code> <em>(pouze ve verzi <code>1.1</code>)</em> — ID písma ze souboru <code>fonts.fti</code>.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) vykresluje hra titulky jednotlivých postav přesně v nových RGB barvách
+            a s přiřazeným fontem z <code>fonts.fti</code> — můžete tak snadno odlišit barvy postav v dialozích nebo přiřadit
+            nově vytvořený font pro lepší čitelnost.
+        </p>
+    </section>
+
+</body>
+</html>

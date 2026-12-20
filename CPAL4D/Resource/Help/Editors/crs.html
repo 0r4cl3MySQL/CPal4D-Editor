@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - CRS Editor (Kurzory myši)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .row-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>CRS Editor (Databáze kurzorů myši — <code>.crs</code>)</h1>
+        <p>Editor herních kurzorů (<code>cursors.crs</code> — <code>CP cursors 2.2</code>) — statické kurzory ze zdrojového <code>.gfx</code>, animované kurzory přes <code>.ani</code>, živý náhled se zoomem až 15× a přímá vazba na předměty v <code>.itm</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Statické (.gfx) &amp; Animované (.ani)</span>
+            <span class="badge green">Propojení s ITM &amp; GFX</span>
+            <span class="badge amber">Živý náhled &amp; Pauza kliknutím</span>
+            <span class="badge purple">160 B hlavička + 136 B / kurzor</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Propojení</a>
+        <a href="#animations">Animované kurzory (ID 2–6)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#dialog">Dialog Přidat / Upravit kurzor</a>
+        <a href="#preview-properties">Náhled, Vlastnosti &amp; Obsah GFX</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.crs)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PROPOJENÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.crs</code> &amp; Jak je propojen se zbytkem hry</h2>
+        <p>
+            Soubor <code>.crs</code> (<em>CP Cursors 2.2</em>, typicky <code>cursors.crs</code>) je <strong>centrální definice všech kurzorů myši ve hře</strong> —
+            od základního ukazatele a směrových šipek pro přechody mezi místnostmi až po kurzory všech sebraných předmětů z inventáře.
+        </p>
+        <p>
+            Pracovní plocha je rozdělena na <strong>levý virtuální seznam kurzorů</strong> (4 sloupce: <code>Kurzor ID</code>, <code>Snímek (GFX)</code>,
+            <code>Animace (.ani)</code>, <code>Zdroj (.res)</code>) a <strong>pravý náhledový panel</strong> se zaměřovacím křížem, který vykreslí buď
+            statický obrázek ze zdrojového <code>.gfx</code>, nebo živě přehraje připojenou animaci <code>.ani</code>.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Propojení <code>.crs</code> s <code>.itm</code>, <code>.gfx</code> a <code>.ani</code></div>
+            <ul>
+                <li><strong><a href="itm.html">ITM Editor (<code>items.itm</code>)</a>:</strong> Každý předmět v inventáři se ve svém poli <strong>Kurzor (CRS)</strong> (<code>frame1</code>) odkazuje přímo na <strong><code>Kurzor ID</code></strong> z <code>cursors.crs</code> — díky tomu se po sebrání předmětu změní kurzor myši na odpovídající obrázek.</li>
+                <li><strong><a href="gfx.html">GFX Editor (<code>.gfx</code>)</a>:</strong> Hlavička <code>.crs</code> odkazuje na hlavní grafický balík kurzorů (<code>Základní GFX</code>). Všechny jeho snímky vidíte ve spodním panelu <strong>Obsah gfx</strong>; statické kurzory (<code>Snímek &gt;= 0</code>) z něj čtou přímo podle indexu snímku.</li>
+                <li><strong><a href="ani.html">ANI Editor (<code>.ani</code>)</a>:</strong> Pokud má kurzor nastaven <code>Snímek (GFX) = -1</code>, přepne se do režimu <strong>Animace</strong> a načítá sekvenci snímků z cesty uvedené ve sloupci <code>Animace (.ani)</code>.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/crs_main.png" alt="Hlavní okno CRS Editoru se seznamem kurzorů vlevo, náhledem vpravo a Obsahem GFX dole">
+            <figcaption>Obr. 1 — CRS Editor: vlevo seznam kurzorů (fialové = animace, modré = upravené), vpravo živý náhled se středovým křížem a dole Obsah gfx</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Barevné rozlišení řádků v tabulce</strong><span>Okamžitý přehled typu kurzoru</span></div>
+        <table>
+            <tr><th style="width:28%;">Barva řádku</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="row-badge" style="background:#232323;"></span><strong>Tmavý / šedý řádek</strong></td>
+                <td>Standardní <strong>statický kurzor</strong> (<code>Frame N</code>) načtený přímo ze zdrojového <code>.gfx</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#3c3c78;"></span><strong>Fialovo-modrý řádek</strong></td>
+                <td><strong>Animovaný kurzor</strong> (<code>Snímek = -1</code>, sloupec zobrazuje <em>Animace</em>) — načítá externí soubor <code>.ani</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#143c50;"></span><strong>Tyrkysovo-modrý řádek</strong></td>
+                <td><strong>Upravený nebo nově přidaný kurzor</strong> v aktuálním projektu (uložený v databázi nebo čekající na uložení).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ANIMOVANÉ KURZORY (ID 2–6) ===================== -->
+    <section id="animations" data-sec>
+        <h2>Animované kurzory v originální hře (ID 2, 3, 4, 5, 6)</h2>
+        <p>
+            V originálním souboru <code>cursors.crs</code> je pět speciálních systémových kurzorů definováno jako <strong>animace (<code>Snímek = -1</code>)</strong>
+            odkazující na soubory <code>.ani</code>. V praxi je však <strong>skutečně pohyblivou animací pouze ID 2</strong>, zatímco
+            ID 3–6 jsou směrové šipky pro přechody mezi lokacemi:
+        </p>
+
+        <table>
+            <tr><th style="width:16%;">Kurzor ID</th><th style="width:28%;">Typ v <code>.crs</code></th><th>Role ve hře</th></tr>
+            <tr>
+                <td><strong><code>2</code></strong></td>
+                <td>Animace (<code>.ani</code>)</td>
+                <td><strong>Jediná skutečně pohyblivá (animovaná) ikona kurzoru</strong> — aktivní / interaktivní (<em>hover</em>) kurzor při najetí na klikatelný objekt.</td>
+            </tr>
+            <tr>
+                <td><strong><code>3</code></strong></td>
+                <td>Animace (<code>.ani</code>)</td>
+                <td><strong>Šipka dolů</strong> (přechod / východ směrem dolů).</td>
+            </tr>
+            <tr>
+                <td><strong><code>4</code></strong></td>
+                <td>Animace (<code>.ani</code>)</td>
+                <td><strong>Šipka nahoru</strong> (přechod / východ směrem nahoru).</td>
+            </tr>
+            <tr>
+                <td><strong><code>5</code></strong></td>
+                <td>Animace (<code>.ani</code>)</td>
+                <td><strong>Šipka doleva</strong> (přechod / východ směrem doleva).</td>
+            </tr>
+            <tr>
+                <td><strong><code>6</code></strong></td>
+                <td>Animace (<code>.ani</code>)</td>
+                <td><strong>Šipka doprava</strong> (přechod / východ směrem doprava).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta CRS Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/crs_toolbar.png" alt="Nástrojová lišta CRS Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta CRS Editoru (upravit kurzor, přidat kurzor, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Upravit vybraný kurzor</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře editační dialog pro aktuálně vybraný kurzor v tabulce (tlačítko svítí modře po dobu otevření dialogu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat nový kurzor</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vytvoření zcela nového záznamu kurzoru (tlačítko svítí modře po dobu otevření dialogu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.crs</code> z <code>Edit/Edited/</code> a načte originální soubor kurzorů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží upravené kurzory do SQLite databáze a zakóduje fyzický <code>.crs</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.crs</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DIALOG PŘIDAT / UPRAVIT KURZOR ===================== -->
+    <section id="dialog" data-sec>
+        <h2>Dialog Přidat / Upravit kurzor (<kbd>Ctrl+N</kbd> / <kbd>Ctrl+E</kbd>)</h2>
+        <p>
+            Úprava existujícího kurzoru i vytvoření nového probíhá přes přehledný dialog. Po potvrzení se změna zapíše do globální
+            historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>), řádek se obarví modře a náhled vpravo se okamžitě aktualizuje.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/crs_dialog.png" alt="Dialog Úprava Kurzoru / Nový Kurzor v CRS Editoru s tlačítkem Náhled GFX">
+            <figcaption>Obr. 3 — Dialog Úprava Kurzoru (Ctrl+E / Ctrl+N): Kurzor ID, Snímek GFX (-1 = Animace) s tlačítkem Náhled a cesty pro .ani / .res</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:28%;">Pole / Tlačítko</th><th>Význam a funkce</th></tr>
+            <tr>
+                <td><strong>Kurzor ID</strong></td>
+                <td>Unikátní číselné ID kurzoru, na které se odkazuje hra i předměty v <a href="itm.html"><code>items.itm</code></a>.</td>
+            </tr>
+            <tr>
+                <td><strong>Snímek GFX (<code>-1 – 9999</code>)</strong> + <em>Náhled</em></td>
+                <td>
+                    Index snímku ve zdrojovém <code>.gfx</code> souboru (shodný s číslem <code>[N]</code> ve spodním panelu <em>Obsah gfx</em>).
+                    Hodnota <strong><code>-1</code></strong> přepne kurzor na <strong>Animaci (<code>.ani</code>)</strong>.
+                    Tlačítko <strong>Náhled</strong> zobrazí <code>2×</code> zvětšený statický obrázek (pro <code>-1</code> zobrazí upozornění).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Cesta k animaci (<code>.ani</code>)</strong></td>
+                <td>Relativní cesta k animačnímu souboru (používá se pouze tehdy, když je <code>Snímek GFX = -1</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Zdroj (<code>.res</code>)</strong></td>
+                <td>Název archivu <code>.res</code> pro animovaný kurzor (u statických kurzorů se nepoužívá).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== NÁHLED, VLASTNOSTI & OBSAH GFX ===================== -->
+    <section id="preview-properties" data-sec>
+        <h2>Živý náhled, Panel Vlastnosti &amp; Obsah GFX</h2>
+
+        <div class="ed-head green"><strong>Pravý panel: Živý náhled kurzoru</strong><span>Zoom na střed &amp; pauza animace</span></div>
+        <ul>
+            <li><strong>Zoom kolečkem myši (<code>0.1× – 15.0×</code>):</strong> Kolečkem myši si kurzor detailně přiblížíte — kamera zůstává vždy přesně uzamčena na středový kříž (hotspot).</li>
+            <li><strong>Pauza / spuštění animace kliknutím:</strong> U animovaných kurzorů (<code>.ani</code>) můžete <strong>levým kliknutím kamkoliv do náhledového panelu</strong> animaci pozastavit na aktuálním snímku a dalším kliknutím ji znovu rozběhnout.</li>
+            <li><strong>Synchronizace s Obsahem GFX:</strong> Při výběru statického kurzoru v tabulce se spodní panel <strong>Obsah gfx</strong> automaticky posune a zvýrazní přesně odpovídající miniaturu snímku.</li>
+        </ul>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Rychlý rejstřík všech kurzorů</span></div>
+        <p>
+            CRS Editor nepoužívá záložku Nástroje — pravý panel <strong>Vlastnosti</strong> zobrazuje základní hlavičku souboru
+            (<code>Zdrojový soubor</code>, <code>Základní GFX</code>, <code>Aktuálně Záznamů</code>) a sbalený seznam všech kurzorů
+            (<code>Kurzor ID: X</code>). Kliknutím na libovolnou položku v tomto seznamu tabulka okamžitě skočí na daný kurzor
+            a spustí jeho náhled či animaci.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/crs_properties.png" alt="Panel Vlastnosti v CRS Editoru se základními vlastnostmi a seznamem kurzorů">
+            <figcaption>Obr. 4 — Panel Vlastnosti: cesta k základnímu .gfx, počet záznamů a rozbalovací seznam všech definovaných kurzorů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít dialog <strong>Úprava Kurzoru</strong> pro vybraný řádek</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Nový Kurzor</strong></td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit upravené kurzory do DB a zakódovat <code>.crs</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.crs</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong> <em>(v náhledu)</em></td><td>Přiblížení / oddálení náhledu kurzoru (0.1× – 15.0× na střed)</td></tr>
+            <tr><td><strong>Levý klik</strong> <em>(v náhledu animace)</em></td><td>Pozastavit / znovu spustit přehrávání animovaného kurzoru (<code>.ani</code>)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.CRS) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.crs</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor upravené záznamy do projektové databáze (tabulka <code>CrsModifications</code>)
+            a <code>CrsEncoder</code> vygeneruje kompletní binární soubor do <code>Edit/Edited/...</code> — přičemž u statických kurzorů
+            beze změny zachová 100 % původních 128bajtových interních dat a automaticky aktualizuje <code>maxCursors</code> v hlavičce.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x0F</code></td><td>16 B</td><td><code>char[16]</code></td><td>Signatura hlavičky <code>"CP cursors 2.2\n\n"</code>.</td></tr>
+            <tr><td><code>0x10 .. 0x13</code></td><td>4 B</td><td><code>int32</code></td><td>Interní parametr hlavičky (<code>unk16</code>, zachován 1:1).</td></tr>
+            <tr><td><code>0x14 .. 0x17</code></td><td>4 B</td><td><code>int32</code></td><td><code>maxCursors</code> — maximální kapacita ID kurzorů (automaticky se navýší při přidání vyššího ID).</td></tr>
+            <tr><td><code>0x18 .. 0x57</code></td><td>64 B</td><td><code>char[64]</code></td><td><code>mainGfxPath</code> — relativní cesta ke zdrojovému <strong><code>.gfx</code></strong> pro statické kurzory.</td></tr>
+            <tr><td><code>0x58 .. 0x97</code></td><td>64 B</td><td><code>char[64]</code></td><td><code>mainResPath</code> — název zdrojového archivu <code>.res</code>.</td></tr>
+            <tr><td><code>0x98 .. 0x9F</code></td><td>8 B</td><td><code>int32[2]</code></td><td>Výchozí globální kurzor (<code>unk152</code>, např. <code>217 / 0xD9</code>) a výchozí hover kurzor (<code>unk156</code>, např. <code>2</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam kurzoru</strong> (<code>× N</code>)<br><small>od offsetu <code>0xA0</code> (160)</small></td>
+                <td><strong>136 B</strong> / kurzor</td>
+                <td><code>struct</code></td>
+                <td>
+                    <code>+0x00</code> (4 B, <code>int32</code>) <code>id</code> (Kurzor ID);<br>
+                    <code>+0x04</code> (4 B, <code>int32</code>) <code>frameIndex</code> (<code>&gt;= 0</code> = snímek v <code>mainGfxPath</code>, <code>-1</code> = animace <code>.ani</code>);<br>
+                    <code>+0x08 .. +0x47</code> (64 B) <code>aniPath</code> (u <code>-1</code>) / statická data;<br>
+                    <code>+0x48 .. +0x87</code> (64 B) <code>resPath</code> (u <code>-1</code>) / statická data.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravené definice kurzorů pro běžnou navigaci,
+            směrové šipky (ID 3–6), animovaný aktivní kurzor (ID 2) i pro všechny předměty držené na myši z inventáře
+            (<a href="itm.html"><code>items.itm</code></a>). Můžete libovolný kurzor přepojit na jiný snímek v <code>.gfx</code>,
+            vyměnit jeho <code>.ani</code> animaci nebo přidat zcela nové ID kurzoru pro vlastní předmět.
+        </p>
+    </section>
+
+</body>
+</html>

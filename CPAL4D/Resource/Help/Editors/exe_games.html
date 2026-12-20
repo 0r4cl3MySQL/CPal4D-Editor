@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - EXE Minihry (Galao, KeyKill, Memorize, Dáma, Xixit, Kapky, Piškvorky, Atomica)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>EXE Minihry — Společný editor (<code>cdromek.ini</code>)</h1>
+        <p>Jednotný editor pro <strong>8 nativních miniher řízených přímo v EXE</strong> — <strong>Galao (Raketky)</strong>, <strong>KeyKill (Písař)</strong>, <strong>Memorize (Pamatovák)</strong>, <strong>Checkers (Dáma / Malá Dáma)</strong>, <strong>Xixit</strong>, <strong>Kapky</strong>, <strong>Piškvorky</strong> a <strong>Atomica</strong>. Všechny úpravy se zapisují přímo do příslušné sekce <code>[sekce]</code> v hlavním <code>cdromek.ini</code> (příp. <code>cdromek_XX.ini</code>)</p>
+        <div class="badge-row">
+            <span class="badge blue">8 EXE-driven miniher v jednom editoru</span>
+            <span class="badge green">Přímá editace sekcí v cdromek.ini</span>
+            <span class="badge amber">Medaile, HiScore &amp; 4 specifické panely</span>
+            <span class="badge purple">Raw Property Grid &amp; Undo/Redo</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Jak fungují EXE minihry</a>
+        <a href="#how-to-enter">Jak editor spustit (z ROM Editoru)</a>
+        <a href="#toolbar">Lišta nástrojů &amp; Společný panel</a>
+        <a href="#game-galao">1. Galao (Raketky) + Skryté logo</a>
+        <a href="#game-keykill">2. KeyKill (Písař)</a>
+        <a href="#game-memorize">3. Memorize (Pamatovák)</a>
+        <a href="#game-checkers">4. Checkers (Dáma &amp; Malá Dáma)</a>
+        <a href="#game-xixit">5. Xixit</a>
+        <a href="#game-kapky">6. Kapky</a>
+        <a href="#game-pisk">7. Piškvorky (Pisk) + Strategie proti AI</a>
+        <a href="#game-atomica">8. Atomica</a>
+        <a href="#shortcuts">Zkratky &amp; Ukládání</a>
+    </div>
+
+    <!-- ===================== JAK FUNGUJÍ EXE MINIHRY ===================== -->
+    <section id="overview" data-sec>
+        <h2>Jak fungují EXE-driven minihry &amp; Co lze měnit</h2>
+        <p>
+            Na rozdíl od bludišťových nebo parametrických miniher (které mají vlastní <code>levelini</code> soubor s mapami
+            a definicemi úrovní) je těchto <strong>8 miniher naprogramováno napevno uvnitř spustitelného <code>.exe</code></strong>.
+            Z textového souboru <strong><code>cdromek.ini</code></strong> (příp. <code>cdromek_XX.ini</code>) čtou pouze
+            svou sekci <code>[nazev_hry]</code> — typicky prahy pro <strong>medaile</strong> (<code>medalsafter</code> / <code>med</code>),
+            výchozí <strong>nejvyšší skóre</strong> (<code>hiscore</code>) a u vybraných 4 her několik speciálních přepínačů.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Co editor umí pro všechny EXE minihry společně</div>
+            <ul>
+                <li><strong>Automatická detekce hry a sekce:</strong> Editor sám pozná aktivní minihru, najde její sekci v <code>cdromek.ini</code> (příp. ji při uložení čistě vytvoří, pokud chybí — např. <code>[dama]</code>) a zachová všechny původní komentáře.</li>
+                <li><strong>Specifický panel nástrojů:</strong> Pro <strong>Galao</strong>, <strong>KeyKill</strong>, <strong>Memorize</strong> a <strong>Checkers</strong> zobrazí dedikovaný ovládací panel; pro <strong>Xixit</strong>, <strong>Kapky</strong>, <strong>Piškvorky</strong> a <strong>Atomicu</strong> zobrazí stav <em>Není potřeba (žádná specifická nastavení)</em>.</li>
+                <li><strong>Raw Property Grid (<code>Soubory a vlastnosti</code>):</strong> V dolní tabulce můžete přímo upravovat libovolný surový klíč dané sekce <code>[sekce]</code> v INI.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z ROM EDITORU) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (z ROM Editoru — platí pro všech 8 her)</h2>
+        <p>
+            Vstup do editoru je pro všechny EXE minihry stejný přes jejich příslušnou <code>.rom</code> scénu
+            v <a href="../editors/rom.html">ROM Editoru</a>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Otevření <code>.rom</code> souboru minihry (mimo Režim úprav):</strong> Ve stromu projektu otevřete <code>.rom</code> scénu vybrané minihry a v pravém panelu <strong>Vlastnosti</strong> vyberte její variantu (pokud má více sekcí, např. <code>dama</code> vs. <code>dama2</code> nebo <code>mem01</code>).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do EXE Editoru:</strong> Horní lišta se přepne na <strong>EXE Minigame Toolbar</strong> a pravý panel načte nastavení z <code>cdromek.ini</code> pro danou hru. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/exe_rom_select.png" alt="Otevřený .rom soubor EXE minihry v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 1 — Krok 1 (mimo Režim úprav): otevřete .rom scénu dané EXE minihry a případně vyberte její variantu</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/exe_rom_enter.png" alt="Otevřený .rom soubor EXE minihry v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 2 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete do společného EXE Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ & SPOLEČNÝ PANEL ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta &amp; Společná sekce „Správa úrovně“</h2>
+
+        <figure class="figure">
+            <img src="../Img/exe_toolbar.png" alt="Nástrojová lišta EXE miniher se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 3 — Nástrojová lišta EXE miniher: Ukončit úpravy (Esc), Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav EXE minihry a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnoví původní Master INI (<code>cdromek.ini</code>) z originálních dat, vyčistí historii a zahodí úpravy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše upravenou sekci <code>[sekce]</code> zpět do <code>cdromek.ini</code> ve složce <code>Edit/Edited/</code> i databáze projektu.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== 1. GALAO (RAKETKY) ===================== -->
+    <section id="game-galao" data-sec>
+        <h2>1. Galao — Raketky (CDR 15, 20 &amp; 32)</h2>
+        <p>
+            <strong>Galao (Raketky)</strong> je vesmírná střílečka inspirovaná klasickou arkádou <em>Galaga</em>.
+            Vyskytuje se v <strong>CD-Romcích 15, 20 a 32</strong>.
+        </p>
+        <ul>
+            <li>
+                <strong>Co LZE změnit:</strong>
+                <ul>
+                    <li><strong>Medaile po (<code>medalsafter</code> / <code>med</code>):</strong> Bodové prahy pro bronzovou, stříbrnou a zlatou medaili.</li>
+                    <li><strong>Nejvyšší score (<code>hiscore</code>):</strong> Výchozí rekordní skóre (<code>0–9 999 999</code>).</li>
+                    <li><strong>Obrazovky (<code>screens</code>):</strong> Textové pole v panelu <em>Raketky - Galao</em> definující konfiguraci obrazovek v INI (potvrďte <kbd>Enter</kbd>).</li>
+                    <li><strong>Surové klíče v Property Gridu</strong> a samozřejmě grafiku (<code>.gfx</code>) / zvuky v příslušných editorech.</li>
+                </ul>
+            </li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Formace nepřátelských vln, trajektorie náletů, rychlost a chování střelby, obtížnostní křivku ani počty životů.</li>
+        </ul>
+
+        <div class="callout file">
+            <div class="callout-title">Skrytá zajímavost: Nepoužité logo Galao!</div>
+            V grafických datech minihry se nachází kompletní <strong>logo hry Galao</strong>, které se však
+            <strong>v samotné hře nikdy nezobrazí</strong> — zůstalo v souborech jako nevyužitý vývojářský artefakt.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/exe_galao_panel.png" alt="Editor EXE miniher pro Galao (Raketky) s nastavením Medailí, High Score a Obrazovek">
+            <figcaption>Obr. 4 — Galao (Raketky): panel EXE Editoru s nastavením medailí, nejvyššího skóre a polem Obrazovky (screens)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/exe_galao_logo.png" alt="Skryté nepoužité logo minihry Galao exportované z herních dat">
+            <figcaption>Obr. 5 — Skryté logo Galao: grafika přítomná v datech hry, která se při hraní nikdy neobjeví</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 2. KEYKILL (PÍSAŘ) ===================== -->
+    <section id="game-keykill" data-sec>
+        <h2>2. KeyKill — Písař (CDR 21, 30 &amp; 42 RO)</h2>
+        <p>
+            <strong>KeyKill (Písař)</strong> je postřehová hra na principu psacího stroje (opisování znaků/slov).
+            Vyskytuje se v <strong>CD-Romcích 21, 30 a 42</strong> — přičemž <strong>CDR-42 je čistě rumunské vydání (RO)</strong>.
+        </p>
+        <ul>
+            <li>
+                <strong>Co LZE změnit:</strong>
+                <ul>
+                    <li><strong>Medaile po (<code>medalsafter</code> / <code>med</code>):</strong> Prahy pro zisk medailí.</li>
+                    <li><strong>Počet animací (<code>numanims</code>):</strong> Číselník v panelu <em>Písař - KeyKill</em> (<code>-1 až 999</code>) řídící počet použitých animací.</li>
+                    <li><strong>Nejvyšší score (<code>hiscore</code>):</strong> <strong>Pozor — skóre používá až rumunská verze CDR-42 (RO)</strong>; starší české verze (CDR-21 a CDR-30) tabulku skóre nemají.</li>
+                </ul>
+            </li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Samotnou logiku psaní, tempo přibývajících znaků, vyhodnocování chyb ani mechaniku postupu.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/exe_keykill_panel.png" alt="Editor EXE miniher pro KeyKill (Písař) s nastavením Počtu animací, Medailí a High Score">
+            <figcaption>Obr. 6 — KeyKill (Písař): panel EXE Editoru s číselníkem Počet animací (numanims) a podporou skóre (CDR-42 RO)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 3. MEMORIZE (PAMATOVÁK) ===================== -->
+    <section id="game-memorize" data-sec>
+        <h2>3. Memorize — Pamatovák (CDR 20, 22 &amp; 32)</h2>
+        <p>
+            <strong>Memorize (Pamatovák)</strong> je paměťová hra s otevíracími okénky (klapkami) v mřížce
+            <strong><code>3 × 4</code></strong> (3 sloupce na šířku, 4 řádky na výšku), pod kterými se ukrývají obrázky —
+            hráč si musí zapamatovat jejich rozložení a správně je <strong>umístit zpět</strong> do herní mřížky <code>3x4</code>.
+    Vyskytuje se v <strong>CD-Romcích 20, 22 a 32</strong> (sekce např. <code>[mem01]</code>).
+</p>
+        <ul>
+            <li>
+                <strong>Co LZE změnit:</strong>
+                <ul>
+                    <li><strong>Medaile po (<code>medalsafter</code> / <code>med</code>):</strong> Prahy pro bronzovou, stříbrnou a zlatou medaili.</li>
+                    <li><strong>Karty GFX (<code>gfx</code>):</strong> Textové pole v panelu <em>Pamatovák - Memorize</em> určující cestu ke grafickému souboru s obrázky pod klapkami (potvrďte <kbd>Enter</kbd>).</li>
+                    <li><strong>Surové klíče v Property Gridu</strong> (a vlastní grafiku karet v GFX Editoru).</li>
+                </ul>
+            </li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Rozměr mřížky <code>3 × 4</code>, čas na zapamatování, počet kol ani pravidla vyhodnocování.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/exe_memorize_panel.png" alt="Editor EXE miniher pro Memorize (Pamatovák) s polem Karty GFX a Medailemi">
+            <figcaption>Obr. 7 — Memorize (Pamatovák): panel EXE Editoru s polem Karty GFX (gfx) a nastavením medailí</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 4. CHECKERS (DÁMA & MALÁ DÁMA) ===================== -->
+    <section id="game-checkers" data-sec>
+        <h2>4. Checkers — Dáma &amp; Malá Dáma (Pouze CDR-38)</h2>
+        <p>
+            <strong>Checkers (Dáma &amp; Malá Dáma)</strong> je klasická desková hra Dáma (sekce <code>[dama]</code> a
+            <code>[dama2]</code>). Vyskytuje se <strong>pouze v CD-Romku 38 (CDR-38)</strong>.
+        </p>
+        <ul>
+            <li>
+                <strong>Co LZE změnit:</strong>
+                <ul>
+                    <li><strong>Malá Dáma (<code>smallgame</code>):</strong> Zaškrtávátko přepíná mezi klasickou Dámou (<code>0</code>) a zmenšenou <strong>Malou Dámou</strong> (<code>1</code>, výchozí pro sekci <code>[dama2]</code>).</li>
+                    <li><strong>Získávat medaile (<code>getmedals</code>):</strong> Zaškrtávátko (<code>0 / 1</code>) určující, zda lze v daném režimu Dámy získávat medaile.</li>
+                    <li><strong>Medaile po (<code>medalsafter</code> / <code>med</code>)</strong> a surové klíče v Property Gridu (klíče <code>smallgame</code> a <code>getmedals</code> se zobrazí i tehdy, pokud sekce <code>[dama]</code> v INI ještě neexistuje).</li>
+                </ul>
+            </li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Pravidla skákání, hloubku prohledávání umělé inteligence ani vzhled šachovnice (kromě výměny <code>.gfx</code>).</li>
+        </ul>
+
+        <div class="callout warn">
+            <div class="callout-title">Nedokumentovaný stav <code>-2</code> v <code>cdromek.ini</code> &amp; Trik na rychlou Dámu</div>
+            <ul>
+                <li><strong>Nedokumentovaný stav obrazovky <code>-2</code>:</strong> V hlavním <code>cdromek.ini</code> využívá Dáma speciální interní stav obrazovky <strong><code>-2</code></strong>, který se u jiných miniher nevyskytuje a slouží k propojení návratu / přepnutí režimů Dámy.</li>
+                <li><strong>Herní trik — Jak získat Dámu téměř hned na začátku:</strong> AI v Dámě reaguje velmi předvídatelně na vynucené braní. Pokud v úvodu cíleně uvolníte jednu z krajních diagonál a <strong>obětujete 1–2 přední kameny</strong> tak, aby AI musela povinně skákat směrem ke středu, otevře se vám volný průchod po okraji desky až na zadní řadu soupeře — získáte <strong>Dámu</strong> už během prvních několika tahů a zbytek partie snadno kontrolujete!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/exe_checkers_panel.png" alt="Editor EXE miniher pro Checkers (Dáma / Malá Dáma) s přepínači Malá Dáma a Získávat medaile">
+            <figcaption>Obr. 8 — Checkers (Dáma &amp; Malá Dáma): přepínače Malá Dáma (smallgame), Získávat medaile (getmedals) a surové klíče</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 5. XIXIT ===================== -->
+    <section id="game-xixit" data-sec>
+        <h2>5. Xixit (CDR 18, 26 &amp; 36)</h2>
+        <p>
+            <strong>Xixit</strong> je logická padající hra inspirovaná <em>Tetrisem / Columns</em>, kde padají trojice barevných
+            obličejů (3 kostky vedle sebe) a hráč skládá stejné barvy k sobě.
+            Vyskytuje se v <strong>CD-Romcích 18, 26 a 36</strong>.
+        </p>
+        <ul>
+            <li><strong>Co LZE změnit:</strong> <strong>Medaile po (<code>medalsafter</code> / <code>med</code>)</strong>, <strong>Nejvyšší score (<code>hiscore</code>)</strong> a případné surové klíče sekce v Property Gridu.</li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Rychlost padání, zrychlování úrovní, počet barev, velikost hracího pole ani bodové vzorce.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/exe_xixit_panel.png" alt="Editor EXE miniher pro Xixit s nastavením Medailí a Nejvyššího score">
+            <figcaption>Obr. 9 — Xixit: panel EXE Editoru s nastavením medailí a výchozího nejvyššího skóre (bez specifických nastavení)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 6. KAPKY ===================== -->
+    <section id="game-kapky" data-sec>
+        <h2>6. Kapky (Pouze CDR-15)</h2>
+        <p>
+            <strong>Kapky</strong> je originální výuková minihra zaměřená na procvičování <strong>angličtiny</strong>.
+            Vyskytuje se <strong>pouze v jediném vydání — CD-Romek 15 (CDR-15)</strong>.
+        </p>
+        <ul>
+            <li><strong>Co LZE změnit:</strong> <strong>Medaile po (<code>medalsafter</code> / <code>med</code>)</strong>, <strong>Nejvyšší score (<code>hiscore</code>)</strong> a surové klíče sekce v Property Gridu.</li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Rychlost padání kapek, herní logiku ani časové limity.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/exe_kapky_panel.png" alt="Editor EXE miniher pro Kapky s nastavením Medailí a Nejvyššího score">
+            <figcaption>Obr. 10 — Kapky (CDR-15): panel EXE Editoru pro úpravu medailí a výchozího nejvyššího skóre</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 7. PIŠKVORKY (PISK) ===================== -->
+    <section id="game-pisk" data-sec>
+        <h2>7. Piškvorky — Pisk (CDR 26 &amp; 34)</h2>
+        <p>
+            <strong>Piškvorky (<code>pisk</code>)</strong> jsou klasické piškvorky (5 křížků nebo koleček v řadě) proti počítači.
+            Vyskytují se v <strong>CD-Romcích 26 a 34</strong>.
+        </p>
+        <ul>
+            <li><strong>Co LZE změnit:</strong> <strong>Medaile po (<code>medalsafter</code> / <code>med</code>)</strong>, <strong>Nejvyšší score (<code>hiscore</code>)</strong> a surové klíče sekce v Property Gridu.</li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Algoritmus umělé inteligence, hodnotící váhy tahů ani rozměr hracího pole.</li>
+        </ul>
+
+        <div class="callout warn">
+            <div class="callout-title">Logika AI z EXE (adresy <code>0x53ae68</code> a <code>0x53ae80</code>) &amp; Jak ji porazit</div>
+            <p>
+                Analýza spustitelného souboru odhalila přesné pevně zakódované hodnotící tabulky umělé inteligence.
+                AI hraje <strong>hyper-defenzivně</strong> — na každém stupni má obrana přísně vyšší váhu než vlastní útok
+                (dokonce i zablokování soupeřovy pětice <code>10 000</code> přebíjí vlastní výherní pětici <code>8 000</code>!):
+            </p>
+            <table>
+                <tr><th>Počet znaků (X / O) v řadě</th><th style="width:32%;">Obrana (Blok hráče)</th><th style="width:32%;">Útok (Stavba AI)</th></tr>
+                <tr><td><strong>1 znak</strong></td><td><code>2</code></td><td><code>1</code></td></tr>
+                <tr><td><strong>2 znaky</strong></td><td><code>30</code></td><td><code>20</code></td></tr>
+                <tr><td><strong>3 znaky</strong></td><td><code>100</code></td><td><code>90</code></td></tr>
+                <tr><td><strong>4 znaky</strong></td><td><code>500</code></td><td><code>400</code></td></tr>
+                <tr><td><strong>5 znaků (výhra / blok)</strong></td><td><code>10 000</code></td><td><code>8 000</code></td></tr>
+            </table>
+            <p style="margin-top:8px;"><strong>Jak tuto logiku využít k vítězství:</strong></p>
+            <ul>
+                <li><strong>Přímý útok v jedné řadě nefunguje:</strong> Protože blok 3 znaků (<code>100</code>) a 4 znaků (<code>500</code>) vždy přebije vlastní útok AI (<code>90</code> / <code>400</code>), počítač vám okamžitě zavře každou samostatnou řadu křížků/koleček.</li>
+                <li><strong>Stavějte „vidličky“ (dvojité hrozby):</strong> Pokládejte své znaky (<code>X</code> / <code>O</code>) do křížících se linií (tvary <code>L</code>, <code>T</code> nebo diagonální kříž) tak, abyste jedním tahem vytvořili <strong>dvě otevřené trojice najednou</strong> (každá má pro AI prioritu <code>100</code>) nebo kombinaci <strong>čtveřice (<code>500</code>) + otevřené trojice (<code>100</code>)</strong>.</li>
+                <li><strong>Nucené tahy:</strong> Díky tomu, že AI mechanicky reaguje na vaši nejvyšší bodovou hrozbu, ji můžete čtveřicemi donutit hrát přesně tam, kam potřebujete, a následně nasadit dvojitou hrozbu — AI stihne zablokovat jen jednu a v příštím tahu vyhráváte!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/exe_pisk_panel.png" alt="Editor EXE miniher pro Piškvorky (Pisk) s nastavením Medailí a Nejvyššího score">
+            <figcaption>Obr. 11 — Piškvorky (Pisk): panel EXE Editoru pro úpravu medailí a výchozího nejvyššího skóre</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== 8. ATOMICA ===================== -->
+    <section id="game-atomica" data-sec>
+        <h2>8. Atomica</h2>
+        <p>
+            <strong>Atomica</strong> je logická desková minihra inspirovaná stejnojmennou klasikou <em>Atomica</em>
+            (spojování barevných atomů do čtverců/linií na mřížce, než se deska zaplní).
+        </p>
+        <ul>
+            <li><strong>Co LZE změnit:</strong> <strong>Medaile po (<code>medalsafter</code> / <code>med</code>)</strong>, případně <code>hiscore</code> (pokud je v sekci přítomno) a surové klíče v Property Gridu.</li>
+            <li><strong>Co NELZE změnit (pevně v EXE):</strong> Počet barev, rychlost přibývání atomů, rozměr desky ani pravidla mazání.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/exe_atomica_panel.png" alt="Editor EXE miniher pro Atomica s nastavením Medailí a Property Gridem">
+            <figcaption>Obr. 12 — Atomica: panel EXE Editoru s nastavením medailí a surovým Property Gridem sekce [atomica]</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & UKLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ukládání (<kbd>Ctrl+S</kbd>)</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav EXE minihry a vrátit se do ROM Editoru</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny změny medailí, skóre i specifických parametrů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit změny do <code>cdromek.ini</code> (<code>Edit/Edited/</code> + DB) / Obnovit původní Master INI</td></tr>
+        </table>
+        <p>
+            Po uložení (<kbd>Ctrl+S</kbd>) a zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě použije vaše nové
+            prahy pro medaile, výchozí rekordy (<code>hiscore</code>) i specifické přepínače (<code>screens</code>,
+            <code>numanims</code>, <code>gfx</code>, <code>smallgame</code>, <code>getmedals</code>).
+        </p>
+    </section>
+
+</body>
+</html>

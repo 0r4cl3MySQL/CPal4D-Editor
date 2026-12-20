@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>Zajímavosti - CPal4D Editor</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="help.js"></script>
+    <style>
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .topic-card {
+            display: block;
+            text-decoration: none;
+            background: #252528;
+            border: 1px solid #3c3c42;
+            border-radius: 6px;
+            padding: 14px 16px;
+            color: inherit;
+            transition: border-color 0.15s, background 0.15s, transform 0.12s;
+        }
+
+            .topic-card:hover {
+                border-color: #60a5fa;
+                background: #2a2b32;
+                transform: translateY(-1px);
+            }
+
+            .topic-card .tc-cat {
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: #60a5fa;
+                margin-bottom: 4px;
+            }
+
+            .topic-card .tc-title {
+                font-size: 15px;
+                font-weight: 700;
+                color: #f3f4f6;
+                margin-bottom: 6px;
+            }
+
+            .topic-card .tc-desc {
+                font-size: 12.5px;
+                line-height: 1.45;
+                color: #c7cbd1;
+                margin: 0;
+            }
+
+            .topic-card .tc-tags {
+                margin-top: 10px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .topic-card .tc-tag {
+                font-size: 11px;
+                padding: 1px 6px;
+                border-radius: 3px;
+                background: #1d1e22;
+                border: 1px solid #383940;
+                color: #9ca3af;
+            }
+
+        .stat-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 14px 0 6px 0;
+        }
+
+        .stat-box {
+            background: #232329;
+            border: 1px solid #383940;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+            .stat-box .st-val {
+                font-size: 18px;
+                font-weight: 700;
+                color: #60a5fa;
+            }
+
+            .stat-box .st-lbl {
+                font-size: 11.5px;
+                color: #9ca3af;
+                margin-top: 2px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Zajímavosti &amp; Zákulisí série CD-Romek</h1>
+        <p>Kompletní encyklopedie objevů enginu <strong>CPal2D</strong>, přehled všech čtyřlístkovských vydání magazínu <strong>CD-Romek (14–42)</strong>, soundtrack, dabing, nalezené chyby a příběh vzniku samotného <strong>CPal4D Editoru</strong></p>
+        <div class="badge-row">
+            <span class="badge blue">19 vydání Čtyřlístku (CDR 14–42)</span>
+            <span class="badge green">85 hudebních skladeb</span>
+            <span class="badge amber">Seznam miniher</span>
+            <span class="badge purple">Centauri Production &amp; Studio Hrádek</span>
+        </div>
+    </div>
+
+    <!-- ===================== RYCHLÝ PŘEHLED ===================== -->
+    <section data-sec>
+        <h2>Série v kostce</h2>
+        <div class="stat-strip">
+            <div class="stat-box">
+                <div class="st-val">19</div>
+                <div class="st-lbl">vydání Čtyřlístku (2001–2008)</div>
+            </div>
+            <div class="stat-box">
+                <div class="st-val">85</div>
+                <div class="st-lbl">unikátních skladeb &amp; znělek</div>
+            </div>
+            <div class="stat-box">
+                <div class="st-val">39</div>
+                <div class="st-lbl">Miniher (vč. 3 skrytých)</div>
+            </div>
+            <div class="stat-box">
+                <div class="st-val">162 835</div>
+                <div class="st-lbl">řádků C++ kódu CPal4D Editoru</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== O PROJEKTU ===================== -->
+    <section data-sec>
+        <h2>O projektu</h2>
+        <div class="card-grid">
+            <a class="topic-card" href="pages/cpal4d_story.html">
+                <div class="tc-cat">O projektu</div>
+                <div class="tc-title">Příběh vzniku CPal4D Editoru</div>
+                <p class="tc-desc">
+                    Jak se ze záchrany starých videí na Windows 11 a prvních pokusů v Pythonu zrodil po 8 měsících vývoje a 250+ commitech kompletní C++ editor — včetně souboje s formáty <code>.pth</code> a <code>.flt</code> i osobního příběhu za CDR-22 a BomberGirl.
+                </p>
+                <div class="tc-tags">
+                    <span class="tc-tag">Windows 11</span>
+                    <span class="tc-tag">PTH &amp; FLT</span>
+                    <span class="tc-tag">Statistiky kódu</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===================== SÉRIE CD-ROMEK ===================== -->
+    <section data-sec>
+        <h2>Série CD-Romek</h2>
+        <div class="card-grid">
+            <a class="topic-card" href="pages/releases.html">
+                <div class="tc-cat">Série CD-Romek</div>
+                <div class="tc-title">Přehled vydání (CDR 14–42) &amp; Minihry</div>
+                <p class="tc-desc">
+                    Chronologický katalog všech 19 čtyřlístkovských dílů s odhadovanými daty vydání, komiksovými předlohami, kompletním seznamem obsažených miniher včetně dvou variant Flappy a skryté Křížovky.
+                </p>
+                <div class="tc-tags">
+                    <span class="tc-tag">CDR 14–42</span>
+                    <span class="tc-tag">Komiksové předlohy</span>
+                    <span class="tc-tag">Seznam miniher</span>
+                </div>
+            </a>
+
+            <a class="topic-card" href="pages/chyby_rozdily.html">
+                <div class="tc-cat">Série CD-Romek</div>
+                <div class="tc-title">Chyby, Rozdíly &amp; Komiksy</div>
+                <p class="tc-desc">
+                    Srovnání 11 adventur s původními komiksy Čtyřlístku, přehled chyb v dabingu, textech a minihrách (nedohratelné <em>Kapky</em>, zlatá medaile ve <em>Splašeném Pinďovi</em>, skryté zdi v <em>Houbařském ráji</em>) a výběr nejlepších hlášek a vynálezů.
+                </p>
+                <div class="tc-tags">
+                    <span class="tc-tag">11 srovnání</span>
+                    <span class="tc-tag">Bugy &amp; Softlocky</span>
+                    <span class="tc-tag">Hlášky</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===================== ZÁKULISÍ, HUDBA & DABING ===================== -->
+    <section data-sec>
+        <h2>Zákulisí, Hudba &amp; Dabing</h2>
+        <div class="card-grid">
+            <a class="topic-card" href="pages/soundtrack.html">
+                <div class="tc-cat">Zákulisí, Hudba &amp; Dabing</div>
+                <div class="tc-title">Soundtrack &amp; Hudba (85 skladeb)</div>
+                <p class="tc-desc">
+                    Kompletní katalog hudby a znělek od <strong>Petra Havránka</strong> a <strong>Marka Bulanta</strong> včetně zajímavostí z metadat a integrovaného přehrávače skladeb z aktuálně otevřeného projektu.
+                </p>
+                <div class="tc-tags">
+                    <span class="tc-tag">WAV / OGG</span>
+                    <span class="tc-tag">Přehrávač</span>
+                    <span class="tc-tag">Metadata</span>
+                </div>
+            </a>
+
+            <a class="topic-card" href="pages/dabing.html">
+                <div class="tc-cat">Zákulisí, Hudba &amp; Dabing</div>
+                <div class="tc-title">Český dabing (Studio Hrádek)</div>
+                <p class="tc-desc">
+                    Hlavní i vedlejší hlasové obsazení napříč sérií — <strong>Helena Brabcová</strong>, <strong>Ota Jirák</strong> v trojroli všech kluků, <strong>Ladislav Hrádek</strong> a příběh zachráněného českého dabingu pro nevydaný díl CDR-42.
+                </p>
+                <div class="tc-tags">
+                    <span class="tc-tag">Studio Hrádek</span>
+                    <span class="tc-tag">Obsazení</span>
+                    <span class="tc-tag">CDR-42 &amp; 44</span>
+                </div>
+            </a>
+
+            <a class="topic-card" href="pages/centauri.html">
+                <div class="tc-cat">Zákulisí, Hudba &amp; Dabing</div>
+                <div class="tc-title">Centauri Production</div>
+                <p class="tc-desc">
+                    Historie českého vývojářského studia, tým stojící za čtyřlístkovským CD-Romkem, enginy <strong>CPal2D</strong> a <strong>CPal3D</strong> a přehled nejznámějších her od <em>Horkého léta 2</em> po <em>Memento Mori</em>.
+                </p>
+                <div class="tc-tags">
+                    <span class="tc-tag">CPal2D / CPal3D</span>
+                    <span class="tc-tag">Tým</span>
+                    <span class="tc-tag">Historie</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===================== TIP PRO ORIENTACI ===================== -->
+    <section data-sec>
+        <div class="callout file">
+            <div class="callout-title">Tip pro prohlížení</div>
+            K rychlému přeskakování mezi kapitolami použijte <strong>strom v levém panelu</strong>, případně filtrování podle kategorie a vyhledávání klíčových slov. Na stránce <strong>Soundtrack</strong> se automaticky aktivují tlačítka přehrávání pro skladby patřící k aktuálně otevřenému projektu v editoru.
+        </div>
+    </section>
+
+</body>
+</html>

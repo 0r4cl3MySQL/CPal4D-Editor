@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - CBX Editor (Kolizní boxy / Hotspoty)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>CBX Editor (Kolizní boxy &amp; Aktivní zóny — <code>.cbx</code>)</h1>
+        <p>Editor klikacích a kolizních polygonů (hotspotů) v místnostech — úprava tvaru, pozice, ID kolize a interních příznaků (Flag)</p>
+        <div class="badge-row">
+            <span class="badge blue">Kolizní polygony / Hotspoty</span>
+            <span class="badge green">Posun uzlů i celých ploch</span>
+            <span class="badge amber">True ID &amp; Flag kolize</span>
+            <span class="badge purple">15-Int binární hlavička</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava &amp; Tvorba kolizí</a>
+        <a href="#id-flag">ID kolize, Flag &amp; Nové boxy</a>
+        <a href="#panels">Panel Nástroje &amp; Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.cbx)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.cbx</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.cbx</code> (<em>Collision Boxes / Click Boxes</em>) definuje <strong>interaktivní a kolizní oblasti v místnosti</strong> —
+            tedy přesné polygonové zóny, na které může hráč najet kurzorem myši nebo kliknout (dveře, předměty, postavy, přechody do jiné místnosti)
+            a které engine propojuje s herní logikou přes jejich unikátní <strong><code>ID kolize</code> (True ID)</strong>.
+        </p>
+        <p>
+            Plátno automaticky zobrazí <strong>pozadí místnosti</strong>, takže kolizní boxy upravujete přímo nad grafikou scény.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/cbx_main.png" alt="Hlavní okno CBX Editoru s barevnými kolizními polygony nad pozadím místnosti">
+            <figcaption>Obr. 1 — CBX Editor: barevné kolizní polygony s číslem True ID uprostřed ([ID]) a indexy vrcholů (0, 1, 2…)</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda prvků na plátně</strong><span>Orientace v kolizních zónách</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #ff3232;"></span><strong>Barevný polygon</strong></td>
+                <td>Neaktivní kolizní box (editor automaticky střídá 7 rozlišovacích barev pro snazší orientaci při překryvu zón).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:4px solid #ffff00;"></span><strong>Žlutě orámovaný polygon</strong></td>
+                <td>Aktuálně vybraný kolizní box v režimu úprav. Vybraný jednotlivý uzel se zvýrazní větším <strong>žlutým kolečkem</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Štítek <code>[12]</code> uprostřed</strong> / <strong><code>0, 1, 2…</code> u rohů</strong></td>
+                <td><code>[12]</code> je <strong>True ID kolize</strong> (číslo, na které se odkazuje herní skript). Malá čísla u bílých bodů jsou pořadové indexy vrcholů polygonu.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #00ffff;"></span><strong>Tyrkysová čára &amp; žlutý kruh</strong></td>
+                <td>Náhled nově kresleného kolizního boxu (<kbd>Q</kbd>). Po najetí zpět na první bod (od 3. bodu výše) se zobrazí žlutý kruh pro uzavření tvaru.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta CBX Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/cbx_toolbar.png" alt="Nástrojová lišta CBX Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta CBX Editoru (režim úprav, výběr/posun, tvorba kolizního boxu, smazání, mřížka, přichytávání, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav CBX — odemkne panel <strong>Nástroje</strong>, výběr, posun i kreslení kolizí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr a posun kolizí</strong></td><td><kbd>V</kbd></td><td>Kliknutím na uzel vybere a posouvá <strong>jeden roh</strong>; kliknutím dovnitř plochy vybere a posouvá <strong>celý kolizní box</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_polygon.svg" alt=""></td><td><strong>Vytvořit kolizní box</strong></td><td><kbd>Q</kbd></td><td>Nakreslí nový kolizní polygon (minimálně 3 body). Uzavřete kliknutím zpět na první bod nebo <strong>pravým tlačítkem</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat uzel / kolizi</strong></td><td><kbd>Del</kbd></td><td>Smaže vybraný uzel (pokud zbydou méně než 3 body, smaže se celý polygon) nebo celý vybraný kolizní box.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Jen v Edit Módu)</em> Zobrazí / skryje konstrukční mřížku (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Jen v Edit Módu)</em> Přichytává kreslené i posouvané body (včetně posunu šipkami) k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.cbx</code> z <code>Edit/Edited/</code> a vyčistí záznam v databázi.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přepočítá offsety a zapíše kompletní <code>.cbx</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.cbx</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA & TVORBA KOLIZÍ ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava existujících &amp; Tvorba nových kolizních boxů</h2>
+
+        <div class="ed-head green"><strong>Úprava existující kolize (<kbd>V</kbd>)</strong><span>Posun uzlů, celé plochy i šipkami</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) — automaticky se vybere nástroj <strong>Výběr a posun kolizí</strong> (<kbd>V</kbd>).</li>
+            <li><strong>Posun jednoho rohu:</strong> Klikněte přímo na bílý bod vrcholu (zvýrazní se žlutě) a přetáhněte jej myší na novou pozici.</li>
+            <li><strong>Posun celého boxu:</strong> Klikněte dovnitř plochy polygonu (mimo rohové body) a přetáhněte celý kolizní box najednou.</li>
+            <li><strong>Jemné doladění klávesnicí:</strong> Vybraný uzel nebo celý polygon můžete posouvat <strong>šipkami</strong> (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>) přesně po <code>1 px</code> (nebo po kroku mřížky, pokud je zapnuté přichytávání).</li>
+            <li><strong>Smazání bodu / boxu:</strong> Stiskem <kbd>Del</kbd> (nebo tlačítkem <strong>Smazat kolizi</strong>) odstraníte vybraný vrchol nebo celý polygon.</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/cbx_draw.png" alt="Kreslení nového kolizního boxu v CBX Editoru">
+            <figcaption>Obr. 3 — Kreslení kolizního boxu (Q): levým klikáním zadáváte vrcholy, kliknutím na první bod (žlutý kruh) nebo pravým tlačítkem tvar uzavřete</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Kreslení nového kolizního boxu (<kbd>Q</kbd>)</strong><span>Minimálně 3 body</span></div>
+        <ol>
+            <li>V režimu úprav zvolte nástroj <strong>Vytvořit kolizní box</strong> (<kbd>Q</kbd>).</li>
+            <li><strong>Levým klikáním</strong> zadávejte postupně vrcholy polygonu (minimálně 3 body).</li>
+            <li>Tvar uzavřete a uložíte buď <strong>levým kliknutím zpět na první bod</strong> (zobrazí se žlutý kruh), nebo <strong>pravým kliknutím</strong> kdekoliv na plátně.</li>
+            <li>Pokud kliknete pravým tlačítkem při méně než 3 bodech, kreslení se zruší bez vytvoření boxu.</li>
+            <li>Nový box dostane automaticky další volné <code>ID kolize</code> a výchozí <code>Flag = 63</code>.</li>
+        </ol>
+    </section>
+
+    <!-- ===================== ID KOLIZE, FLAG & NOVÉ BOXY ===================== -->
+    <section id="id-flag" data-sec>
+        <h2>ID kolize, Flag &amp; Důležité omezení nových boxů</h2>
+
+        <div class="callout warn">
+            <div class="callout-title">Pozor — Nově přidaný CBX box sám o sobě ve hře NIC neudělá!</div>
+            Přestože editor umožňuje nakreslit a uložit zcela nový kolizní polygon (<kbd>Q</kbd>), <strong>samotný soubor <code>.cbx</code> neobsahuje žádnou herní akci</strong>.
+            Engine CPal2D pouze kontroluje, zda hráč klikl dovnitř polygonu s konkrétním <strong><code>ID kolize</code></strong>, a podle tohoto čísla hledá příslušnou událost
+            v herních skriptech a logice místnosti.
+            <ul>
+                <li>Pokud přidáte úplně nový box s novým ID (např. <code>ID: 15</code>), na které není navázaný žádný skript ani interakce v místnosti, <strong>ve hře na něj nepůjde kliknout a nic se nestane</strong>.</li>
+                <li><strong>Kdy má přidání nového boxu smysl:</strong> Pouze pokud chcete <strong>nahradit smazaný box</strong> (nastavíte mu přesně stejné <code>ID kolize</code> a <code>Flag</code>, jaké měl původní objekt), nebo pokud chcete pro <strong>jedno existující ID</strong> vytvořit novou/překreslenou zónu.</li>
+                <li>Pro běžné úpravy (posun dveří, zvětšení klikací plochy předmětu apod.) vždy <strong>upravujte stávající kolizní box</strong> — zachováte tak jeho původní <code>ID</code>, <code>Flag</code> i všechny interní parametry hlavičky!</li>
+            </ul>
+        </div>
+
+        <table>
+            <tr><th style="width:26%;">Parametr</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>ID kolize (<code>True ID</code>)</strong></td>
+                <td><code>header[0]</code> — Herní identifikátor kolizního boxu, na který se odkazuje logika místnosti. Při uložení podle něj <code>CbxEncoder</code> také spáruje a zachová všechny původní skryté parametry z originálního souboru.</td>
+            </tr>
+            <tr>
+                <td><strong>Flag kolize</strong></td>
+                <td><code>header[5]</code> — Příznak chování kolizní zóny (u nově vytvořených polygonů výchozí hodnota <code>63</code>). U existujících kolizí doporučujeme hodnotu neměnit, pokud přesně nevíte, jak ji daná místnost vyhodnocuje.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== PANEL NÁSTROJE & VLASTNOSTI ===================== -->
+    <section id="panels" data-sec>
+        <h2>Panel Nástroje &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head blue"><strong>Panel Nástroje</strong><span>Dostupný v režimu úprav (Ctrl+E)</span></div>
+        <p>
+            Panel <strong>Nástroje</strong> slouží k přepínání editačního režimu, rychlému výběru kolizních boxů ze seznamu,
+            úpravě jejich <code>ID kolize</code> a <code>Flagu</code> a k ovládání konstrukční mřížky.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/cbx_tools.png" alt="Panel Nástroje v CBX Editoru">
+            <figcaption>Obr. 4 — Panel Nástroje: přepínač nástrojů, seznam kolizí (Kolize ID: X), editace ID kolize / Flagu a nastavení mřížky</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Sekce v panelu Nástroje</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Aktivní nástroj</strong></td>
+                <td>Přepínání mezi režimem <strong>Výběr a posun kolizí</strong> (<kbd>V</kbd>) a <strong>Vytvořit kolizní box</strong> (<kbd>Q</kbd>).</td>
+            </tr>
+            <tr>
+                <td><strong>Kolize &amp; Smazat kolizi</strong></td>
+                <td>Seznam všech kolizních boxů v místnosti (<code>Kolize ID: X</code>). Kliknutím na položku se daný box okamžitě vybere na plátně; tlačítko pod seznamem jej smaže.</td>
+            </tr>
+            <tr>
+                <td><strong>Vlastnosti kolize</strong></td>
+                <td>Číselníky <strong>ID kolize</strong> a <strong>Flag kolize</strong> (0–9999) pro aktuálně vybraný polygon. Změny se okamžitě synchronizují s panelem Vlastnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Mřížka</strong></td>
+                <td>Zapnutí mřížky, přichytávání k mřížce a posuvník <strong>Velikost mřížky</strong> (<code>4–50 px</code>, výchozí <code>10 px</code>).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Přehled všech boxů &amp; viditelnost</span></div>
+        <p>
+            Panel <strong>Vlastnosti</strong> nabízí kompletní přehled načteného souboru, přepínač bílého testovacího pozadí
+            a detailní seznam souřadnic i viditelnosti jednotlivých kolizních polygonů.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/cbx_properties.png" alt="Panel Vlastnosti v CBX Editoru">
+            <figcaption>Obr. 5 — Panel Vlastnosti: celkový počet boxů, přepínač bílého pozadí a detailní seznam vrcholů i viditelnosti jednotlivých kolizí</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti CBX</strong></td>
+                <td>Název zdrojového souboru a celkový počet definovaných kolizních boxů v místnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Nastavení zobrazení → Bílé testovací pozadí</strong></td>
+                <td>Nahradí pozadí místnosti čistě bílou plochou pro snazší kontrolu překrývajících se kolizních boxů.</td>
+            </tr>
+            <tr>
+                <td><strong>Kolize [ID: X]</strong></td>
+                <td>Zobrazuje počet bodů, editovatelné <code>True ID</code> a <code>Flag</code>, přesné souřadnice <code>[X, Y]</code> všech vrcholů (pouze pro čtení) a zaškrtávátko <strong>Viditelnost</strong> (dočasně skryje box jen v editoru, data hry nemění).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav CBX</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj: Výběr a posun kolizí</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nástroj: Vytvořit kolizní box</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybraný uzel nebo celý vybraný kolizní box</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Jemný posun vybraného uzlu / celého boxu o <code>1 px</code> (nebo o krok mřížky při zapnutém Snap)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a zakódovat <code>.cbx</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.cbx</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan; v režimu Výběr funguje i <strong>pravé tlačítko + tažení</strong>)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(Režim Výběr)</em></td><td>Posun vybraného vrcholu nebo celého kolizního polygonu</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(Režim Kreslení)</em></td><td>Uzavřít a uložit rozkreslený kolizní box (při &lt; 3 bodech zruší kreslení)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.CBX) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.cbx</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) načte <code>CbxEncoder</code> originální soubor, <strong>beze změny zachová všechny původní parametry hlaviček i flagy vrcholů</strong>
+            u existujících <code>ID kolize</code>, přepočítá absolutní bajtové offsety geometrie a počet vrcholů, a zapíše výsledný soubor do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Část / Index</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>20 B</td><td><code>char[20]</code></td><td>Signatura formátu (např. <code>"CP cboxesfile 2.3\n\n\0"</code>).</td></tr>
+            <tr><td><strong>Globální hlavička</strong></td><td>16 B</td><td><code>int32[4]</code></td><td><code>[0]</code> = počet kolizních polygonů (<code>polyCount</code>), <code>[1..3]</code> = globální parametry (výchozí <code>1</code>, <code>0x00FFFFFF</code>, <code>0</code>).</td></tr>
+            <tr>
+                <td><strong>Hlavička kolize</strong> (<code>× N</code>)</td>
+                <td><strong>60 B</strong> (<code>15 × int32</code>)</td>
+                <td><code>header[15]</code></td>
+                <td>
+                    <code>[0]</code> True ID kolize (<code>cbxId</code>), <code>[5]</code> Flag kolize,
+                    <code>[6..11]</code> interní vazby (u nových boxů <code>-1</code>), <code>[12]</code> interní flag (u nových <code>0x02</code>),
+                    <code>[13]</code> absolutní bajtový offset geometrie (začíná na <code>36 + N × 60</code>),
+                    <code>[14]</code> počet vrcholů polygonu (<code>vCount</code>).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Geometrie kolize</strong> (<code>× N</code>)</td>
+                <td><code>vCount × 24 B</code></td>
+                <td><code>int32[6]</code> / bod</td>
+                <td>
+                    Každý vrchol zabírá <strong>24 B</strong> (<code>6 × int32</code>): souřadnice <code>X</code>, <code>Y</code> (zaokrouhlené na celá čísla)
+                    a 4 interní flagy vrcholu (u existujících ID se zachovávají z originálu, u nových bodů jsou <code>0</code>).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravené kolizní zóny přímo v dané místnosti:
+            změna tvaru nebo posun existujícího boxu okamžitě přesune oblast, kde kurzor myši reaguje na daný objekt, předmět nebo východ z místnosti.
+            Přidání nového boxu s nepoužitým ID se ve hře neprojeví, dokud na toto ID není navázána herní logika.
+        </p>
+    </section>
+
+</body>
+</html>

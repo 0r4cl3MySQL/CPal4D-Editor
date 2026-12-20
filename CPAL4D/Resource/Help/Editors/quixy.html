@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Quixy / Kaňky</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Quixy — Editor minihry Kaňky (<code>quixy/quixy.rom</code>)</h1>
+        <p>Specializovaný 4sekční editor arkády <strong>Kaňky</strong> (inspirováno klasikou <em>QIX</em>, <code>quixy/quixy.rom</code> → <code>quixy.ini</code> / <code>quixyX.ini</code>) — kreslení a posun obdélníkových překážek (<code>blockXbox</code>), volba pozadí z Content Browseru, texty z <code>texts.txf</code>, nastavení dvou typů nepřátel (<code>creat1 / creat2</code>), bonusových kamenů a skóre/medailí v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v quixy/quixy.rom (CDR 15, 18 &amp; 30)</span>
+            <span class="badge green">4 Sekce &amp; 3 Nástroje (V, B/M, E)</span>
+            <span class="badge amber">Obdélníkové bloky (Snap 25 px) &amp; 2 Nepřátelé</span>
+            <span class="badge purple">Napojeno na texts.txf &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Zajímavost úrovně 13/14</a>
+        <a href="#how-to-enter">Jak editor spustit (z quixy/quixy.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně, HiScore, Text v TXF &amp; Medaile</a>
+        <a href="#page-blocks">Vrstva 1: Bloky / Překážky (blockXbox)</a>
+        <a href="#page-target">Vrstva 2: Cíl a Pozadí (tofill, back)</a>
+        <a href="#page-enemies">Vrstva 3: Nepřátelé (Nepřítel 1 &amp; Nepřítel 2)</a>
+        <a href="#page-bonuses">Vrstva 4: Bonusové kameny &amp; [general]</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ZAJÍMAVOST ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Quixy (Kaňky) &amp; Kde se nachází</h2>
+        <p>
+            <strong>Quixy (Kaňky)</strong> je arkádová minihra na principu klasického <em>QIXe</em> — hráč vykresluje čáry
+            a zabírá plochu obrázku, aby splnil cílové procento/plochu (<code>tofill</code>), zatímco se vyhýbá pohybujícím se
+            nepřátelům a překážkovým blokům. Minihra se nachází v <strong>CD-Romcích 15, 18 a 30</strong> (konfigurační soubory
+            <code>quixy/quixy.ini</code>, <code>quixy2.ini</code>, <code>quixy3.ini</code>).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Zajímavost v originální hře: Úroveň 13 (14. úroveň) nemá žádný text!</div>
+            V původní konfiguraci hry má <strong>úroveň 13 (14. v pořadí od 1)</strong> z neznámého důvodu prázdné napojení textu
+            (<code>textid = -1</code> — <em>Žádný text</em>), takže se k ní v editoru i ve hře nezobrazuje žádný popisek z
+            <code>texts.txf</code>. Pomocí roletky <strong>Text v .txf</strong> jí však můžete kdykoliv přiřadit libovolný text.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/quixy_main.png" alt="Hlavní okno editoru Quixy (Kaňky) s obrázkem pozadí, překážkovými bloky, pravým panelem Nástroje a výběrem pozadí dole">
+            <figcaption>Obr. 1 — Editor Quixy (Kaňky): hrací plocha s obrázkem pozadí a překážkovými bloky, horní Quixy Toolbar, pravý panel Nástroje a galerie pozadí dole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z QUIXY/QUIXY.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>quixy/quixy.rom</code>)</h2>
+        <p>
+            Quixy má vlastní složku <strong><code>quixy</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>quixy/quixy.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>quixy</code></strong>, otevřete <strong><code>quixy.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>quixy</code> / <code>quixy2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Quixy Editoru:</strong> Horní lišta se přepne na <strong>Quixy Toolbar</strong>, pravý panel načte nástroje pro <em>Kaňky</em> a spodní <strong>Obsah gfx</strong> zobrazí náhledy všech dostupných pozadí (<code>Pozadí #0, #1…</code>). <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/quixy_rom_select.png" alt="Otevřený soubor quixy/quixy.rom v ROM Editoru mimo režim úprav s vybranou variantou Quixy">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete quixy/quixy.rom a v rozbalovacím seznamu vyberte variantu minihry (quixy)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/quixy_rom_enter.png" alt="Otevřený soubor quixy/quixy.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Quixy Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Quixy (Kaňky)</h2>
+
+        <figure class="figure">
+            <img src="../Img/quixy_toolbar.png" alt="Nástrojová lišta Quixy se všemi 8 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Quixy: Ukončit, Výběr/Posun (V), Kreslit blok (B/M), Smazat blok (E), Mřížka, Snap (25 px), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Quixy a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>quixy.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr / Posun bloku</strong></td><td><kbd>V</kbd></td><td>Kliknutím vybere překážkový blok (zvýrazní se a načte do Inspektoru); tažením jej plynule přesouvá uvnitř hrací plochy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Kreslit blok</strong></td><td><kbd>B</kbd> / <kbd>M</kbd></td><td>Kliknutím a tažením uvnitř hracího obrázku vytvoří nový obdélníkový blok (minimální velikost <code>5 × 5 px</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Smazat blok</strong></td><td><kbd>E</kbd></td><td>Jedním kliknutím na libovolný blok na plátně jej okamžitě odstraní (vratné přes <kbd>Ctrl+Z</kbd>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku nad hrací plochou.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Při kreslení i posouvání bloků přichytává souřadnice přesně na násobky <strong><code>25 px</code></strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený <code>quixy*.ini</code> (a při změně skóre/medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ, HISCORE, TEXT V TXF & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, HiScore, Text v <code>.txf</code> &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam úrovní, výchozí rekord (HiScore), textový popisek
+            z <code>texts.txf</code> i prahy pro medaile.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/quixy_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Quixy s Počátečním nejvyšším score, Textem v .txf a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání levelu, Počáteční nejvyšší score, Text v .txf + Změnit, Medaile po a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td><em>Přidat úroveň</em> vytvoří nový level s vyváženými výchozími parametry nepřátel i bonusů (<code>tofill=50000</code>, <code>bonus=10000</code>, <code>textid=-1</code>). <em>Smazat úroveň</em> přečísluje zbývající od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Počáteční nejvyšší score (<code>hiscore</code>)</strong></td>
+                <td>Nastavuje výchozí rekordní skóre (<code>0 – 9 999 999</code>) v sekci <code>[quixy...]</code> souboru <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Text v .txf &amp; tlačítko Změnit (<code>textid</code>)</strong></td>
+                <td>Levé pole zobrazuje aktuální text úrovně načtený ze souboru <a href="../editors/txf.html"><code>texts.txf</code></a>. V pravé roletce vyberte jiný text (nebo <code>(-1) Žádný text</code>) a potvrďte tlačítkem <strong>Změnit</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje bodové prahy <code>medalsafter=B,S,G</code> (<code>0 – 9 999 999</code>) v sekci <code>[quixy...]</code> v <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení odstraní všechny překážkové bloky v aktuální úrovni (vratné přes <kbd>Ctrl+Z</kbd>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1: BLOKY / PŘEKÁŽKY ===================== -->
+    <section id="page-blocks" data-sec>
+        <h2>2. Vrstva 1: Bloky / Překážky (<code>blockXbox</code> &amp; <code>blockXbound</code>)</h2>
+        <p>
+            V sekci <strong>Vrstvy</strong> přepíná roletka <strong>Typ vrstvy</strong> mezi 4 stránkami spodního
+            <em>Panelu nástrojů</em> (číselníky velikosti štětce jsou zde záměrně vypnuté, protože bloky mají libovolné rozměry).
+            Na <strong>Vrstvě 1 (Vlastnosti bloků)</strong> spravujete obdélníkové stěny / překážky uvnitř hrací plochy:
+        </p>
+        <ul>
+            <li><strong>Kreslení &amp; posun myší:</strong> Nástrojem <strong>Kreslit blok (<kbd>B</kbd> / <kbd>M</kbd>)</strong> natáhněte obdélník přímo na obrázku; nástrojem <strong>Výběr (<kbd>V</kbd>)</strong> blok vyberte a přetáhněte.</li>
+            <li><strong>Přesné parametry v panelu:</strong> <strong>Výběr bloků</strong> (<code>Blok 0 (ŠxV)…</code>), <strong>Pozice X / Y</strong>, <strong>Šířka / Výška</strong> (min. <code>5 px</code> — do INI se ukládá jako <code>blockNbox=x1,y1,x2,y2</code>) a <strong>Napojení bloku (<code>blockNbound</code>, <code>0–99</code>)</strong>.</li>
+            <li><strong>Přidat / Smazat blok:</strong> Tlačítko <em>Přidat blok</em> vloží výchozí blok <code>50 × 50 px</code> na střed (<code>[350, 275]</code>); mazat lze tlačítkem <em>Smazat blok</em>, klávesou <kbd>Del</kbd> nebo Gumou (<kbd>E</kbd>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/quixy_panel_blocks.png" alt="Vrstva 1 (Vlastnosti bloků) v pravém panelu Quixy se souřadnicemi, šířkou, výškou a napojením bloku">
+            <figcaption>Obr. 6 — Vrstva 1 (Vlastnosti bloků): výběr bloku, přesná Pozice X/Y, Šířka/Výška, Napojení bloku (bound) a tlačítka Přidat / Smazat blok</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 2: CÍL A POZADÍ ===================== -->
+    <section id="page-target" data-sec>
+        <h2>3. Vrstva 2: Cíl a Pozadí (<code>tofill</code>, <code>back</code>)</h2>
+        <p>
+            Druhá stránka panelu nastavuje cílovou plochu k zabrání (<strong>Vyplnit — <code>tofill</code></strong>, <code>0–99 999</code>)
+            a index obrázku pozadí (<strong>Pozadí — <code>back</code></strong>, <code>0–99</code>).
+            Pozadí můžete vybírat i vizuálně — jedním kliknutím na miniaturu ve spodním <strong>Obsahu gfx (<code>Pozadí #0, #1…</code>)</strong>!
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/quixy_panel_target.png" alt="Vrstva 2 (Cíl a Pozadí) v pravém panelu Quixy a spodní galerie pozadí">
+            <figcaption>Obr. 7 — Vrstva 2 (Cíl a Pozadí): cílová plocha Vyplnit (tofill), číslo snímku Pozadí (back) a vizuální výběr pozadí dole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: NEPŘÁTELÉ ===================== -->
+    <section id="page-enemies" data-sec>
+        <h2>4. Vrstva 3: Nepřátelé (<code>Nepřítel 1</code> &amp; <code>Nepřítel 2</code>)</h2>
+        <p>
+            Třetí stránka ovládá oba typy nepřátel, kteří se pohybují po nezabrané ploše (nebo podél okrajů):
+        </p>
+        <table>
+            <tr><th style="width:24%;">Skupina</th><th>Nastavitelné parametry (INI klíče)</th></tr>
+            <tr>
+                <td><strong>Nepřítel 1</strong><br>(<code>creat1*</code>)</td>
+                <td>
+                    <strong>Počáteční stav</strong> (<code>creat1start</code>), <strong>Maximální počet</strong> (<code>creat1max</code>),
+                    <strong>Zpoždění</strong> spawnu dalšího (<code>creat1newdelay</code>), <strong>Rychlost</strong> (<code>creat1speed</code>),
+                    <strong>Přidání rychlosti / zrychlení</strong> (<code>creat1speedadd</code>), <strong>Maximální rychlost</strong> (<code>creat1maxspeed</code>),
+                    <strong>Frekvence rychlosti</strong> (<code>creat1spdfreq</code>) a <strong>Zpoždění zvětšení</strong> (<code>creat1resizedelay</code>).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Nepřítel 2</strong><br>(<code>creat2*</code>)</td>
+                <td>
+                    <strong>Počáteční stav</strong> (<code>creat2start</code>), <strong>Maximální počet</strong> (<code>creat2max</code>),
+                    <strong>Zpoždění</strong> spawnu dalšího (<code>creat2newdelay</code>) a <strong>Rychlost</strong> (<code>creat2speed</code>).
+                </td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/quixy_panel_enemies.png" alt="Vrstva 3 (Nepřátelé) v pravém panelu Quixy s parametry Nepřítel 1 a Nepřítel 2">
+            <figcaption>Obr. 8 — Vrstva 3 (Nepřátelé): kompletní nastavení počtu, zpoždění, rychlosti, zrychlování a zvětšování pro Nepřítele 1 a Nepřítele 2</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 4: BONUSY & [GENERAL] ===================== -->
+    <section id="page-bonuses" data-sec>
+        <h2>5. Vrstva 4: Bonusové kameny &amp; Sekce „Soubory a vlastnosti“</h2>
+        <ul>
+            <li><strong>Vrstva 4 (Bonusy):</strong> Nastavuje <strong>Počáteční stav bonusových kamenů</strong> (<code>bonusstart</code>, <code>0–10</code>), <strong>Maximální stav</strong> (<code>bonusmax</code>, <code>0–10</code>) a <strong>Zpoždění nového bonusu</strong> (<code>bonusnewdelay</code>, <code>0–99 999</code>).</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Zpřístupňuje přímou editaci <code>textid (.txf)</code>, <code>bonus (skóre)</code>, <code>amountfilled</code> a v sekci <code>[general]</code> klíče <code>NUMLEVELS</code> (pouze pro čtení) a <code>STARTLEVEL</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/quixy_panel_bonuses.png" alt="Vrstva 4 (Bonusy) a spodní Property Grid Soubory a vlastnosti v editoru Quixy">
+            <figcaption>Obr. 9 — Vrstva 4 (Bonusy) a Property Grid: nastavení bonusových kamenů, bonusového skóre, textid a sekce [general]</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Quixy a vrátit se do ROM Editoru (<code>quixy.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj <strong>Výběr / Posun bloku</strong></td></tr>
+            <tr><td><kbd>B</kbd> / <kbd>M</kbd></td><td>Nástroj <strong>Kreslit blok</strong> (tažením vytvoří nový obdélníkový blok uvnitř hrací plochy)</td></tr>
+            <tr><td><kbd>E</kbd> / <kbd>Del</kbd></td><td>Nástroj <strong>Smazat blok</strong> (kliknutím) / Smazat aktuálně vybraný blok</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat bloky na mřížku <code>25 px</code></td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro bloky, pozadí, texty, nepřátele, bonusy i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i <code>hiscore / medalsafter</code> v <code>cdromek.ini</code>) / Obnovit původní INI</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr bloku</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>QuixyEncoder</code> kompletní soubor <code>quixy.ini</code> / <code>quixyX.ini</code>
+            do <code>Edit/Edited/</code> i databáze projektu. Pokud jste změnili <strong>Počáteční nejvyšší score</strong> nebo
+            <strong>Medaile po</strong>, editor zároveň aktualizuje klíče <code>hiscore</code> a <code>medalsafter</code>
+            ve všech sekcích <code>[quixy...]</code> v <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše upravené nebo zcela nové úrovně pro
+            <strong>Kaňky (Quixy)</strong> včetně nových překážkových bloků, zvolených pozadí, textů z <code>texts.txf</code>,
+            rychlosti a počtu nepřátel, bonusových kamenů i limitů pro medaile.
+        </p>
+    </section>
+
+</body>
+</html>

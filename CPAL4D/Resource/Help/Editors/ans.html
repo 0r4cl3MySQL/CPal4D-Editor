@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - ANS Editor (Answerer / Pozice titulků &amp; Stereo)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>ANS Editor (Answerer kanály — Pozice titulků &amp; Stereo — <code>.ans</code>)</h1>
+        <p>Editor dialogových kanálů v místnosti — vizuální umístění titulků, vyvážení stereo zvuku podle osy X, propojení s <code>persons.pid</code> / <code>fonts.fti</code> a přehledný Node Graph</p>
+        <div class="badge-row">
+            <span class="badge blue">Pozice titulků [X, Y]</span>
+            <span class="badge green">Stereo Pan (Vyvážení zvuku)</span>
+            <span class="badge amber">Node Graph (Ctrl+M)</span>
+            <span class="badge purple">Verze 2.3 / 2.4 / 2.5</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Vizuální režim</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava pozice &amp; Stereo Pan</a>
+        <a href="#node-graph">Režim Node Graph (Ctrl+M)</a>
+        <a href="#panels">Panel Nástroje &amp; Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.ans)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & VIZUÁLNÍ REŽIM ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.ans</code> &amp; Vizuální režim místnosti</h2>
+        <p>
+            Soubor <code>.ans</code> (<em>Answerer File</em>) definuje <strong>pevné dialogové kanály v místnosti</strong> —
+            tedy pevně zadané souřadnice <code>[X, Y]</code> pro <strong>specifický typ titulků</strong>, které se nezobrazují
+            dynamicky nad hlavou chodící postavy (např. vypravěč, statické objekty, hlasy mimo záběr nebo vybrané skriptované promluvy),
+            a zároveň určuje <strong>horizontální vyvážení jejich stereo dabingu (Stereo Pan)</strong>.
+        </p>
+        <p>
+            Editor automaticky načte <strong>pozadí místnosti</strong> a z globálních souborů <code>persons.pid</code> a <code>fonts.fti</code>
+            převezme přesné barvy a písma jednotlivých postav. Každý kanál se na plátně zobrazí jako kotevní štítek přímo v místě,
+            kde se ve hře objeví titulky.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ans_main.png" alt="Hlavní okno ANS Editoru ve vizuálním režimu nad pozadím místnosti">
+            <figcaption>Obr. 1 — ANS Editor (Vizuální režim): kotevní štítky dialogových kanálů v barvách postav z persons.pid, červený křížek přesné pozice [X, Y] a žlutě vybraný kanál</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda prvků na plátně</strong><span>Orientace v dialogových kanálech</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px solid #55ccff;"></span><strong>Štítek s plným barevným okrajem</strong></td>
+                <td><strong>Výchozí (hlavní) kanál postavy</strong> (<code>isDefault = 1</code>). Barva okraje i písma odpovídá nastavení postavy v <code>persons.pid</code> a <code>fonts.fti</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:1px dashed #55ccff;"></span><strong>Štítek s přerušovaným okrajem</strong></td>
+                <td><strong>Alternativní kanál postavy</strong> (<code>isDefault = 0</code>) — používá se např. když postava mluví z jiného místa v místnosti.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #ffff00;"></span><strong>Žlutě podsvícený štítek</strong></td>
+                <td>Aktuálně vybraný kanál v režimu úprav (lze jej posouvat myší, šipkami nebo číselníky v panelu Nástroje).</td>
+            </tr>
+            <tr>
+                <td><strong>Červený křížek uprostřed</strong></td>
+                <td>Přesný kotevní bod <code>[X, Y]</code>, ze kterého engine počítá pozici titulku a stereo vyvážení zvuku.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta ANS Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/ans_toolbar.png" alt="Nástrojová lišta ANS Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta ANS Editoru (režim úprav, Node Graph, mřížka, přichytávání, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav ANS — odemkne panel <strong>Nástroje</strong>, posun kanálů na plátně i úpravy v Node Graphu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/node_graph.svg" alt=""></td><td><strong>Node Graph</strong></td><td><kbd>Ctrl+M</kbd></td><td>Přepíná mezi <strong>Vizuálním režimem místnosti</strong> a přehledovým uzlovým grafem <strong>Node Graph</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Jen v Edit Módu mimo Node Graph)</em> Zobrazí / skryje konstrukční mřížku (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Jen v Edit Módu mimo Node Graph)</em> Přichytává posun kanálů myší i šipkami k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td><em>(Jen v Edit Módu)</em> Zahodí všechny úpravy, smaže upravený <code>.ans</code> z <code>Edit/Edited/</code> a vyčistí záznam v databázi.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td><em>(Jen v Edit Módu)</em> Zakóduje a zapíše soubor <code>.ans</code> do <code>Edit/Edited/</code> (po uložení automaticky vypne režim úprav).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.ans</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA POZICE & STEREO PAN ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava pozice titulků &amp; Vyvážení zvuku (Stereo Pan)</h2>
+        <p>
+            V enginu CPal2D jsou <strong>vodorovná pozice titulku (<code>X</code>)</strong> a <strong>stereo vyvážení dabingu</strong>
+            přímo svázané do jedné hodnoty: čím více vlevo kanál leží, tím více zní hlas postavy z levého reproduktoru,
+            a čím více vpravo, tím více z pravého.
+        </p>
+
+        <div class="ed-head green"><strong>Jak posunout kanál</strong><span>Myší, šipkami i posuvníkem Stereo Pan</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>).</li>
+            <li>Vyberte kanál kliknutím na jeho štítek na plátně nebo ze seznamu <strong>Vrstvy</strong> v panelu <strong>Nástroje</strong>.</li>
+            <li><strong>Posun myší:</strong> Přetáhněte vybraný štítek levým tlačítkem přímo nad hlavu postavy nebo na požadované místo na scéně.</li>
+            <li><strong>Jemné doladění klávesnicí:</strong> Stiskem šipek (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>) posouváte kanál přesně po <code>1 px</code> (nebo po kroku mřížky při zapnutém přichytávání).</li>
+            <li><strong>Stereo vyvážení:</strong> V sekci <strong>Zvuk</strong> v panelu Nástroje můžete měnit vodorovnou polohu posuvníkem <strong>Vyvážení zvuku</strong> (rozsah je automaticky nastaven na <code>-polovina šířky</code> až <code>+polovina šířky</code> místnosti, např. <code>-400</code> až <code>+400</code> pro scénu <code>800 × 600</code>). Tlačítko <strong>Vystředit</strong> okamžitě nastaví <code>Pan = 0</code> (střed místnosti).</li>
+        </ol>
+
+        <div class="callout file">
+            <div class="callout-title">Proč nelze přidávat ani mazat kanály?</div>
+            ID kanálů v souboru <code>.ans</code> jsou pevně navázána na dialogové skripty dané místnosti.
+            Editor proto bezpečně upravuje souřadnice <code>[X, Y]</code> a stereo vyvážení existujících kanálů,
+            zatímco barvu a font postavy si engine bere z globálních souborů <code>persons.pid</code> a <code>fonts.fti</code>
+            (ty upravíte v <a href="pid.html">PID Editoru</a> a <a href="fti.html">FTI Editoru</a>).
+        </div>
+    </section>
+
+    <!-- ===================== NODE GRAPH ===================== -->
+    <section id="node-graph" data-sec>
+        <h2>Režim Node Graph (<kbd>Ctrl+M</kbd>)</h2>
+        <p>
+            Stiskem <kbd>Ctrl+M</kbd> (nebo tlačítkem <strong>Node Graph</strong> na liště) přepnete plátno do přehledového uzlového grafu,
+            kde vidíte kořenový uzel <code>CAnswerer (ANS)</code> propojený barevnými křivkami na jednotlivé dialogové kanály v souboru.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ans_node_graph.png" alt="Režim Node Graph v ANS Editoru s uzly kanálů a komentářovým blokem">
+            <figcaption>Obr. 3 — Node Graph (Ctrl+M): kořenový uzel CAnswerer (ANS), rozbalitelné karty kanálů s detailem Stereo Pan / PID stylu a záchytné body drátů</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>Práce s uzly v Node Graphu</strong><span>Přehled &amp; organizace</span></div>
+        <ul>
+            <li><strong>Rozbalení detailů uzlu:</strong> Kliknutím na šipku (<code>▸ / ▾</code>) v pravém horním rohu karty kanálu zobrazíte detailní blok (Stereo Pan, PID barvu a Font ID, případně Legacy hodnoty pro <code>personId = -1</code>). Ostatní uzly pod kartou se automaticky posunou.</li>
+            <li><strong>Přesun a výběr více uzlů:</strong> V režimu úprav (<kbd>Ctrl+E</kbd>) můžete uzly libovolně přesouvat, vybírat je obdélníkovým výběrem (<em>Marquee</em>) nebo přidávat do výběru pomocí <kbd>Shift</kbd> / <kbd>Ctrl</kbd>.</li>
+            <li><strong>Záchytné body (Reroutes):</strong> <strong>Dvojklikem na propojovací čáru</strong> vložíte ohybový bod, který lze tažením upravit.</li>
+            <li><strong>Komentáře (Comment Box):</strong> <strong>Pravým kliknutím</strong> do prázdného místa přidáte komentářový rámeček. Dvojklikem na jeho hlavičku jej přejmenujete, tažením pravého dolního rohu změníte velikost, tažením hlavičky posunete rámeček i se všemi uzly uvnitř a klávesou <kbd>Del</kbd> jej smažete.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PANEL NÁSTROJE & VLASTNOSTI ===================== -->
+    <section id="panels" data-sec>
+        <h2>Panel Nástroje &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head blue"><strong>Panel Nástroje</strong><span>Dostupný v režimu úprav (Ctrl+E)</span></div>
+        <p>
+            Panel <strong>Nástroje</strong> poskytuje seznam všech dialogových kanálů, živý náhled stylu textu dané postavy,
+            přesné číselné zadání souřadnic <code>[X, Y]</code>, ovládání stereo vyvážení a nastavení mřížky.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ans_tools.png" alt="Panel Nástroje v ANS Editoru">
+            <figcaption>Obr. 4 — Panel Nástroje: seznam kanálů, živý náhled fontu a barvy postavy, souřadnice X/Y, Stereo Pan a mřížka</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Sekce v panelu Nástroje</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vrstvy</strong></td>
+                <td>Seznam všech kanálů v souboru (<code>Kanál ID: X - Jméno postavy</code>). Kliknutím na položku se kanál vybere na plátně.</td>
+            </tr>
+            <tr>
+                <td><strong>Náhled</strong></td>
+                <td>Živá ukázka textu <em>„Ahoj tady Čtyřlístek!“</em> vykreslená přesně barvou a písmem vybrané postavy z <code>persons.pid</code> a <code>fonts.fti</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Pozice</strong></td>
+                <td>Číselníky <strong>Pozice X</strong> a <strong>Pozice Y</strong> (<code>-2000</code> až <code>9999</code>) pro přesné umístění kotevního bodu na pixel.</td>
+            </tr>
+            <tr>
+                <td><strong>Zvuk (Vyvážení zvuku)</strong></td>
+                <td>Posuvník <strong>Stereo Pan</strong>, číselník <strong>Střed</strong> a tlačítko <strong>Vystředit</strong> (přímá vazba na souřadnici <code>X</code> vzhledem ke středu místnosti).</td>
+            </tr>
+            <tr>
+                <td><strong>Mřížka</strong></td>
+                <td>Zobrazení mřížky, přichytávání k mřížce a posuvník <strong>Velikost mřížky</strong> (<code>4–50 px</code>, výchozí <code>10 px</code>).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Kompletní binární přehled &amp; viditelnost</span></div>
+        <p>
+            Panel <strong>Vlastnosti</strong> zobrazuje hlavičku souboru, přepínač bílého testovacího pozadí a podrobný výpis
+            všech interních polí každého kanálu (včetně odkazu na <code>persons.pid</code> i starších Legacy hodnot).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ans_properties.png" alt="Panel Vlastnosti v ANS Editoru">
+            <figcaption>Obr. 5 — Panel Vlastnosti: info o souboru, bílé pozadí a detailní parametry kanálu (+0x00 až +0x20) se zaškrtávátkem Viditelnost</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti ANS Souboru</strong></td>
+                <td>Název zdrojového souboru, signatura hlavičky (např. <code>CP ansfile 2.5</code>) a celkový počet kanálů.</td>
+            </tr>
+            <tr>
+                <td><strong>Nastavení zobrazení → Bílé testovací pozadí</strong></td>
+                <td>Nahradí pozadí místnosti čistě bílou plochou pro snazší čitelnost barevných štítků kanálů.</td>
+            </tr>
+            <tr>
+                <td><strong>Kanál [N] (ID: X — Postava)</strong></td>
+                <td>Zobrazuje všechna pole záznamu (<code>ID kanálu</code>, <code>X/Y</code>, <code>ID postavy</code>, <code>Výchozí kanál</code>, styl z <code>persons.pid</code> i Legacy parametry) a editovatelné zaškrtávátko <strong>Viditelnost</strong> (dočasně skryje kanál jen v editoru, data hry nemění).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav ANS</td></tr>
+            <tr><td><kbd>Ctrl+M</kbd></td><td>Přepnout mezi Vizuálním režimem a Node Graphem</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td><em>(Vizuální režim)</em> Jemný posun vybraného kanálu o <code>1 px</code> (nebo o krok mřížky při zapnutém Snap)</td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td><em>(Node Graph)</em> Smazat vybraný komentářový rámeček (Comment Box)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt mřížku (mimo Node Graph)</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce (mimo Node Graph)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a zakódovat <code>.ans</code> soubor (vypne režim úprav)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.ans</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong></td><td>Posun vybraného kanálu (Vizuální režim) nebo uzlu / výběrového rámečku (Node Graph)</td></tr>
+            <tr><td><strong>Dvojklik levým tlačítkem</strong> <em>(Node Graph)</em></td><td>Na drát = přidat záchytný bod (Reroute); na hlavičku komentáře = přejmenovat komentář</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(Node Graph)</em></td><td>Kontextové menu pro přidání komentářového rámečku (Comment Box)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.ANS) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.ans</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zachová <code>AnsEncoder</code> původní verzi souboru (<code>2.3</code>, <code>2.4</code> nebo <code>2.5</code>)
+            i 3 bajty zarovnávacího paddingu v hlavičce a zapíše všechny kanály ve správné délce záznamu do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x10</code></td><td>17 B</td><td><code>char[17]</code></td><td>Signatura verze: <code>"CP ansfile 2.5\n\n\0"</code> (případně <code>2.4</code> nebo <code>2.3</code>).</td></tr>
+            <tr><td><code>0x11 .. 0x13</code></td><td>3 B</td><td><code>uint8[3]</code></td><td>Zarovnávací padding hlavičky (obvykle <code>00 00 00</code>, zachovává se z originálu).</td></tr>
+            <tr><td><code>0x14 .. 0x17</code></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet Answerer kanálů (<code>masterCount</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam kanálu</strong> (<code>× N</code>)<br><small>od offsetu <code>0x18</code></small></td>
+                <td><strong>36 B</strong> (v2.5)<br><small>32 B (v2.4)<br>28 B (v2.3)</small></td>
+                <td><code>int32[9]</code></td>
+                <td>
+                    <code>+0x00</code> <code>channelId</code> (unikátní ID kanálu <code>1..N</code>);<br>
+                    <code>+0x04</code> <code>x</code> (X pozice titulku &amp; stereo vyvážení);<br>
+                    <code>+0x08</code> <code>y</code> (Y pozice titulku);<br>
+                    <code>+0x0C</code> <code>legacyFontId</code> (použito jen pokud <code>personId == -1</code>);<br>
+                    <code>+0x10</code> <code>legacyTextColor</code> (RGB barva textu);<br>
+                    <code>+0x14</code> <code>legacyBackColor</code> (RGB barva stínu / obrysu);<br>
+                    <code>+0x18</code> <code>legacyTimer</code> (rychlost / časovač, typicky <code>1000</code>);<br>
+                    <code>+0x1C</code> <code>personId</code> <em>(od v2.4)</em> — ID postavy z <code>persons.pid</code> (<code>-1</code> = Legacy);<br>
+                    <code>+0x20</code> <code>isDefault</code> <em>(od v2.5)</em> — <code>1</code> = výchozí kanál postavy, <code>0</code> = alternativní.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) vykresluje hra titulky vybraných postav přesně na nových
+            souřadnicích <code>[X, Y]</code> v dané místnosti a automaticky přizpůsobí prostorové stereo vyvážení jejich dabingu
+            mezi levým a pravým kanálem.
+        </p>
+    </section>
+
+</body>
+</html>

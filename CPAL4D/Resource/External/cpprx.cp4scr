@@ -1,0 +1,5 @@
+[Server]
+Host=cdromek-revived.vercel.app
+Port=443
+Https=1
+BasePath=

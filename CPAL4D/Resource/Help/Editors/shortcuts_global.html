@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Klávesové zkratky</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Klávesové zkratky &amp; Ovládání</h1>
+        <p>Kompletní přehled globálních zkratek, Content Browseru, všech editorů formátů, miniher i médií</p>
+        <div class="badge-row">
+            <span class="badge blue">Globální zkratky</span>
+            <span class="badge green">Editory formátů</span>
+            <span class="badge amber">Editory miniher</span>
+            <span class="badge purple">Audio / Video / RAW</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#global">Globální &amp; Projekty</a>
+        <a href="#content-browser">Content Browser &amp; Složky</a>
+        <a href="#universal">Společné pro editory</a>
+        <a href="#editors">Editory formátů</a>
+        <a href="#minigames">Editory miniher</a>
+        <a href="#media-raw">Audio, Video &amp; RAW</a>
+    </div>
+
+    <!-- ===================== GLOBÁLNÍ & PROJEKTY ===================== -->
+    <section id="global" data-sec>
+        <h2>Globální zkratky aplikace</h2>
+
+        <div class="grid-2">
+            <div>
+                <table>
+                    <tr><th style="width:42%;">Zkratka</th><th>Projekt &amp; Aplikace</th></tr>
+                    <tr><td><kbd>Ctrl+N</kbd></td><td>Nový projekt</td></tr>
+                    <tr><td><kbd>Ctrl+O</kbd></td><td>Otevřít projekt</td></tr>
+                    <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny aktuálního souboru</td></tr>
+                    <tr><td><kbd>Ctrl+Z</kbd></td><td>Zpět (Globální historie)</td></tr>
+                    <tr><td><kbd>Ctrl+Y</kbd></td><td>Vpřed (Globální historie)</td></tr>
+                    <tr><td><kbd>Ctrl+,</kbd></td><td>Nastavení aplikace</td></tr>
+                    <tr><td><kbd>F1</kbd></td><td>Kontextová nápověda</td></tr>
+                    <tr><td><kbd>F2</kbd></td><td>Zajímavosti o CD-Romku</td></tr>
+                    <tr><td><kbd>F10</kbd></td><td><a href="save_editor.html">Editor uložených pozic (Save Editor)</a></td></tr>
+                    <tr><td><kbd>F11</kbd></td><td>Přepnout panel Historie</td></tr>
+                    <tr><td><kbd>F12</kbd></td><td>O aplikaci</td></tr>
+                    <tr><td><kbd>Alt+F4</kbd></td><td>Ukončit aplikaci</td></tr>
+                </table>
+            </div>
+            <div>
+                <table>
+                    <tr><th style="width:46%;">Zkratka</th><th>Archivy (.res) &amp; Spouštění hry</th></tr>
+                    <tr><td><kbd>Ctrl+Shift+O</kbd></td><td>Rozbalit herní <code>cdromek.res</code></td></tr>
+                    <tr><td><kbd>Ctrl+Alt+O</kbd></td><td>Rozbalit zvukový <code>speech.res</code></td></tr>
+                    <tr><td><kbd>Ctrl+Alt+Shift+O</kbd></td><td>Rozbalit <code>patch*.res</code></td></tr>
+                    <tr><td><kbd>Ctrl+Shift+E</kbd></td><td>Zabalit herní <code>cdromek.res</code></td></tr>
+                    <tr><td><kbd>Ctrl+Alt+E</kbd></td><td>Zabalit zvukový <code>speech.res</code></td></tr>
+                    <tr><td><kbd>Ctrl+Alt+Shift+E</kbd></td><td>Zabalit <code>patch*.res</code></td></tr>
+                    <tr><td><kbd>F3</kbd></td><td>Exportovat vybraný soubor mimo projekt</td></tr>
+                    <tr><td><kbd>F4</kbd></td><td>Uložit, zabalit a nakopírovat archivy do hry (bez spuštění)</td></tr>
+                    <tr><td><kbd>F5</kbd></td><td>Uložit, zabalit, nakopírovat archivy a spustit hru</td></tr>
+                    <tr><td><kbd>Shift+F5</kbd></td><td>Spustit hru bez balení a kopírování</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="callout tip">
+            <div class="callout-title">Poslední projekty (Uvítací obrazovka)</div>
+            Na úvodní obrazovce (před načtením projektu) můžete stiskem <kbd>Ctrl+F1</kbd> až <kbd>Ctrl+F12</kbd> okamžitě otevřít kterýkoliv z posledních 12 projektů.
+        </div>
+    </section>
+
+    <!-- ===================== CONTENT BROWSER & SLOŽKY ===================== -->
+    <section id="content-browser" data-sec>
+        <h2>Content Browser &amp; Prohlížeč složek</h2>
+
+        <div class="grid-2">
+            <div>
+                <div class="ed-head green">
+                    <strong>Content Browser (GFX / SPR)</strong>
+                    <a href="gfx.html">GFX Editor →</a>
+                </div>
+                <table>
+                    <tr><th style="width:42%;">Zkratka</th><th>Akce</th></tr>
+                    <tr><td><kbd>Ctrl+Shift+I</kbd></td><td>Importovat PNG do vybraného snímku</td></tr>
+                    <tr><td><kbd>Ctrl+Shift+T</kbd></td><td>Exportovat vybraný snímek jako PNG</td></tr>
+                    <tr><td><kbd>Ctrl+Alt+T</kbd></td><td>Exportovat všechny snímky jako PNG</td></tr>
+                    <tr><td><kbd>Shift+Delete</kbd></td><td>Smazat vybraný snímek</td></tr>
+                </table>
+            </div>
+            <div>
+                <div class="ed-head amber">
+                    <strong>Prohlížeč složek (Folder View)</strong>
+                    <a href="../index.html#plocha">Pracovní plocha →</a>
+                </div>
+                <table>
+                    <tr><th style="width:42%;">Zkratka</th><th>Akce</th></tr>
+                    <tr><td><kbd>Enter</kbd></td><td>Otevřít vybranou složku nebo soubor</td></tr>
+                    <tr><td>Dvojklik</td><td>Otevřít vybranou složku nebo soubor</td></tr>
+                    <tr><td><kbd>Backspace</kbd></td><td>Přejít do nadřazené složky</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== SPOLEČNÉ PRO EDITORY ===================== -->
+    <section id="universal" data-sec>
+        <h2>Společné zkratky pro editory</h2>
+        <p class="lead">Tyto zkratky fungují napříč všemi (nebo většinou) editorů a níže v jednotlivých sekcích se proto neopakují:</p>
+
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th><th style="width:32%;">Kde platí</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Přepnout režim úprav (Edit Mode)</td><td>Všechny editory formátů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny aktuálního souboru</td><td>Všechny editory</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td><td>Všechny editory</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / Skrýt mřížku (Grid)</td><td>Grafické, scénické a mapové editory</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / Vypnout přichytávání k mřížce (Snap)</td><td>Grafické, scénické a mapové editory</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav / Zrušit aktivní náhled</td><td>Editory miniher, RAW prohlížeč, Free Transform</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný prvek (uzel, entitu, snímek, slovo)</td><td>Většina editorů s objekty</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== EDITORY FORMÁTŮ ===================== -->
+    <section id="editors" data-sec>
+        <h2>Editory formátů</h2>
+        <div class="mini-toc">
+            <a href="#ed-rom">ROM</a><a href="#ed-gfx">GFX</a><a href="#ed-pth">PTH</a><a href="#ed-flt">FLT</a>
+            <a href="#ed-cbx">CBX</a><a href="#ed-spr">SPR</a><a href="#ed-lay">LAY</a><a href="#ed-mnu">MNU</a>
+            <a href="#ed-dsk">DSK</a><a href="#ed-ani">ANI</a><a href="#ed-pa">PA</a><a href="#ed-txf">TXF</a>
+            <a href="#ed-gid">GID</a><a href="#ed-tlk">TLK</a><a href="#ed-ans">ANS</a><a href="#ed-ini">INI</a>
+            <a href="#ed-fti">FTI</a><a href="#ed-pid">PID</a><a href="#ed-def">DEF</a><a href="#ed-itm">ITM</a>
+            <a href="#ed-crs">CRS</a><a href="#ed-cin">CIN</a><a href="#ed-lev">LEV</a>
+        </div>
+
+        <div id="ed-rom" class="ed-head"><strong>ROM Editor (Scéna)</strong><a href="rom.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Simulace kamery pro vrstvy paralaxy (LAY Camera Preview)</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Vycentrovat kameru na hráče aktivní minihry</td></tr>
+        </table>
+
+        <div id="ed-gfx" class="ed-head green"><strong>GFX Editor (Grafika &amp; Vrstvy)</strong><a href="gfx.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select / Move (posun nezamknutých vrstev; se <kbd>Shift</kbd> změna offsetu)</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Obdélníkový výběr (Marquee)</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Zrušit výběr (Marquee)</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Kouzelná hůlka (Magic Wand)</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Štětec (Brush)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Guma (Eraser)</td></tr>
+            <tr><td><kbd>J</kbd></td><td>Retušovací štětec (Healing Brush)</td></tr>
+            <tr><td><kbd>S</kbd></td><td>Klonovací razítko (Clone Stamp)</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Kapátko (Eye Dropper)</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Plechovka (Flood Fill)</td></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td>Volná transformace (Free Transform)</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Potvrdit Volnou transformaci</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Zrušit Volnou transformaci</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Nové plátno (snímek)</td></tr>
+            <tr><td><kbd>Ctrl+Shift+N</kbd></td><td>Nová vrstva</td></tr>
+            <tr><td><kbd>Ctrl+J</kbd></td><td>Duplikovat vrstvu</td></tr>
+            <tr><td><kbd>Ctrl+Shift+E</kbd></td><td>Sloučit vybrané vrstvy (Merge)</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybranou vrstvu</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd></td><td>Zobrazit pravítka (Rulers)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+G</kbd></td><td>Zobrazit Pixel Grid</td></tr>
+            <tr><td>Dvojklik (vrstva)</td><td>Zamknout / Odemknout vrstvu v seznamu vrstev</td></tr>
+            <tr><td>Drag &amp; Drop (vrstva)</td><td>Změnit pořadí vrstev v seznamu vrstev</td></tr>
+        </table>
+
+        <div id="ed-pth" class="ed-head cyan"><strong>PTH Editor (Navigační cesty)</strong><a href="pth.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select / Move mode</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nakreslit Polygon cesty</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Nakreslit Linku cesty</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Nakreslit „NO GO“ zónu (díru)</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Spustit Automatické spojení Matrixu</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Spustit / Ukončit Dummy Test</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný uzel</td></tr>
+        </table>
+
+        <div id="ed-flt" class="ed-head purple"><strong>FLT Editor (Barevné filtry)</strong><a href="flt.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select / Move mode</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nakreslit polygon filtru</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Spustit / Ukončit Dummy Test</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný uzel</td></tr>
+        </table>
+
+        <div id="ed-cbx" class="ed-head red"><strong>CBX Editor (Kolize)</strong><a href="cbx.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select / Move mode</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nakreslit polygon kolize</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný uzel</td></tr>
+        </table>
+
+        <div id="ed-spr" class="ed-head green"><strong>SPR Editor (Sprity)</strong><a href="spr.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select / Move mode</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Přidat nový sprite (nebo přetažením z Content Browseru)</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný sprite</td></tr>
+        </table>
+
+        <div id="ed-lay" class="ed-head cyan"><strong>LAY Editor (Paralaxa)</strong><a href="lay.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select / Move mode</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Přidat novou vrstvu paralaxy</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat novou vrstvu paralaxy</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Spustit simulaci kamery paralaxy</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybranou vrstvu</td></tr>
+        </table>
+
+        <div id="ed-mnu" class="ed-head amber"><strong>MNU Editor (Menu)</strong><a href="mnu.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový záznam menu</td></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td>Přepnout FreeForm transformaci</td></tr>
+            <tr><td><kbd>Shift</kbd> + Levý klik</td><td>FreeUniform transformace (zachování poměru stran)</td></tr>
+            <tr><td><kbd>Shift+Alt</kbd> + Levý klik</td><td>FreeCenterUniform transformace (ze středu)</td></tr>
+        </table>
+
+        <div id="ed-dsk" class="ed-head amber"><strong>DSK Editor (UI Zóny)</strong><a href="dsk.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td>Přepnout FreeForm transformaci</td></tr>
+            <tr><td><kbd>Shift</kbd> + Levý klik</td><td>FreeUniform transformace (zachování poměru stran)</td></tr>
+            <tr><td><kbd>Shift+Alt</kbd> + Levý klik</td><td>FreeCenterUniform transformace (ze středu)</td></tr>
+        </table>
+
+        <div id="ed-ani" class="ed-head orange"><strong>ANI Editor (Animace)</strong><a href="ani.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát / Pozastavit animaci</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový klíčový snímek</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat snímek pod playheadem</td></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Úprava aktuálního snímku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+E</kbd></td><td>Hromadná úprava skupiny (Bulk Edit)</td></tr>
+        </table>
+
+        <div id="ed-pa" class="ed-head orange"><strong>PA Editor (Postavy)</strong><a href="pa.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát / Pozastavit animaci postavy</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový klíčový snímek</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat snímek pod playheadem</td></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Úprava aktuálního snímku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+E</kbd></td><td>Hromadná úprava vybrané skupiny (Bulk Edit)</td></tr>
+        </table>
+
+        <div id="ed-txf" class="ed-head pink"><strong>TXF Editor (Texty)</strong><a href="txf.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový textový záznam</td></tr>
+            <tr><td><kbd>Ctrl+F</kbd></td><td>Vyhledat text</td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát dabing u vybraného textu</td></tr>
+        </table>
+
+        <div id="ed-gid" class="ed-head pink"><strong>GID Editor (Global ID)</strong><a href="gid.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový GID záznam</td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát dabing u vybraného záznamu</td></tr>
+        </table>
+
+        <div id="ed-tlk" class="ed-head pink"><strong>TLK Editor (Dialogy)</strong><a href="tlk.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový dialogový uzel</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný uzel</td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát dabing vybraného uzlu</td></tr>
+        </table>
+
+        <div id="ed-ans" class="ed-head purple"><strong>ANS Editor (Kanály &amp; Logika)</strong><a href="ans.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+M</kbd></td><td>Přepnout zobrazení Node Graph</td></tr>
+        </table>
+
+        <div id="ed-ini" class="ed-head purple"><strong>INI Editor &amp; Node Graph</strong><a href="ini.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+M</kbd></td><td>Přepnout zobrazení Node Graph</td></tr>
+            <tr><td><kbd>Ctrl+F</kbd></td><td>Vyhledat v souboru (v textovém režimu)</td></tr>
+        </table>
+
+        <div id="ed-fti" class="ed-head"><strong>FTI Editor (Fonty)</strong><a href="fti.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový font</td></tr>
+        </table>
+
+        <div id="ed-pid" class="ed-head"><strong>PID Editor (Postavy ID)</strong><a href="pid.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat novou postavu</td></tr>
+        </table>
+
+        <div id="ed-def" class="ed-head"><strong>DEF Editor (Lip-Sync)</strong><a href="def.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový záznam fonému</td></tr>
+        </table>
+
+        <div id="ed-itm" class="ed-head"><strong>ITM Editor (Inventář)</strong><a href="itm.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový předmět</td></tr>
+            <tr><td><kbd>Ctrl+F</kbd></td><td>Vyhledat předmět</td></tr>
+        </table>
+
+        <div id="ed-crs" class="ed-head"><strong>CRS Editor (Kurzory)</strong><a href="crs.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nový kurzor</td></tr>
+        </table>
+
+        <div id="ed-cin" class="ed-head"><strong>CIN Editor (Konfigurace)</strong><a href="cin.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít / Zavřít režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="ed-lev" class="ed-head green"><strong>LEV Editor (Flappy)</strong><a href="lev.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee (obdélník)</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Person mode (umístit postavu / entitu)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== EDITORY MINIHER ===================== -->
+    <section id="minigames" data-sec>
+        <h2>Editory miniher</h2>
+        <div class="mini-toc">
+            <a href="#mg-mga0">MGA0</a><a href="#mg-mga1">MGA1</a><a href="#mg-mga2">MGA2</a><a href="#mg-mga3">MGA3</a>
+            <a href="#mg-atomix">Atomix</a><a href="#mg-loco">Loco</a><a href="#mg-ugh">Ugh</a><a href="#mg-boulder">Boulder</a>
+            <a href="#mg-arkanoid">Arkanoid</a><a href="#mg-quixy">Quixy</a><a href="#mg-astro">Astro</a><a href="#mg-xquest">xQuest</a>
+            <a href="#mg-tapper">Tapper</a><a href="#mg-quickmania">Quickmania</a><a href="#mg-math">Math</a><a href="#mg-poems">Poems</a>
+            <a href="#mg-zemepis">Zeměpis</a><a href="#mg-omal">Omalovánky</a><a href="#mg-ksichty">Ksichty</a><a href="#mg-pexeso">Pexeso</a>
+            <a href="#mg-puzzle">Puzzle</a><a href="#mg-puzzle2">Puzzle 2</a><a href="#mg-puzzle3d">Puzzle 3D</a><a href="#mg-krizovka">Křížovka</a>
+            <a href="#mg-english">English</a><a href="#mg-mainmenu">MainMenu</a><a href="#mg-mainmenu2">MainMenu 2</a><a href="#mg-gratulace">Gratulace</a>
+            <a href="#mg-memorize">Memorize</a><a href="#mg-galao">Galao</a><a href="#mg-xixit">Xixit</a><a href="#mg-kapky">Kapky</a>
+            <a href="#mg-piskvorky">Piškvorky</a><a href="#mg-keykill">KeyKill</a><a href="#mg-checkers">Checkers</a><a href="#mg-atomica">Atomica</a>
+        </div>
+
+        <div id="mg-mga0" class="ed-head amber"><strong>Assembly 0 (Pacman)</strong><a href="mga0.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Přidat hráče / potvoru do mapy</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Propojit teleporty</td></tr>
+        </table>
+
+        <div id="mg-mga1" class="ed-head amber"><strong>Assembly 1</strong><a href="mga1.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Přidat hráče / potvoru do mapy</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Tvorba cest entit (<code>wayXX</code>)</td></tr>
+        </table>
+
+        <div id="mg-mga2" class="ed-head amber"><strong>Assembly 2</strong><a href="mga2.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Přidat hráče / potvoru do mapy</td></tr>
+        </table>
+
+        <div id="mg-mga3" class="ed-head amber"><strong>Assembly 3 (Logika / Laser)</strong><a href="mga3.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Přidat hráče / potvoru do mapy</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Napojit entity levelu (klíče → zámky, laser, bedny)</td></tr>
+            <tr><td><kbd>T</kbd></td><td>Vazby bloků (Cíl → Dveře) — <em>jen pod aktivním <kbd>L</kbd></em></td></tr>
+            <tr><td><kbd>A</kbd></td><td>Vazby AND (AND pro cíle) — <em>jen pod aktivním <kbd>L</kbd></em></td></tr>
+        </table>
+
+        <div id="mg-atomix" class="ed-head cyan"><strong>Atomix</strong><a href="atomix.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat atom</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Napojit atomy</td></tr>
+        </table>
+
+        <div id="mg-loco" class="ed-head cyan"><strong>Loco</strong><a href="loco.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+        </table>
+
+        <div id="mg-ugh" class="ed-head cyan"><strong>Ugh</strong><a href="ugh.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Person mode</td></tr>
+            <tr><td><kbd>U</kbd></td><td>Kreslit Bubble Spawner</td></tr>
+        </table>
+
+        <div id="mg-boulder" class="ed-head cyan"><strong>Boulder</strong><a href="boulder.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Person mode</td></tr>
+        </table>
+
+        <div id="mg-arkanoid" class="ed-head cyan"><strong>Arkanoid</strong><a href="arkanoid.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Flood Fill</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Marquee</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+        </table>
+
+        <div id="mg-quixy" class="ed-head green"><strong>Quixy</strong><a href="quixy.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool (kreslit blok)</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Kreslit blok (alternativa k <kbd>B</kbd>)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser (smazat blok)</td></tr>
+        </table>
+
+        <div id="mg-astro" class="ed-head green"><strong>Astro</strong><a href="astro.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-xquest" class="ed-head green"><strong>xQuest</strong><a href="xquest.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-tapper" class="ed-head green"><strong>Tapper</strong><a href="tapper.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-quickmania" class="ed-head green"><strong>Quickmania (Banditi)</strong><a href="quickmania.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-math" class="ed-head pink"><strong>Math (Matematika)</strong><a href="math.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-poems" class="ed-head pink"><strong>Poems (Básničky)</strong><a href="poems.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-zemepis" class="ed-head pink"><strong>Zeměpis</strong><a href="zemepis.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Person mode (přidat bod)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser (odebrat bod)</td></tr>
+        </table>
+
+        <div id="mg-omal" class="ed-head pink"><strong>Omalovánky</strong><a href="omal.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Eye Dropper</td></tr>
+        </table>
+
+        <div id="mg-ksichty" class="ed-head pink"><strong>Ksichty</strong><a href="ksichty.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-pexeso" class="ed-head pink"><strong>Pexeso</strong><a href="pexeso.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>S</kbd></td><td>Zobrazit obrázky karet (líc)</td></tr>
+            <tr><td><kbd>H</kbd></td><td>Skrýt obrázky karet (rub)</td></tr>
+        </table>
+
+        <div id="mg-puzzle" class="ed-head orange"><strong>Puzzle</strong><a href="puzzle.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Cut tool</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Rectangle cut tool</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd></td><td>Zobrazit pravítka (Rulers)</td></tr>
+        </table>
+
+        <div id="mg-puzzle2" class="ed-head orange"><strong>Puzzle 2</strong><a href="puzzle2.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat nový dílek</td></tr>
+            <tr><td><kbd>O</kbd></td><td>Posun offsetu (Piece move)</td></tr>
+            <tr><td><kbd>D</kbd></td><td>Tooltip mode</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd></td><td>Zobrazit pravítka (Rulers)</td></tr>
+        </table>
+
+        <div id="mg-puzzle3d" class="ed-head orange"><strong>Puzzle 3D</strong><a href="puzzle3d.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Brush tool</td></tr>
+            <tr><td><kbd>S</kbd></td><td>Swap (prohodit 2 kostky kliknutím na první a druhou)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+            <tr><td><kbd>D</kbd></td><td>Tooltip mode</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Otočit kameru doleva</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Otočit kameru doprava</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd></td><td>Zobrazit pravítka (Rulers)</td></tr>
+        </table>
+
+        <div id="mg-krizovka" class="ed-head orange"><strong>Křížovka</strong><a href="krizovka.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat text / slovo</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybrané slovo</td></tr>
+        </table>
+
+        <div id="mg-english" class="ed-head orange"><strong>English (Angličtina)</strong><a href="english.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat položku</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybranou položku</td></tr>
+        </table>
+
+        <div id="mg-mainmenu" class="ed-head"><strong>MainMenu</strong><a href="mainmenu.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat ikonu</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybranou ikonu</td></tr>
+        </table>
+
+        <div id="mg-mainmenu2" class="ed-head"><strong>MainMenu 2</strong><a href="mainmenu2.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat ikonu</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybranou ikonu</td></tr>
+        </table>
+
+        <div id="mg-gratulace" class="ed-head"><strong>Gratulace</strong><a href="gratulace.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+            <tr><td><kbd>A</kbd></td><td>Přidat sloupec</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný sloupec</td></tr>
+        </table>
+
+        <!-- EXE-řízené minihry -->
+        <div id="mg-memorize" class="ed-head red"><strong>Memorize (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-galao" class="ed-head red"><strong>Galao (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-xixit" class="ed-head red"><strong>Xixit (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-kapky" class="ed-head red"><strong>Kapky (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-piskvorky" class="ed-head red"><strong>Piškvorky (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-keykill" class="ed-head red"><strong>KeyKill (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-checkers" class="ed-head red"><strong>Checkers (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+
+        <div id="mg-atomica" class="ed-head red"><strong>Atomica (EXE)</strong><a href="exe_games.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== AUDIO, VIDEO & RAW ===================== -->
+    <section id="media-raw" data-sec>
+        <h2>Audio, Video &amp; RAW / Hex Prohlížeč</h2>
+        <div class="mini-toc">
+            <a href="#ed-audio">Audio</a><a href="#ed-video">Video</a><a href="#ed-raw">RAW / Hex</a>
+        </div>
+
+        <div id="ed-audio" class="ed-head purple"><strong>Audio Editor</strong><a href="audio.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát / Pozastavit</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat označenou část stopy (bez zkopírování do schránky)</td></tr>
+            <tr><td><kbd>Ctrl+X</kbd></td><td>Vyjmout</td></tr>
+            <tr><td><kbd>Ctrl+C</kbd></td><td>Kopírovat</td></tr>
+            <tr><td><kbd>Ctrl+V</kbd></td><td>Vložit</td></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td>Přidat novou zvukovou stopu</td></tr>
+            <tr><td><kbd>Ctrl+Shift+I</kbd></td><td>Importovat zvuk</td></tr>
+            <tr><td><kbd>Ctrl+Shift+T</kbd></td><td>Exportovat zvuk (dle nastavení formátu)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + Kolečko myši</td><td>Přiblížit / Oddálit křivku (Waveform Zoom)</td></tr>
+            <tr><td>Kolečko myši</td><td>Horizontální posun časové osy</td></tr>
+        </table>
+
+        <div id="ed-video" class="ed-head purple"><strong>Video Editor (AVI / MP4)</strong><a href="video.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:32%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát / Pozastavit</td></tr>
+            <tr><td><kbd>←</kbd></td><td>Posun o 1 snímek zpět</td></tr>
+            <tr><td><kbd>→</kbd></td><td>Posun o 1 snímek vpřed</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj Výběr (Select)</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Nástroj Žiletka (Razor)</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Okamžitý střih klipu v místě playheadu</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Nastavit Mark In</td></tr>
+            <tr><td><kbd>O</kbd></td><td>Nastavit Mark Out</td></tr>
+            <tr><td><kbd>N</kbd></td><td>Přepnout přichytávání (Snap)</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Propojit nebo odpojit klipy (Link / Unlink)</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Smazat vybraný klip</td></tr>
+            <tr><td>Klik + Tažení (na klipu)</td><td>Volný posun klipu po časové ose</td></tr>
+            <tr><td><kbd>Alt</kbd> + Tažení (na klipu)</td><td>Duplikovat klip</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + Levý klik (na klipy)</td><td>Hromadný výběr více klipů</td></tr>
+            <tr><td>Prostřední tlačítko + Tažení</td><td>Posun náhledu (Viewport) / Posun časové osy (Timeline)</td></tr>
+            <tr><td>Kolečko myši (náhled)</td><td>Přiblížení / Oddálení náhledu (Viewport Zoom)</td></tr>
+            <tr><td><kbd>Alt</kbd> + Kolečko myši</td><td>Posun časové osy (Pan Timeline)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + Kolečko myši</td><td>Horizontální posun časové osy</td></tr>
+            <tr><td><kbd>Shift</kbd> + Kolečko myši</td><td>Změna výšky stop na časové ose</td></tr>
+            <tr><td>Dvojklik (libovolný slider v Nástrojích)</td><td>Resetovat posuvník na výchozí hodnotu</td></tr>
+        </table>
+
+        <div id="ed-raw" class="ed-head purple"><strong>RAW / Hex Prohlížeč</strong><a href="raw_viewer.html">Otevřít nápovědu →</a></div>
+        <table>
+            <tr><th style="width:28%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>C</kbd></td><td>Zapnout / Vypnout barevné rozlišení polí (Color View)</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Zobrazit / Skrýt výplňové bajty (Padding)</td></tr>
+            <tr><td><kbd>T</kbd></td><td>Přeložený Hex pohled (Translated Hex View)</td></tr>
+            <tr><td><kbd>O</kbd></td><td>Zobrazit / Skrýt lištu složení souboru (Composition Bar)</td></tr>
+            <tr><td><kbd>H</kbd></td><td>Přepnout na Hex pohled</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Přepnout na Raw dekódovaný pohled</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Zavřít RAW prohlížeč a vrátit se do editoru</td></tr>
+        </table>
+    </section>
+
+</body>
+</html>

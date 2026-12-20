@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Editor uložených pozic (Save Editor)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Editor uložených pozic (Save Editor — <kbd>F10</kbd>)</h1>
+        <p>Čtení, úprava, přidávání a zálohování uložených pozic her CPal2D přímo v registrech Windows s automatickým výpočtem CRC32</p>
+        <div class="badge-row">
+            <span class="badge blue">Registry Windows (HKCU)</span>
+            <span class="badge green">Auto CRC32 podpis</span>
+            <span class="badge amber">Katalog her (games.cp4gl)</span>
+            <span class="badge purple">Záloha do .reg</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Přehled &amp; Ovládání</a>
+        <a href="#editing">Úprava dat &amp; RAW Hex</a>
+        <a href="#add-key">Přidat hru / klíč</a>
+        <a href="#registry">Co mění v registrech &amp; Online žebříčky</a>
+        <a href="#convert">Převod formátu</a>
+    </div>
+
+    <!-- ===================== PŘEHLED & OVLÁDÁNÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Přehled &amp; Ovládání</h2>
+        <p>
+            <strong>Editor uložených pozic (Save Editor)</strong> otevřete kdykoliv zkratkou <kbd>F10</kbd>, přes menu
+            <strong>Nástroje → Editor Savu CPal2D</strong>, tlačítkem na hlavní liště nebo přímo z <a href="welcome.html">úvodní obrazovky</a>.
+            Funguje zcela samostatně — nevyžaduje otevřený projekt.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/save_editor_main.png" alt="Hlavní okno Editoru uložených pozic">
+            <figcaption>Obr. 1 — Editor uložených pozic: strom registrů vlevo, nástroje, dekódované hodnoty a RAW Hex vpravo</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Levý panel — Strom v registrech</strong><span>Struktura záznamů</span></div>
+        <table>
+            <tr><th style="width:32%;">Položka ve stromu</th><th>Co reprezentuje</th></tr>
+            <tr>
+                <td><code>[Globální] High-Scores</code></td>
+                <td>Globální tabulka nejvyšších skóre (<code>*_hiscore</code> DWORD hodnoty v kořeni hry).</td>
+            </tr>
+            <tr>
+                <td><code>[Profil] info (&lt;N&gt;B)</code></td>
+                <td>Binární informace vybraného hráčského profilu (<code>HKCU\...\users\&lt;Profil&gt;\info</code>).</td>
+            </tr>
+            <tr>
+                <td><code>CDR #&lt;č.&gt; [whole | Medaile: X]</code></td>
+                <td>Souhrnný záznam pro dané číslo CD-Romku včetně celkového počtu získaných medailí.</td>
+            </tr>
+            <tr>
+                <td><code>├─ &lt;název&gt;</code></td>
+                <td>Další binární hodnoty uložené přímo v klíči daného vydání.</td>
+            </tr>
+            <tr>
+                <td><code>└─ &lt;minihra&gt; (save)</code></td>
+                <td>Uložený postup konkrétní minihry (např. <code>sokoban (save)</code>, <code>bomber (save)</code>).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head green"><strong>Horní ovládací prvky</strong><span>Výběr hry, profilu a záloha</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>Typ hry</strong></td>
+                <td>Přepíná kořenový klíč v registrech: <strong>CD-Romek</strong> (<code>HKCU\Software\Centauri\CDROMEK</code>) nebo <strong>Mini4L – Strašidelný hrad</strong> (<code>HKCU\Software\Centauri\MINI4L</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Profil</strong></td>
+                <td>Seznam všech hráčských profilů nalezených v podklíči <code>\users\</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>ZÁLOHOVAT</strong></td>
+                <td>Vyexportuje celou větev <code>HKCU\Software\Centauri</code> do souboru <code>centauri_saves_backup.reg</code> (pomocí <code>reg.exe export</code>). Pro obnovu stačí na soubor <code>.reg</code> dvakrát kliknout.</td>
+            </tr>
+            <tr>
+                <td><strong>Načíst znovu</strong></td>
+                <td>Znovu načte profily a aktuální stav hodnot z registrů Windows (zahodí neuložené úpravy).</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat hru/klíč</strong></td>
+                <td>Otevře dialog pro vytvoření nového vydání (<code>whole</code>) nebo záznamu minihry (<code>save</code>) s automatickým CRC32 podpisem.</td>
+            </tr>
+        </table>
+
+        <div class="callout game">
+            <div class="callout-title">Doporučení před první úpravou</div>
+            Než začnete upravovat uložené pozice, vždy použijte tlačítko <strong>ZÁLOHOVAT</strong> a uložte si čistou zálohu registrů (<code>.reg</code>).
+        </div>
+    </section>
+
+    <!-- ===================== ÚPRAVA DAT & RAW HEX ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava dat, Checksum &amp; RAW Hex</h2>
+        <p>
+            Po kliknutí na libovolnou položku ve stromu se vpravo zobrazí její přesná cesta v registrech, stav kontrolního součtu (<strong>Checksum status</strong>),
+            dekódované 32bitové hodnoty (<code>Int32</code>) i surový bajtový zápis (<strong>RAW Hex hodnota</strong>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/save_editor_checksum.png" alt="Dekódované hodnoty, RAW Hex a Checksum status">
+            <figcaption>Obr. 2 — Synchronizace mezi tabulkou Int32 hodnot, RAW Hex polem a kontrolou CRC32</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Způsoby úpravy hodnot</strong><span>Obousměrná synchronizace</span></div>
+        <table>
+            <tr><th style="width:28%;">Pole / Oblast</th><th>Jak funguje</th></tr>
+            <tr>
+                <td><strong>Tabulka vlastností (Int32)</strong></td>
+                <td>
+                    Dekóduje binární data po 4 bajtech jako celá čísla (<code>Int32</code>). U známých struktur zobrazuje přímo popisky:
+                    <ul style="margin:4px 0 0;">
+                        <li><code>whole</code> (12 B): <strong>Číslo CD-Romku</strong>, <strong>Celkem medailí</strong>, <strong>Extra / Čas</strong>.</li>
+                        <li><code>save</code> (4 B): <strong>Medaile / Stav (0–3)</strong>.</li>
+                        <li><code>[Globální] High-Scores</code>: přímo editovatelné <code>DWORD</code> hodnoty skóre.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>RAW Hex hodnota</strong></td>
+                <td>Umožňuje přímou úpravu bajtů v hexadecimálním formátu (oddělených mezerou, např. <code>15 00 00 00</code>). Po stisku <kbd>Enter</kbd> nebo opuštění pole se tabulka hodnot i CRC32 okamžitě přepočítají.</td>
+            </tr>
+            <tr>
+                <td><strong>Checksum status</strong></td>
+                <td>
+                    Barevně indikuje stav podpisu CRC32:
+                    <ul style="margin:4px 0 0;">
+                        <li><strong style="color:#50dc78;">OK</strong> — data přesně odpovídají uloženému CRC32 podpisu.</li>
+                        <li><strong style="color:#ffa03c;">ZMĚNĚNO!</strong> — data byla upravena; zobrazuje starý i nový vypočtený CRC32.</li>
+                        <li><strong style="color:#dcbe50;">Bez podpisu</strong> — v registru chybí odpovídající <code>*_</code> klíč; při uložení se vytvoří.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Uložit do registrů</strong></td>
+                <td>Zapíše upravená data do registru Windows, automaticky uloží nový CRC32 podpis a označí profil jako modifikovaný.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== PŘIDAT HRU / KLÍČ ===================== -->
+    <section id="add-key" data-sec>
+        <h2>Přidat hru / klíč &amp; Vazba na Katalog her</h2>
+        <p>
+            Tlačítko <strong>Přidat hru/klíč</strong> umožňuje doplnit do vybraného profilu chybějící vydání (<code>[whole]</code>) nebo libovolnou minihru,
+            aniž byste ji museli nejprve spouštět ve hře.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/save_editor_add_key.png" alt="Dialog Přidat hru / klíč do registru">
+            <figcaption>Obr. 3 — Dialog pro přidání nového klíče minihry s automatickou volbou velikosti dat</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Pole v dialogu Přidat hru / klíč</strong><a href="settings.html#katalog">Upravit Katalog her v Nastavení →</a></div>
+        <table>
+            <tr><th style="width:28%;">Pole</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>Číslo vydání (CDR)</strong></td>
+                <td>Automaticky se předvyplní podle právě vybraného vydání ve stromu. Nabízí všechna vydání definovaná v souboru <code>resource/games.cp4gl</code> (lze zadat i vlastní číslo).</td>
+            </tr>
+            <tr>
+                <td><strong>Minihra / Klíč</strong></td>
+                <td>Seznam miniher pro zvolené vydání načtený z <a href="settings.html#katalog">Katalogu her (<code>games.cp4gl</code>)</a>. Hry, které už v registru existují, jsou automaticky skryty. Lze zadat i libovolný vlastní název klíče.</td>
+            </tr>
+            <tr>
+                <td><strong>Velikost dat (bytů)</strong></td>
+                <td>
+                    Automaticky předvybere správnou velikost ukládaných dat pro danou minihru (4, 8, 12, 16, 20 nebo 24 B):
+                    <ul style="margin:4px 0 0;">
+                        <li><strong>4 B:</strong> <code>adventure</code>, <code>math</code>/<code>math2</code>, <code>body</code>, <code>school_ex</code>, <code>do1</code>/<code>do2</code>, <code>poems*</code>, <code>sail2_ex</code></li>
+                        <li><strong>8 B:</strong> <code>loco</code>/<code>loco3</code>, <code>omal</code>, <code>ksichty2–5</code>, <code>xichty</code></li>
+                        <li><strong>12 B:</strong> <code>whole</code>, <code>pisar*</code>, <code>mem01</code>/<code>mem02</code></li>
+                        <li><strong>20 B:</strong> <code>puzzle</code>, <code>puzzle_3d*</code>, <code>krizovka</code></li>
+                        <li><strong>24 B:</strong> <code>puzzle_2</code>, <code>atomix*</code>, <code>boulder</code></li>
+                        <li><strong>16 B (výchozí):</strong> <code>flappy</code>, <code>pacman</code>, <code>bomber</code>, <code>sokoban</code>, <code>laser</code>, <code>platfus</code>, <code>worm</code> a ostatní.</li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <div class="callout tip">
+            <div class="callout-title">Automatické vytvoření <code>whole</code></div>
+            Pokud přidáváte minihru do vydání, které v profilu ještě neexistuje, editor automaticky vytvoří i nadřazený klíč vydání a jeho 12bajtový záznam
+            <code>whole</code> (s vyplněným číslem vydání a platným CRC32 podpisem <code>whole_</code>).
+        </div>
+    </section>
+
+    <!-- ===================== CO MĚNÍ V REGISTRECH & ONLINE ŽEBŘÍČKY ===================== -->
+    <section id="registry" data-sec>
+        <h2>Co mění v registrech &amp; Vliv na online žebříčky</h2>
+
+        <div class="grid-2">
+            <div class="card stripe-blue">
+                <h2 style="margin-top:0;">CRC32 podpis enginu CPal2D</h2>
+                <p style="margin:0;">
+                    Engine CPal2D kontroluje integritu každé binární hodnoty (<code>save</code>, <code>whole</code>, <code>info</code>) pomocí přidružené
+                    <code>REG_DWORD</code> hodnoty se znakem podtržítka na konci (<code>save_</code>, <code>whole_</code>, <code>info_</code>).
+                    Save Editor počítá přesně stejný CRC32 algoritmus (polynom <code>0xEDB88320</code>, počáteční stav <code>0xFFFFFFFF</code> bez finální inverze),
+                    takže hra upravené pozice bez problémů přijme.
+                </p>
+            </div>
+            <div class="card stripe-amber">
+                <h2 style="margin-top:0;">Zápis příznaku <code>Modified = 1</code></h2>
+                <p style="margin:0;">
+                    Při uložení úprav nebo přidání nového klíče zapíše Save Editor do kořene upravovaného profilu
+                    (<code>HKCU\Software\Centauri\&lt;HRA&gt;\users\&lt;Profil&gt;</code>) hodnotu <code>Modified = 1</code> (<code>REG_DWORD</code>).
+                </p>
+            </div>
+        </div>
+
+        <div class="callout file">
+            <div class="callout-title">Důležité upozornění — Online žebříčky</div>
+            Jakmile je profil upraven v Save Editoru a označen příznakem <code>Modified = 1</code>, jeho výsledky se
+            <strong>nezapočítají do oficiálního online žebříčku</strong>. Pro soutěžení v online žebříčcích používejte čistý, neupravený profil.
+        </div>
+    </section>
+
+    <!-- ===================== PŘEVOD FORMÁTU ===================== -->
+    <section id="convert" data-sec>
+        <h2>Převod formátu profilu (ANSI &harr; Unicode)</h2>
+        <p>
+            Různá vydání série CD-Romek ukládají binární hlavičku profilu <code>info</code> v registrech Windows
+            do dvou odlišných struktur:
+        </p>
+        <table>
+            <tr><th style="width:28%;">Formát</th><th style="width:20%;">Velikost</th><th>Kompatibilita a použití</th></tr>
+            <tr>
+                <td><strong>ANSI (CP-1250)</strong></td>
+                <td><code>396 B</code></td>
+                <td>Starší vydání (CDR 14–21). Novější díly (CDR 22–42) mohou tento formát zobrazit jako nečitelné znaky.</td>
+            </tr>
+            <tr>
+                <td><strong>Unicode (UTF-16LE)</strong></td>
+                <td><code>912 B</code></td>
+                <td>Novější vydání (CDR 22–42) včetně vložené přezdívky. Starší díly mohou při čtení hlásit prázdný e-mail nebo adresu.</td>
+            </tr>
+        </table>
+        <p>
+            V Save Editoru vyberte položku <code>★ [PROFIL] info</code> a klikněte na tlačítko
+            <strong>Převést formát</strong>. Editor převede kontaktní údaje mezi ANSI a Unicode, automaticky přepočítá
+            CRC32 podpis (<code>info_</code>) a zachová všechny uložené postupy i globální high-scores —
+            <strong>bez</strong> označení profilu příznakem <code>Modified = 1</code>.
+        </p>
+    </section>
+
+</body>
+</html>

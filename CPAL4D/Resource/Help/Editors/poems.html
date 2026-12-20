@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Básničky (poems/poems.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Básničky — Editor minihry (<code>poems/poems.rom</code> → <code>cdromek.ini</code> + <code>texts.txf</code>)</h1>
+        <p>Specializovaný editor výukové minihry <strong>Básničky</strong> (<code>poems/poems.rom</code> → sekce <code>[poems]</code> v <code>cdromek.ini</code> + živá injekce textů do <code>texts.txf</code>) — správa až 20 básniček a spárovaných odpovědí, rušivá slova pro mřížku <code>5 × 4</code> (20 tlačítek), živý náhled básně i banky slov a medaile za počet chyb</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v poems/poems.rom (CDR 19, 28 &amp; 38)</span>
+            <span class="badge green">Až 20 básniček &amp; 20 tlačítek slov (5×4)</span>
+            <span class="badge amber">Přímá injekce nových textů do texts.txf</span>
+            <span class="badge purple">Živý náhled (zelená = správná, červená = ostatní)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak funguje 20 tlačítek</a>
+        <a href="#how-to-enter">Jak editor spustit (z poems/poems.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#poem-management">Správa básniček &amp; Medaile</a>
+        <a href="#poem-answer">Básničky, Odpovědi &amp; Rušivé texty</a>
+        <a href="#txf-injection">Banka textů &amp; Přidávání nových textů do TXF</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Validace při uložení &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & JAK FUNGUJE 20 TLAČÍTEK ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co jsou Básničky &amp; Jak funguje systém <code>20</code> tlačítek</h2>
+        <p>
+            <strong>Básničky (<code>poems</code>)</strong> jsou výuková minihra na doplňování chybějících rýmů / slov
+            do veršů. Minihra se nachází v <strong>CD-Romcích 19, 28 a 38</strong>. Konfigurace se ukládá přímo do sekce
+            <code>[poems]</code> v <strong><code>cdromek.ini</code></strong> (klíče <code>poems=</code> a <code>words=</code>)
+            a samotné texty básní i slov se načítají ze souboru <a href="../editors/txf.html"><code>texts.txf</code></a>.
+        </p>
+        <ul>
+            <li><strong>Pevná mřížka <code>20</code> tlačítek (<code>5 × 4</code>):</strong> Ve spodní části obrazovky má hra přesně 20 tlačítek se slovy. Prvních <code>N</code> slotů v <code>words=</code> odpovídá 1:1 správným odpovědím k <code>N</code> básničkám (na plátně je aktivní správná odpověď zvýrazněna <strong>zeleně</strong>, ostatní <strong>červeně</strong>). Zbývajících <code>20 - N</code> slotů tvoří <strong>rušivé texty</strong>.</li>
+            <li><strong>Délka doplňovaného slova:</strong> Editor délku slova uměle neomezuje, ale v herní mřížce má každá buňka šířku přibližně <strong><code>110 px</code></strong> — doplňované slovo by proto <strong>nemělo být příliš dlouhé</strong>, aby ve hře nepřetékalo přes sousední tlačítka.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/poems_main.png" alt="Hlavní okno editoru Básničky s náhledem textu básničky, mřížkou 20 slov, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Básničky: živý náhled aktivní básničky a 20 slov (zeleně správná odpověď), horní 3tlačítková lišta a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z POEMS/POEMS.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>poems/poems.rom</code>)</h2>
+        <p>
+            Básničky mají vlastní složku <strong><code>poems</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>poems/poems.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>poems</code></strong>, otevřete <strong><code>poems.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte, že je načtena varianta <code>poems (Básničky - Peoms)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Poems Editoru:</strong> Horní lišta se přepne na <strong>Poems Toolbar</strong> a pravý panel načte kompletní správu básniček, odpovědí, rušivých slov i přímé přidávání textů do <code>texts.txf</code>. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/poems_rom_select.png" alt="Otevřený soubor poems/poems.rom v ROM Editoru mimo režim úprav s načtenou variantou Básničky">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete poems/poems.rom a v rozbalovacím seznamu vyberte variantu Básničky</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/poems_rom_enter.png" alt="Otevřený soubor poems/poems.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Poems Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Básničky</h2>
+
+        <figure class="figure">
+            <img src="../Img/poems_toolbar.png" alt="Nástrojová lišta Básničky se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 4 — Nástrojová lišta Básničky: Ukončit úpravy, Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Básniček a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>poems.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code>, zahodí neuložené nové TXF texty, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Ověří všech 20 tlačítek slov, uloží sekci <code>[poems]</code> do <code>cdromek.ini</code> a zapíše nově přidané texty do <code>texts.txf</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA BÁSNIČEK & MEDAILE ===================== -->
+    <section id="poem-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Básničky &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> zobrazuje aktivní soubor a sekci (např.
+            <code>cdromek.ini [poems]</code>) a spravuje seznam básniček i medaile. Všechny akce jsou plně vratné přes
+            <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/poems_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Básničky s výběrem básničky, tlačítky a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr básničky, Přidat / Duplikovat / Smazat básničku a Medaile po (max. chyby)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Vybraná básnička</strong></td>
+                <td>Výběr aktivní básničky (<code>Básnička 1 (ID: XXXX)…</code>) — okamžitě překreslí plátno.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat / Duplikovat básničku</strong></td>
+                <td>Přidá novou nebo zduplikuje vybranou básničku (<strong>maximum je 20 básniček</strong>, protože hra má pouze 20 tlačítek pro odpovědi).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat básničku</strong></td>
+                <td>Odstraní básničku i její spárovanou odpověď a na konec <code>words=</code> doplní prázdný rušivý slot, aby zůstalo zachováno 20 tlačítek (poslední básničku smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> (<code>0–99</code> — maximální povolený počet chyb pro zisk příslušné medaile).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== BÁSNIČKY, ODPOVĚDI & RUŠIVÉ TEXTY ===================== -->
+    <section id="poem-answer" data-sec>
+        <h2>2. Sekce „Básničky“ &amp; „Rušivé texty“</h2>
+        <p>
+            Prostřední část panelu propojuje jednotlivé sloty v <code>cdromek.ini</code> s konkrétními ID textů z
+            <code>texts.txf</code> (textová pole jsou zde pouze pro náhled; samotný text se řídí zadaným <strong>ID Textu</strong>):
+        </p>
+        <ul>
+            <li>
+                <strong>Básničky:</strong>
+                <ul>
+                    <li><strong>Text básničky &amp; ID Textu (<code>poems=</code>):</strong> Změnou číselníku <code>ID Textu</code> (<code>0–99 999</code>) přiřadíte libovolný text z <code>texts.txf</code> a okamžitě jej uvidíte na plátně včetně zalomení řádků.</li>
+                    <li><strong>Text odpovědi &amp; ID Textu (<code>words=</code>):</strong> Určuje správné doplňované slovo pro vybranou básničku (na plátně svítí <strong>zeleně</strong>).</li>
+                </ul>
+            </li>
+            <li><strong>Rušivé texty (<code>words[N..19]</code>):</strong> Pokud máte méně než 20 básniček, zbývající tlačítka v mřížce <code>5 × 4</code> vyplňujete právě zde. Roletka <strong>Výběr rušivého textu</strong> ukazuje přesné číslo tlačítka (<code>Rušivý 1 (Tlačítko 16, ID: XXXX)</code>) a číselník <code>ID Textu</code> mu přiřadí libovolné slovo z <code>texts.txf</code>. <em>(Při 20/20 básničkách se tato sekce automaticky vypne.)</em></li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/poems_panel_poems.png" alt="Sekce Básničky a Rušivé texty v pravém panelu s náhledem textu a číselníky ID Textu">
+            <figcaption>Obr. 6 — Sekce Básničky (Text básničky + Text odpovědi s ID) a Rušivé texty pro zbývající tlačítka do 20</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== BANKA TEXTŮ & PŘIDÁVÁNÍ DO TXF ===================== -->
+    <section id="txf-injection" data-sec>
+        <h2>3. Sekce „Texty“ (Přímé přidávání do <code>texts.txf</code>) &amp; „Soubory a vlastnosti“</h2>
+        <p>
+            Nemusíte otevírat samostatný <a href="../editors/txf.html">TXF Editor</a> — nové básničky, odpovědi i rušivá slova
+            můžete vytvářet přímo ve spodní sekci <strong>Texty</strong>:
+        </p>
+        <ol>
+            <li><strong>Přehled všech textů (<code>LstB_WordsList</code>):</strong> Zobrazuje pohromadě všechny aktivní <code>[Básnička N]</code>, <code>[Odpověď N]</code>, <code>[Rušivý text N]</code> i nově přidané <code>[Nová … TXF]</code> položky včetně jejich ID.</li>
+            <li><strong>Přidání nového textu (<code>Přidat</code>):</strong> Zvolte <strong>Typ textu</strong> (<em>Básnička</em>, <em>Odpověď</em> nebo <em>Rušivý element</em>), napište text do víceřádkového pole a klikněte na <strong>Přidat</strong>. Editor automaticky najde <strong>první volné TXF ID</strong>, okamžitě text vloží do živého <code>texts.txf</code> a zobrazí jeho nové ID ve stavovém řádku (toto ID pak stačí zadat do příslušného číselníku <em>ID Textu</em> výše).</li>
+            <li><strong>Odebrání (<code>Odebrat</code>):</strong> U nově přidaného TXF textu položku zcela smaže; u existující reference básničky nebo slova bezpečně <strong>vynuluje slot na <code>0</code></strong> (aniž by posunul ostatní ID).</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Zpřístupňuje editaci případných dalších klíčů (<code>Ostatní INI parametry</code>) ze sekce <code>[poems]</code>.</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/poems_panel_texts.png" alt="Sekce Texty s přehledem slov, výběrem typu textu, polem pro nový text, tlačítky Přidat/Odebrat a spodním Property Gridem">
+            <figcaption>Obr. 7 — Sekce Texty (přehled + přímé vkládání nových textů do texts.txf) a spodní Property Grid</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro básničky, odpovědi, rušivé texty, medaile i nové TXF injekce</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Validovat a uložit <code>[poems]</code> + <code>texts.txf</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Validace při uložení (<kbd>Ctrl+S</kbd>) &amp; Co mění ve hře</h2>
+        <p>
+            Před uložením (<kbd>Ctrl+S</kbd>) editor zkontroluje, že seznam <code>words=</code> obsahuje <strong>všech 20 slov</strong>
+            a žádné z 20 tlačítek nemá prázdné ID (<code>ID = 0</code>). Poté <code>PoemsEncoder</code> přepíše sekci
+            <code>[poems]</code> v <code>Edit/Edited/cdromek.ini</code> a pokud jste vytvořili nové texty,
+            <code>TxfEncoder</code> je současně zapíše do <code>Edit/Edited/texts.txf</code> i projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě načte vaše nové nebo upravené
+            <strong>Básničky</strong>, spárované odpovědi, rušivá slova i upravené limity chyb pro získání medailí.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - FTI Editor (Fonty &amp; Písma)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .row-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>FTI Editor (Definice písem &amp; Fontů — <code>.fti</code>)</h1>
+        <p>Editor systémových písem hry (<code>fonts.fti</code>) — tabulka fontů s přímou úpravou parametrů, systémový výběr písma, živý náhled české diakritiky a 64bajtové záznamy Windows <code>LOGFONT</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Živý náhled písma</span>
+            <span class="badge green">Inline &amp; Systémový výběr fontu</span>
+            <span class="badge amber">Přidání fontu (Ctrl+N / Ctrl+T)</span>
+            <span class="badge purple">64-Byte LOGFONT záznam</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Rozdělené plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava &amp; Přidání fontu</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.fti)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ROZDĚLENÉ PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.fti</code> &amp; Jak funguje rozdělené plátno</h2>
+        <p>
+            Soubor <code>.fti</code> (typicky <code>fonts.fti</code>) obsahuje <strong>centrální seznam všech písem používaných hrou</strong>
+            pro titulky, dialogy a uživatelské rozhraní. Každé písmo má své číselné <strong>ID Fontu</strong>, na které se následně
+            odkazuje soubor <a href="pid.html"><code>persons.pid</code></a> (přiřazení fontu konkrétní postavě) i <a href="ans.html">ANS Editor</a>.
+        </p>
+        <p>
+            Pracovní plocha je rozdělena svislým oddělovačem na dvě části: vlevo je <strong>tabulka všech definovaných fontů</strong>
+            (<code>ID Fontu</code>, <code>Rodina (Název)</code>, <code>Výška</code>, <code>Váha (Tučnost)</code>, <code>Kurzíva</code>)
+            a vpravo <strong>živý náhledový panel</strong>, který pro vybraný řádek okamžitě vykreslí ukázku české diakritiky,
+            velkých/malých písmen, číslic i speciálních znaků.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/fti_main.png" alt="Hlavní okno FTI Editoru s tabulkou fontů vlevo a živým náhledem písma vpravo">
+            <figcaption>Obr. 1 — FTI Editor: vlevo tabulka definovaných písem, vpravo živý náhled vybraného fontu s českou diakritikou a metadaty</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Barevné rozlišení řádků v tabulce</strong><span>Stav editace</span></div>
+        <table>
+            <tr><th style="width:28%;">Barva řádku</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="row-badge" style="background:#1e1e1e;"></span><strong>Tmavý řádek</strong></td>
+                <td>Původní neupravená definice fontu načtená z originálního souboru.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#282828;"></span><strong>Mírně zesvětlené buňky</strong></td>
+                <td>Aktivní <strong>Režim úprav</strong> (<kbd>Ctrl+E</kbd>) — sloupce <em>Výška</em>, <em>Váha</em> a <em>Kurzíva</em> jsou odemčené pro přímou editaci.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#006400;"></span><strong>Zelený řádek</strong></td>
+                <td>Upravený nebo nově přidaný font (načtený z databáze nebo čekající na uložení).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta FTI Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/fti_toolbar.png" alt="Nástrojová lišta FTI Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta FTI Editoru (režim úprav, přidat font, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Odemkne přímou editaci výšky, váhy a kurzívy v tabulce i změnu písma dvojklikem na název rodiny.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_font.svg" alt=""></td><td><strong>Přidat nový font</strong></td><td><kbd>Ctrl+N</kbd> / <kbd>Ctrl+T</kbd></td><td>Otevře dialog pro vytvoření nové definice fontu s automaticky navrženým volným <code>ID Fontu</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.fti</code> z <code>Edit/Edited/</code> a načte původní herní fonty.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží upravené řádky do DB, zakóduje fyzický <code>.fti</code> soubor do <code>Edit/Edited/</code> a ukončí režim úprav.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.fti</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA & PŘIDÁNÍ FONTU ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava existujícího &amp; Přidání nového fontu</h2>
+
+        <div class="ed-head green"><strong>1. Úprava existujícího fontu (<kbd>Ctrl+E</kbd>)</strong><span>Inline v tabulce nebo přes systémový výběr</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>).</li>
+            <li><strong>Rychlá úprava parametrů v tabulce:</strong> Přímo v buňkách můžete přepsat <strong>Výšku</strong> (v pixelech), <strong>Váhu</strong> (např. <code>400</code> = normální, <code>700</code> = tučné) nebo přepnout <strong>Kurzívu</strong> (rozbalovací seznam <em>Ano / Ne</em>).</li>
+            <li><strong>Změna rodiny písma (Systémový dialog):</strong> <strong>Dvojklikněte na buňku ve sloupci <code>Rodina (Název)</code></strong> — otevře se standardní systémové okno Windows pro výběr písma, kde pohodlně zvolíte libovolný nainstalovaný font, jeho velikost, tučnost, kurzívu, podtržení i přeškrtnutí.</li>
+            <li>Každá změna okamžitě aktualizuje pravý náhledový panel, obarví řádek zeleně a zapíše se do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/fti_add_dialog.png" alt="Dialog Přidat nový font v FTI Editoru s výběrem písma a znakovou sadou">
+            <figcaption>Obr. 3 — Dialog Přidat nový font (Ctrl+N / Ctrl+T): systémový Font Picker, ID, znaková sada (EASTEUROPE 238), rozměry, tučnost a styly</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>2. Přidání nového fontu (<kbd>Ctrl+N</kbd> / <kbd>Ctrl+T</kbd>)</strong><span>Vytvoření nového ID pro postavy nebo UI</span></div>
+        <p>
+            Stiskem <kbd>Ctrl+N</kbd> (nebo <kbd>Ctrl+T</kbd>) otevřete dialog pro přidání nové definice fontu.
+            Nejrychlejší cestou je vybrat písmo přes horní <strong>systémový výběr písma</strong>, který automaticky předvyplní název, výšku, tučnost i styly — a poté parametry doladit:
+        </p>
+        <table>
+            <tr><th style="width:28%;">Pole v dialogu</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>ID Fontu</strong></td>
+                <td>Unikátní číselné ID (editor automaticky navrhne další volné číslo). Duplicitní ID editor odmítne.</td>
+            </tr>
+            <tr>
+                <td><strong>Znaková sada (<code>CharSet</code>)</strong></td>
+                <td>
+                    Určuje kódování znaků ve Windows GDI:
+                    <ul>
+                        <li><strong><code>EASTEUROPE (238)</code> (výchozí):</strong> Správné vykreslování české diakritiky (<em>ě, š, č, ř, ž, ý, á, í, é…</em>).</li>
+                        <li><strong><code>ANSI (0)</code> / <code>DEFAULT (1)</code>:</strong> Základní anglická / výchozí systémová sada.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Název fontu (<code>FaceName</code>)</strong></td>
+                <td>Přesný název písma nainstalovaného v systému Windows (max. 31 znaků).</td>
+            </tr>
+            <tr>
+                <td><strong>Výška &amp; Šířka</strong></td>
+                <td>Výška písma (v souboru se ukládá jako záporná hodnota dle Windows <code>LOGFONT</code>); <strong>Šířka <code>0</code></strong> znamená automatický poměr stran.</td>
+            </tr>
+            <tr>
+                <td><strong>Váha &amp; Styly</strong></td>
+                <td>Výběr tučnosti (<strong>Normální 400</strong> / <strong>Tučné 700</strong>) a přepínače <strong>Kurzíva</strong>, <strong>Podtržené</strong> a <strong>Přeškrtnuté</strong>.</td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Používejte písma dostupná ve Windows</div>
+            Hra používá nativní vykreslování písem systému Windows (GDI <code>LOGFONT</code>). Pokud zvolíte speciální font,
+            který jiný hráč nemá nainstalovaný v systému, Windows jej automaticky nahradí výchozím systémovým písmem.
+            Pro mody sdílené s ostatními proto doporučujeme standardní systémová písma (např. <em>Arial</em>, <em>Times New Roman</em>, <em>Tahoma</em>, <em>Comic Sans MS</em>).
+        </div>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            FTI Editor nepoužívá záložku Nástroje — pravý panel <strong>Vlastnosti</strong> zobrazuje přehledové informace o otevřeném souboru
+            (název zdrojového souboru a celkový počet definovaných fontů).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/fti_properties.png" alt="Panel Vlastnosti v FTI Editoru">
+            <figcaption>Obr. 4 — Panel Vlastnosti: název zdrojového souboru .fti a celkový počet definovaných fontů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav FTI</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd> / <kbd>Ctrl+T</kbd></td><td>Otevřít dialog <strong>Přidat nový font</strong></td></tr>
+            <tr><td><strong>Dvojklik na sloupec <code>Rodina (Název)</code></strong> <em>(v Edit Módu)</em></td><td>Otevřít systémový výběr písma Windows pro vybraný řádek</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat <code>.fti</code> soubor (vypne režim úprav)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.fti</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.FTI) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.fti</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor upravené fonty do projektové databáze (tabulka <code>FtiModifications</code>)
+            a <code>FtiEncoder</code> zachová originální textovou hlavičku souboru, zapíše aktuální počet fontů a vyexportuje všechny
+            64bajtové záznamy do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>Proměnná (zarovnáno na 4 B)</td><td><code>char[]</code></td><td>Signatura začínající <code>"CP "</code> ukončená <code>\n\n</code> (zarovnaná na násobek 4 B). Zachovává se 1:1.</td></tr>
+            <tr><td><strong>Počet fontů</strong></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet 64bajtových definic fontů (<code>totalCount</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam fontu</strong> (<code>× N</code>)</td>
+                <td><strong>64 B</strong> / font</td>
+                <td><code>LOGFONT</code> blok</td>
+                <td>
+                    <code>+0x00</code> (<code>int32</code>) <code>id</code>;<br>
+                    <code>+0x04</code> (<code>int32</code>) <code>height</code> (výška písma, záporná = výška znaku);<br>
+                    <code>+0x08</code> (<code>int32</code>) <code>width</code> (šířka, <code>0</code> = auto);<br>
+                    <code>+0x0C .. +0x13</code> (8 B) <code>Escapement</code> &amp; <code>Orientation</code> (<code>0</code>);<br>
+                    <code>+0x14</code> (<code>int32</code>) <code>weight</code> (<code>400</code> = normální, <code>700</code> = tučné);<br>
+                    <code>+0x18</code> (<code>uint8</code>) <code>italic</code>, <code>+0x19</code> <code>underline</code>, <code>+0x1A</code> <code>strikeOut</code>, <code>+0x1B</code> <code>charSet</code> (<code>238</code> = EASTEUROPE);<br>
+                    <code>+0x1C .. +0x1F</code> (4 B) přesnost / kvalita / pitch (<code>0</code>);<br>
+                    <code>+0x20 .. +0x3F</code> (32 B) <code>faceName</code> (název písma zakončený <code>\0</code>).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) vykresluje hra titulky, dialogy i popisy v rozhraní pomocí upravených
+            fontů — můžete tak zvětšit písmo pro lepší čitelnost, změnit styl nebo tučnost vybraných písem, případně přidat zcela
+            nová ID fontů a přiřadit je postavám v <a href="pid.html">PID Editoru</a>.
+        </p>
+    </section>
+
+</body>
+</html>

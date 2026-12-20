@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>Zajímavosti - Soundtrack série CD-Romek (CDR 14–42)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .snd-table td {
+            vertical-align: middle;
+            font-size: 12.5px;
+        }
+
+        .play-btn {
+            background: #2d2d34;
+            color: #e5e7eb;
+            border: 1px solid #4b5563;
+            border-radius: 4px;
+            width: 30px;
+            height: 26px;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+            .play-btn:hover:not(:disabled) {
+                background: #2563eb;
+                border-color: #3b82f6;
+                color: #fff;
+            }
+
+            .play-btn.playing {
+                background: #16a34a;
+                border-color: #22c55e;
+                color: #fff;
+            }
+
+            .play-btn:disabled {
+                opacity: 0.30;
+                cursor: not-allowed;
+            }
+
+        .player-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #232329;
+            border: 1px solid #3c3c44;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin: 12px 0 18px 0;
+            font-size: 12.5px;
+        }
+
+            .player-bar .now-playing {
+                flex: 1;
+                color: #d1d5db;
+            }
+
+                .player-bar .now-playing strong {
+                    color: #60a5fa;
+                }
+
+        .fmt-badge {
+            display: inline-block;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: #2d2d34;
+            color: #93c5fd;
+        }
+
+        .tr-group td {
+            background: #27272e !important;
+            color: #60a5fa;
+            font-weight: 700;
+            padding: 7px 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Soundtrack série Čtyřlístek CD-Romek (CDR 14–42)</h1>
+        <p>Kompletní katalog hudby a znělek ze všech čtyřlístkovských vydání <strong>CD-Romku</strong> — včetně metadat skladeb, autorů (<strong>Petr Havránek</strong> &amp; <strong>Marek Bulant</strong>), prvního výskytu a přímého přehrávání z aktuálně otevřeného projektu</p>
+        <div class="badge-row">
+            <span class="badge blue">85 unikátních skladeb (101 souborů WAV/OGG)</span>
+            <span class="badge green">Hlavní skladatel: Petr Havránek</span>
+            <span class="badge amber">Spoluautor (CDR-20): Marek Bulant</span>
+            <span class="badge purple">Přechod WAV → OGG od CDR-19/21</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#summary">Přehled počtu skladeb podle vydání</a>
+        <a href="#trivia">Zajímavosti z metadat</a>
+        <a href="#tracklist">Kompletní seznam skladeb (85)</a>
+    </div>
+
+    <div class="player-bar">
+        <span id="playerStatus" class="now-playing">
+            <strong>Přehrávač:</strong> Otevřete projekt s rozbaleným <code>speech.res</code> pro přehrání dostupných skladeb.
+        </span>
+        <button id="btnStopAll" class="play-btn" style="width:auto;padding:0 10px;" disabled>■ Stop</button>
+    </div>
+
+    <!-- ===================== SOUHRN ===================== -->
+    <section id="summary" data-sec>
+        <h2>Přehled počtu skladeb podle prvního výskytu</h2>
+        <p>
+            V archivech série CDR 14–42 se nachází celkem <strong>85 unikátních hudebních skladeb a znělek</strong>
+            (celkem <strong>101 souborů</strong>, protože 16 starších skladeb bylo v pozdějších dílech překonvertováno
+            z <code>.wav</code> do <code>.ogg</code>).
+        </p>
+        <table>
+            <tr>
+                <th>Vydání / Složka</th>
+                <th>Nových skladeb</th>
+                <th>Vydání / Složka</th>
+                <th>Nových skladeb</th>
+                <th>Vydání / Složka</th>
+                <th>Nových skladeb</th>
+            </tr>
+            <tr>
+                <td><strong>(root)</strong> — CDR-14+</td>
+                <td>1</td>
+                <td><strong>CDR-20</strong> (<code>20/</code>)</td>
+                <td>6</td>
+                <td><strong>CDR-32</strong> (<code>32/</code>)</td>
+                <td>4</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-14</strong> (<code>14/</code>)</td>
+                <td>7</td>
+                <td><strong>CDR-21</strong> (<code>21/</code> + <code>jingles/</code>)</td>
+                <td>14 <em>(6 + 8 znělek)</em></td>
+                <td><strong>CDR-34</strong> (<code>34/</code>)</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-15</strong> (<code>15/</code>)</td>
+                <td>5</td>
+                <td><strong>CDR-22</strong> (<code>22/</code>)</td>
+                <td>3</td>
+                <td><strong>CDR-36</strong> (<code>36/</code>)</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-16</strong> (<code>16/</code>)</td>
+                <td>4</td>
+                <td><strong>CDR-26</strong> (<code>26/</code> + <code>jingles/</code>)</td>
+                <td>6 <em>(2 + 4 znělky)</em></td>
+                <td><strong>CDR-38</strong> (<code>38/</code>)</td>
+                <td>2</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-17</strong> (<code>17/</code>)</td>
+                <td>5</td>
+                <td><strong>CDR-28</strong> (<code>28/</code>)</td>
+                <td>5</td>
+                <td><strong>CDR-40</strong> (<code>40/</code>)</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td><strong>CDR-18</strong> (<code>18/</code>)</td>
+                <td>7</td>
+                <td><strong>CDR-30</strong> (<code>30/</code>)</td>
+                <td>2</td>
+                <td><strong>CDR-42</strong></td>
+                <td>0 <em>(recykluje starší)</em></td>
+            </tr>
+            <tr>
+                <td><strong>CDR-19</strong> (<code>19/</code>)</td>
+                <td>5</td>
+                <td><strong>Celkem unikátních</strong></td>
+                <td><strong>85 skladeb</strong></td>
+                <td><strong>Celkem souborů</strong></td>
+                <td><strong>101 (WAV + OGG)</strong></td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZAJÍMAVOSTI Z METADAT ===================== -->
+    <section id="trivia" data-sec>
+        <h2>Zajímavosti ukryté v metadatech skladeb</h2>
+        <ul>
+            <li><strong>Přečíslované albumy:</strong> Skladby <code>25_0_main.ogg</code> až <code>25_5.ogg</code> v <strong>CDR-26</strong> nesou v komentáři <code>CDR 25</code> a skladby <code>LazyNoon.ogg</code> / <code>Moovin.ogg</code> v <strong>CDR-30</strong> mají v albu uvedeno <code>CDR 27</code>.</li>
+            <li><strong>Ferda v Čtyřlístku:</strong> Skladba <code>ferda.ogg</code> z <strong>CDR-38</strong> má v metadatech přímo album <code>Ferda1</code> — byla převzata z dílu s Ferdou Mravencem.</li>
+            <li><strong>Japonská verze koupelny:</strong> Skladba <code>BathRoom.ogg</code> z <strong>CDR-36</strong> má v metadatech humorný název <code>BathRoom (japan version ;)</code>.</li>
+            <li><strong>Zatoulaný soubor v <code>cdromek.res</code>:</strong> Jako jediná skladba v celé sérii není <code>MuscleMan.ogg</code> (CDR-40) uložená ve <code>speech.res</code>, ale přímo v herním archivu <code>cdromek.res</code>.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== KOMPLETNÍ SEZNAM SKLADEB ===================== -->
+    <section id="tracklist" data-sec>
+        <h2>Kompletní seznam skladeb (seřazeno podle prvního výskytu)</h2>
+        <table class="snd-table">
+            <tr>
+                <th style="width:44px;">Přehrát</th>
+                <th style="width:24%;">Soubor</th>
+                <th style="width:28%;">Název (metadata)</th>
+                <th style="width:26%;">Autor / Skladatel</th>
+                <th style="width:12%;">Formát</th>
+            </tr>
+
+            <tr class="tr-group"><td colspan="5">Kořenová složka music/ (od CDR-14)</td></tr>
+            <tr><td><button class="play-btn" data-key="pexeso" disabled>▶</button></td><td><code>pexeso</code></td><td><em>(bez metadat)</em></td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-14 — složka music/14/ (7 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="14/4l2" disabled>▶</button></td><td><code>14/4L2</code></td><td>4L, part II.</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="14/4l_1" disabled>▶</button></td><td><code>14/4l_1</code></td><td>4lístek, part I.</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="14/j_p1" disabled>▶</button></td><td><code>14/J_P1</code></td><td>—</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="14/j_p3" disabled>▶</button></td><td><code>14/J_P3</code></td><td>—</td><td>Petr H.</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="14/j_p4" disabled>▶</button></td><td><code>14/J_P4</code></td><td>—</td><td>Petr H.</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="14/konec2" disabled>▶</button></td><td><code>14/KONEC2</code></td><td>Konec P</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="14/rr" disabled>▶</button></td><td><code>14/RR</code></td><td>R&amp;R loop</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-15 — složka music/15/ (5 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="15/aerobeat" disabled>▶</button></td><td><code>15/AeroBeat</code></td><td>Miss AeroBeat 2001</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="15/dechovka" disabled>▶</button></td><td><code>15/Dechovka</code></td><td>Dechovka</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="15/mechanoid" disabled>▶</button></td><td><code>15/Mechanoid</code></td><td>Mechanoid</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="15/theend" disabled>▶</button></td><td><code>15/TheEnd</code></td><td>AeroBeat - The End</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="15/loupez" disabled>▶</button></td><td><code>15/loupez</code></td><td>Loupez</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-16 — složka music/16/ (4 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="16/3_finale" disabled>▶</button></td><td><code>16/3_finale</code></td><td>Finale</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="16/3_garden" disabled>▶</button></td><td><code>16/3_garden</code></td><td>Garden</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="16/3_lab" disabled>▶</button></td><td><code>16/3_lab</code></td><td>Laboratory</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="16/3_str_loop" disabled>▶</button></td><td><code>16/3_str_loop</code></td><td>Strach - loop</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-17 — složka music/17/ (5 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="17/astro_v2" disabled>▶</button></td><td><code>17/astro_V2</code></td><td>V2</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="17/atoms" disabled>▶</button></td><td><code>17/atoms</code></td><td>Atoms</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="17/konec" disabled>▶</button></td><td><code>17/konec</code></td><td>The End - 17</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="17/melanch" disabled>▶</button></td><td><code>17/melanch</code></td><td>Melancholic</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="17/spech" disabled>▶</button></td><td><code>17/spech</code></td><td>Hurry up</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-18 — složka music/18/ (7 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="18/sym_a" disabled>▶</button></td><td><code>18/sym_a</code></td><td>4L Heroes</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="18/sym_b" disabled>▶</button></td><td><code>18/sym_b</code></td><td>4L symf b</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="18/sym_c" disabled>▶</button></td><td><code>18/sym_c</code></td><td>4L symf c</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="18/sym_d" disabled>▶</button></td><td><code>18/sym_d</code></td><td>4L Optimistic symfony (d)</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="18/sym_e" disabled>▶</button></td><td><code>18/sym_e</code></td><td>4L symf e</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="18/sym_f" disabled>▶</button></td><td><code>18/sym_f</code></td><td>Good End v.2</td><td>—</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="18/xixit_v1" disabled>▶</button></td><td><code>18/xixit_v1</code></td><td>V1</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-19 — složka music/19/ (5 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="19/acustic" disabled>▶</button></td><td><code>19/acustic</code></td><td>Acustic Dance</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="19/devil speed" disabled>▶</button></td><td><code>19/devil speed</code></td><td>Devil Speed</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="19/prizrak" disabled>▶</button></td><td><code>19/prizrak</code></td><td>Prizrak</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="19/rar" disabled>▶</button></td><td><code>19/rar</code></td><td>Rock'n'Roll</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="19/use" disabled>▶</button></td><td><code>19/use</code></td><td>Use</td><td>—</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-20 — složka music/20/ (6 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="20/1_detska" disabled>▶</button></td><td><code>20/1_detska</code></td><td>Detska</td><td>Petr Havránek + Marek Bulant</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="20/2_varianta2" disabled>▶</button></td><td><code>20/2_varianta2</code></td><td>Detska ver.2</td><td>Petr Havránek + Marek Bulant</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="20/3_drama" disabled>▶</button></td><td><code>20/3_drama</code></td><td>Drama</td><td>Petr Havránek + Marek Bulant</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="20/4_poklid" disabled>▶</button></td><td><code>20/4_poklid</code></td><td>Poklid</td><td>Petr Havránek + Marek Bulant</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="20/5_optimistic" disabled>▶</button></td><td><code>20/5_optimistic</code></td><td>4L Optimistic symfony</td><td>Petr Havránek</td><td><span class="fmt-badge">WAV</span></td></tr>
+            <tr><td><button class="play-btn" data-key="20/6_smutek" disabled>▶</button></td><td><code>20/6_smutek</code></td><td>Smutek</td><td>Petr Havránek + Marek Bulant</td><td><span class="fmt-badge">WAV / OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-21 — složky music/21/ a music/jingles/ (6 skladeb + 8 znělek)</td></tr>
+            <tr><td><button class="play-btn" data-key="21/aktay" disabled>▶</button></td><td><code>21/AktaY</code></td><td>Akta Y</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="21/flyin spy" disabled>▶</button></td><td><code>21/Flyin Spy</code></td><td>Flyin Spy</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="21/home sweet home - end" disabled>▶</button></td><td><code>21/Home sweet home - end</code></td><td>Home sweet home - end</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="21/home sweet home" disabled>▶</button></td><td><code>21/Home sweet home</code></td><td>Home sweet home</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="21/banditti" disabled>▶</button></td><td><code>21/banditti</code></td><td>banditti</td><td>—</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="21/happysong" disabled>▶</button></td><td><code>21/happysong</code></td><td>ufo</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j2" disabled>▶</button></td><td><code>jingles/j2</code></td><td>j2</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j3" disabled>▶</button></td><td><code>jingles/j3</code></td><td>j3</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j4" disabled>▶</button></td><td><code>jingles/j4</code></td><td>j4</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j5" disabled>▶</button></td><td><code>jingles/j5</code></td><td>j5</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j6" disabled>▶</button></td><td><code>jingles/j6</code></td><td>j6</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j7" disabled>▶</button></td><td><code>jingles/j7</code></td><td>j7</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j8" disabled>▶</button></td><td><code>jingles/j8</code></td><td>j8</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/j9" disabled>▶</button></td><td><code>jingles/j9</code></td><td>j9</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-22 — složka music/22/ (3 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="22/kwikfox" disabled>▶</button></td><td><code>22/KwikFox</code></td><td>KwikFox</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="22/man-hat-n" disabled>▶</button></td><td><code>22/Man-Hat-N</code></td><td>Man-Hat-N</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="22/whatsup" disabled>▶</button></td><td><code>22/WhatsUp</code></td><td>WhatsUp</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-26 — složky music/26/ a music/jingles/ (2 skladby + 4 znělky)</td></tr>
+            <tr><td><button class="play-btn" data-key="26/25_0_main" disabled>▶</button></td><td><code>26/25_0_main</code></td><td>25/Main <em>(komentář: CDR 25)</em></td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="26/25_3" disabled>▶</button></td><td><code>26/25_3</code></td><td>25/3 <em>(komentář: CDR 25)</em></td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/25_1" disabled>▶</button></td><td><code>jingles/25_1</code></td><td>25/1</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/25_2" disabled>▶</button></td><td><code>jingles/25_2</code></td><td>25/2</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/25_4" disabled>▶</button></td><td><code>jingles/25_4</code></td><td>25/4</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="jingles/25_5" disabled>▶</button></td><td><code>jingles/25_5</code></td><td>25/5</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-28 — složka music/28/ (5 skladeb)</td></tr>
+            <tr><td><button class="play-btn" data-key="28/chase" disabled>▶</button></td><td><code>28/Chase</code></td><td>Chase</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="28/famfare1" disabled>▶</button></td><td><code>28/famfare1</code></td><td>Famfare 1</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="28/famfare2" disabled>▶</button></td><td><code>28/famfare2</code></td><td>Famfare 2</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="28/jester" disabled>▶</button></td><td><code>28/jester</code></td><td>Jester</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="28/queen" disabled>▶</button></td><td><code>28/queen</code></td><td>Queen</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-30 — složka music/30/ (2 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="30/lazynoon" disabled>▶</button></td><td><code>30/LazyNoon</code></td><td>Lazy Noon <em>(album: CDR 27)</em></td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="30/moovin" disabled>▶</button></td><td><code>30/Moovin</code></td><td>Moovin <em>(album: CDR 27)</em></td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-32 — složka music/32/ (4 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="32/jingle32" disabled>▶</button></td><td><code>32/Jingle32</code></td><td>Jingle 32</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="32/letsgo" disabled>▶</button></td><td><code>32/LetsGo</code></td><td>Lets Go !</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="32/slowdown" disabled>▶</button></td><td><code>32/SlowDown</code></td><td>Slow down</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="32/konec2" disabled>▶</button></td><td><code>32/konec2</code></td><td>KONEC2</td><td>—</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-34 — složka music/34/ (3 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="34/jing" disabled>▶</button></td><td><code>34/Jing</code></td><td>Jingle</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="34/talkie" disabled>▶</button></td><td><code>34/Talkie</code></td><td>Talkie</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="34/r0-bot" disabled>▶</button></td><td><code>34/r0-BOT</code></td><td>r0 BOT 115.4</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-36 — složka music/36/ (3 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="36/bathroom" disabled>▶</button></td><td><code>36/BathRoom</code></td><td>BathRoom (japan version ;)</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="36/labone" disabled>▶</button></td><td><code>36/LabOne</code></td><td>Lab One</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="36/spring garden" disabled>▶</button></td><td><code>36/Spring garden</code></td><td>Spring garden</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-38 — složka music/38/ (2 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="38/ferda" disabled>▶</button></td><td><code>38/ferda</code></td><td>ferda <em>(album: Ferda1)</em></td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="38/underground" disabled>▶</button></td><td><code>38/underground</code></td><td><em>(bez metadat)</em></td><td>—</td><td><span class="fmt-badge">OGG</span></td></tr>
+
+            <tr class="tr-group"><td colspan="5">CDR-40 — složka music/40/ (3 skladby)</td></tr>
+            <tr><td><button class="play-btn" data-key="40/fifi" disabled>▶</button></td><td><code>40/fifi</code></td><td>Fifi</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="40/mushroom" disabled>▶</button></td><td><code>40/mushroom</code></td><td>Mushroom</td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+            <tr><td><button class="play-btn" data-key="40/muscleman" disabled>▶</button></td><td><code>40/MuscleMan</code></td><td>MuscleMan <em>(v cdromek.res!)</em></td><td>Petr Havránek</td><td><span class="fmt-badge">OGG</span></td></tr>
+        </table>
+    </section>
+
+    <script>
+        (function () {
+        const audio = new Audio();
+        let activeBtn = null;
+        let trackMap = {};
+        const statusEl = document.getElementById('playerStatus');
+        const stopBtn = document.getElementById('btnStopAll');
+
+        function resetActive() {
+        if (activeBtn) {
+        activeBtn.textContent = '▶';
+        activeBtn.classList.remove('playing');
+        activeBtn = null;
+        }
+        stopBtn.disabled = true;
+        }
+
+        audio.addEventListener('ended', function () {
+        resetActive();
+        statusEl.innerHTML = '<strong>Přehrávač:</strong> Přehrávání dokončeno.';
+        });
+
+        stopBtn.addEventListener('click', function () {
+        audio.pause();
+        audio.currentTime = 0;
+        resetActive();
+        statusEl.innerHTML = '<strong>Přehrávač:</strong> Zastaveno.';
+        });
+
+        document.querySelectorAll('.play-btn[data-key]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+        const key = btn.getAttribute('data-key');
+        const url = trackMap[key];
+        if (!url) return;
+
+        if (activeBtn === btn) {
+        if (audio.paused) {
+        audio.play();
+        btn.textContent = '⏸';
+        btn.classList.add('playing');
+        } else {
+        audio.pause();
+        btn.textContent = '▶';
+        btn.classList.remove('playing');
+        }
+        return;
+        }
+
+        audio.pause();
+        resetActive();
+        audio.src = url;
+        audio.play();
+        activeBtn = btn;
+        btn.textContent = '⏸';
+        btn.classList.add('playing');
+        stopBtn.disabled = false;
+        statusEl.innerHTML = '<strong>Právě hraje:</strong> <code>' + key + '</code>';
+        });
+        });
+
+        // Called from C++ (CuriositesDialog::InjectAvailableMusic)
+
+        window.cpalStopMusic = function () {
+                audio.pause();
+                audio.currentTime = 0;
+                resetActive();
+            };
+
+            window.addEventListener('pagehide', window.cpalStopMusic);
+
+        window.cpalApplyMusicMap = function (map) {
+        trackMap = map || {};
+        let found = 0;
+        document.querySelectorAll('.play-btn[data-key]').forEach(function (btn) {
+        const key = btn.getAttribute('data-key');
+        if (trackMap[key]) {
+        btn.disabled = false;
+        btn.title = 'Přehrát / Pozastavit';
+        found++;
+        } else {
+        btn.disabled = true;
+        btn.title = 'Soubor není v aktuálně otevřeném projektu';
+        }
+        });
+        statusEl.innerHTML = found > 0
+        ? '<strong>Přehrávač připraven:</strong> V aktuálním projektu nalezeno <strong>' + found + '</strong> skladeb k přehrání.'
+        : '<strong>Přehrávač:</strong> Otevřete projekt s rozbaleným <code>speech.res</code> pro přehrání dostupných skladeb.';
+        };
+        })();
+    </script>
+
+</body>
+</html>

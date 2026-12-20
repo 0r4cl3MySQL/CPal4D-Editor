@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Zeměpis (zemepis/zemepis.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Zeměpis — Editor map a bodů (<code>zemepis/zemepis.rom</code> → <code>cdromek.ini</code> + <code>texts.txf</code>)</h1>
+        <p>Specializovaný vizuální editor výukové minihry <strong>Zeměpis</strong> (<code>zemepis/zemepis.rom</code> → sekce <code>[zemepis*]</code> + sub-sekce <code>[geo_X]</code> v <code>cdromek.ini</code>) — správa více map a jejich GFX framů, interaktivní přidávání, posun a mazání bodů na mapě, přímá injekce nových názvů do <code>texts.txf</code> a medaile za počet chyb</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v zemepis/zemepis.rom (CDR 32, 34 &amp; 40)</span>
+            <span class="badge green">Vizuální editor bodů (Výběr / Přidat / Smazat)</span>
+            <span class="badge amber">Mřížka 20 px &amp; Snap 10 px (800 × 600)</span>
+            <span class="badge purple">Napojeno na cdromek.ini &amp; texts.txf</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Struktura v cdromek.ini</a>
+        <a href="#how-to-enter">Jak editor spustit (z zemepis/zemepis.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#map-management">Správa map (geo_X), GFX Frame &amp; Medaile</a>
+        <a href="#points-editor">Nastavení mapy: Body, Souřadnice &amp; Nové texty v TXF</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & STRUKTURA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Zeměpis &amp; Jak funguje ukládání map</h2>
+        <p>
+            <strong>Zeměpis (<code>zemepis</code>)</strong> je výuková minihra, ve které hráč hledá a označuje města, státy,
+            pohoří nebo světadíly přímo na slepé mapě. Minihra se nachází v <strong>CD-Romcích 32, 34 a 40</strong>.
+        </p>
+        <ul>
+            <li><strong>Hlavní sekce <code>[zemepis*]</code> v <code>cdromek.ini</code>:</strong> Obsahuje seznam map <code>geoparts=geo_1,geo_2…</code>, cestu ke grafice map <code>gfxfile=…</code> a prahy medailí <code>med=B,S,G</code>.</li>
+            <li><strong>Sub-sekce jednotlivých map <code>[geo_X]</code>:</strong> Každá mapa má vlastní snímek <code>gfxfrejm=N</code>, počet bodů <code>num=N</code> a seznam bodů <code>data0=txfId,X,Y,0,0</code>.</li>
+            <li><strong>Živý náhled na plátně:</strong> Editor vykresluje aktivní mapu ze zadaného <code>gfxfile</code> (včetně nativních GFX offsetů) a přes ni všechny body jako <strong>červené zaměřovací čtverečky</strong> s bílým stínovaným popiskem načteným z <code>texts.txf</code> (vybraný bod je zvýrazněn <strong>žlutým rámečkem</strong>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/zemepis_main.png" alt="Hlavní okno editoru Zeměpis s mapou, červenými body a popisky, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Zeměpis: slepá mapa s body a popisky z texts.txf, horní Zeměpis Toolbar a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z ZEMEPIS/ZEMEPIS.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>zemepis/zemepis.rom</code>)</h2>
+        <p>
+            Zeměpis má vlastní složku <strong><code>zemepis</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>zemepis/zemepis.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>zemepis</code></strong>, otevřete <strong><code>zemepis.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>zemepis</code> / <code>zemepis2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Zeměpis Editoru:</strong> Horní lišta se přepne na <strong>Zeměpis Toolbar</strong> a pravý panel načte seznam map (<code>geo_X</code>), seznam bodů na aktivní mapě i přímé přidávání nových názvů do <code>texts.txf</code>. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/zemepis_rom_select.png" alt="Otevřený soubor zemepis/zemepis.rom v ROM Editoru mimo režim úprav s vybranou variantou Zeměpis">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete zemepis/zemepis.rom a v rozbalovacím seznamu vyberte variantu Zeměpis</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/zemepis_rom_enter.png" alt="Otevřený soubor zemepis/zemepis.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Zeměpis Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Zeměpis</h2>
+
+        <figure class="figure">
+            <img src="../Img/zemepis_toolbar.png" alt="Nástrojová lišta Zeměpis se všemi 8 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Zeměpis: Ukončit, Výběr/Posun, Přidat bod, Smazat bod, Mřížka (20 px), Snap (10 px), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Zeměpisu a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>zemepis.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr / Posun bodu</strong></td><td><kbd>V</kbd></td><td>Kliknutím na bod (v okruhu <code>18 px</code>) jej vybere; tažením myší jej plynule přesouvá po mapě (<code>0–800 × 0–600</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Přidat bod</strong></td><td><kbd>B</kbd></td><td>Kliknutím na mapu vloží nový bod a automaticky mu přiřadí text aktuálně vybraný v roletce <em>Text na mapě</em>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Smazat bod</strong></td><td><kbd>E</kbd> / <kbd>Del</kbd></td><td>Kliknutím na bod na mapě (nebo klávesou <kbd>Del</kbd> na vybraném bodu) jej okamžitě odstraní.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne pomocnou mřížku <code>20 × 20 px</code> přes plochu <code>800 × 600</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Při přidávání i posouvání bodů zarovnává souřadnice přesně na násobky <strong><code>10 px</code></strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code>, zahodí neuložené nové TXF texty, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše hlavní sekci <code>[zemepis*]</code>, všechny sub-sekce <code>[geo_X]</code> do <code>cdromek.ini</code> a nové texty do <code>texts.txf</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA MAP, GFX FRAME & MEDAILE ===================== -->
+    <section id="map-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Mapy <code>geo_X</code>, GFX Frame &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam jednotlivých map (<code>geoparts</code>), jejich
+            grafický snímek i bodové limity pro medaile. Všechny akce jsou plně vratné přes <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/zemepis_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Zeměpis s výběrem mapy, GFX Frame mapy, tlačítky a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr mapy (geo_X), GFX Frame mapy (gfxfrejm), Přidat / Duplikovat / Smazat mapu a Medaile po</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Vybraná mapa (<code>geoparts</code>)</strong></td>
+                <td>Přepíná mezi jednotlivými sub-sekcemi map (např. <code>geo_6</code>, <code>geo_7</code>…) a okamžitě překreslí plátno.</td>
+            </tr>
+            <tr>
+                <td><strong>GFX Frame mapy (<code>gfxfrejm</code>)</strong></td>
+                <td>Index snímku (<code>0–99</code>) z hlavního <code>gfxfile</code>, který slouží jako podkladová mapa pro danou sub-sekci.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat / Duplikovat / Smazat mapu</strong></td>
+                <td><em>Přidat mapu</em> vytvoří novou prázdnou sub-sekci (automaticky pojmenovanou <code>geo_N</code>); <em>Duplikovat</em> zkopíruje mapu včetně všech bodů; <em>Smazat mapu</em> ji odstraní z <code>geoparts</code> (poslední mapu smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>med=B,S,G</code> (<code>0–99</code> — maximální povolený počet chyb pro zisk příslušné medaile).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== NASTAVENÍ MAPY: BODY, SOUŘADNICE & TXF ===================== -->
+    <section id="points-editor" data-sec>
+        <h2>2. Sekce „Nastavení mapy“ (Body, Souřadnice &amp; Nové texty v <code>texts.txf</code>)</h2>
+        <p>
+            Prostřední a spodní část panelu slouží k přesné správě všech bodů na aktuální mapě i k vytváření nových názvů
+            přímo v <a href="../editors/txf.html"><code>texts.txf</code></a>:
+        </p>
+        <ul>
+            <li><strong>Seznam bodů (<code>LstB_PointsList</code>):</strong> Zobrazuje všechny body aktivní mapy ve formátu <code>#N | ID XXXX: Název [X, Y]</code>. Kliknutím bod vyberete a zvýrazníte žlutým rámečkem na mapě.</li>
+            <li><strong>Text na mapě &amp; tlačítko <code>Změnit</code>:</strong> Levé pole zobrazuje aktuální název vybraného bodu. V pravé roletce vyberte libovolný jiný text z <code>texts.txf</code> a potvrďte tlačítkem <strong>Změnit</strong>.</li>
+            <li><strong>Pozice X / Pozice Y (<code>0–800</code>, <code>0–600</code>):</strong> Přesné doladění souřadnic vybraného bodu po pixelech (alternativa k tažení myší na plátně).</li>
+            <li><strong>Přidat text (<code>TxtCtrl_AddText</code> + <code>Přidat</code> / <kbd>Enter</kbd>):</strong> Napište nový název (např. název města nebo řeky) a klikněte na <strong>Přidat</strong>. Editor automaticky najde <strong>první volné TXF ID</strong>, okamžitě text vloží do živého <code>texts.txf</code> a <strong>rovnou jej vybere v roletce výše</strong> — můžete jej ihned přiřadit tlačítkem <em>Změnit</em> nebo začít sázet nástrojem <em>Přidat bod (<kbd>B</kbd>)</em>!</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Umožňuje přímo upravit cestu <strong><code>gfxfile</code></strong> i případné další INI parametry ze sekce <code>[zemepis*]</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/zemepis_panel_points.png" alt="Sekce Nastavení mapy v pravém panelu Zeměpis se seznamem bodů, Textem na mapě, souřadnicemi X/Y, Přidat text a Property Gridem">
+            <figcaption>Obr. 6 — Sekce Nastavení mapy (seznam bodů, změna textu, Pozice X/Y, přímé vložení do texts.txf) a spodní Property Grid</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd></td><td>Výběr &amp; Posun bodu / Přidat nový bod / Smazat bod kliknutím</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat aktuálně vybraný bod na mapě</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku <code>20 px</code> / Přichytávat body na mřížku <code>10 px</code></td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro mapy, body, souřadnice, medaile i nové TXF texty</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>cdromek.ini</code> + <code>texts.txf</code> / Obnovit původní soubor (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr bodu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>ZemepisEncoder</code> aktualizovanou hlavní sekci <code>[zemepis*]</code>
+            (<code>geoparts</code>, <code>gfxfile</code>, <code>med</code>) i všechny sub-sekce <code>[geo_X]</code>
+            (s automaticky přečíslovanými <code>data0..dataN</code> a aktualizovaným <code>num</code>) do
+            <code>Edit/Edited/cdromek.ini</code> i projektové databáze. Pokud jste přidali nové názvy, <code>TxfEncoder</code>
+            je současně uloží do <code>Edit/Edited/texts.txf</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě načte vaše nové nebo upravené slepé mapy pro
+            <strong>Zeměpis</strong> včetně přemístěných bodů, nových názvů v <code>texts.txf</code> i upravených prahů pro medaile.
+        </p>
+    </section>
+
+</body>
+</html>

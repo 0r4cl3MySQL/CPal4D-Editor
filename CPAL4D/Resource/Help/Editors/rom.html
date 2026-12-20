@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - ROM Editor (Scéna)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>ROM Editor (Kompozice scény — <code>.rom</code>)</h1>
+        <p>Hlavní scénický prohlížeč a kompozitor propojující všech 6 vrstev místnosti, test paralaxy kamery i vstupní brána do editorů miniher</p>
+        <div class="badge-row">
+            <span class="badge blue">6 vrstev scény</span>
+            <span class="badge green">Direct2D náhled</span>
+            <span class="badge amber">Hostitel editorů miniher</span>
+            <span class="badge purple">800 B binární formát</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Legenda čar</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#properties">Panel Vlastnosti &amp; CB</a>
+        <a href="#tools">Panel Nástroje &amp; Minihry</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.rom)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & LEGENDA ČAR ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.rom</code> &amp; Co ROM Editor dělá</h2>
+        <p>
+            Soubor <code>.rom</code> (<em>Room Composition</em>) je hlavní „rozvržení místnosti“ v enginu CPal2D.
+            Sám o sobě neobsahuje obrázky ani polygony — místo toho definuje rozměry scény (<code>width × height</code>) a
+            odkazuje na <strong>6 samostatných souborů vrstev</strong>, ze kterých hra místnost za běhu poskládá:
+            <a href="spr.html"><code>.spr</code></a>, <a href="lay.html"><code>.lay</code></a>,
+            <a href="cbx.html"><code>.cbx</code></a>, <a href="pth.html"><code>.pth</code></a>,
+            <a href="ans.html"><code>.ans</code></a> a <a href="flt.html"><code>.flt</code></a>.
+        </p>
+        <p>
+            V <strong>CPal4D Editoru</strong> navíc ROM Editor slouží jako <strong>hostitelské plátno pro editory miniher</strong>
+            — po načtení varianty minihry z <code>.ini</code> (např. <code>blud.rom</code>, <code>atomix.rom</code>, <code>puzzle.rom</code>)
+            se scéna přepne do živého náhledu levelu a z panelu <strong>Nástroje</strong> lze spustit dedikovaný editor dané minihry.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/rom_main.png" alt="Hlavní okno ROM Editoru se zobrazenými vrstvami scény">
+            <figcaption>Obr. 1 — ROM Editor: složená scéna se zapnutými vrstvami kolizí, cest, filtrů, kanálů a spritů</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda — Co znamenají jednotlivé čáry a boxy na plátně</strong><span>Rozlišení vrstev</span></div>
+        <table>
+            <tr><th style="width:16%;">Vrstva</th><th style="width:26%;">Styl vykreslení</th><th>Co na plátně představuje</th></tr>
+            <tr>
+                <td><a href="cbx.html"><strong>CBX</strong></a></td>
+                <td><span class="line-sample" style="border-top:3px solid #e65f5f;"></span><strong>Plná čára</strong> (barva polygonu)</td>
+                <td>Kolizní a klikací polygony (<code>.cbx</code>) s poloprůhlednou výplní, očíslovanými vrcholy a středovým <code>[ID]</code>.</td>
+            </tr>
+            <tr>
+                <td><a href="flt.html"><strong>FLT</strong></a></td>
+                <td><span class="line-sample" style="border-top:3px dotted #e178b9;"></span><strong>Tečkovaná čára</strong> (barva filtru)</td>
+                <td>Barevné a světelné filtry (<code>.flt</code>) s jednolitou nebo přechodovou (gradientní) výplní a štítkem <code>FLT #id (RGB)</code>.</td>
+            </tr>
+            <tr>
+                <td><a href="pth.html"><strong>PTH</strong></a></td>
+                <td><span class="line-sample" style="border-top:3px dashed #e6c346;"></span><strong>Čárkovaná čára</strong> (barva cesty)</td>
+                <td>Navigační cesty a zóny pohybu postav (<code>.pth</code>) se čtvercovými uzly a popisky <code>P&lt;id&gt;.&lt;kontura&gt;-&lt;bod&gt;</code>.</td>
+            </tr>
+            <tr>
+                <td><a href="spr.html"><strong>SPR</strong></a></td>
+                <td><svg width="48" height="6" style="vertical-align:middle;margin-right:6px;"><line x1="0" y1="3" x2="48" y2="3" stroke="#32ff32" stroke-width="2" stroke-dasharray="10,4,2,4" /></svg><strong>Čerchovaná čára</strong> (zelená)</td>
+                <td>2D objekty a grafika scény (<code>.spr</code>) seřazené podle Z-Orderu; v režimu úprav zobrazují zelený čerchovaný obrys a zelený pivot bod.</td>
+            </tr>
+            <tr>
+                <td><a href="ans.html"><strong>ANS</strong></a></td>
+                <td><strong>Zaoblený box na pozici</strong></td>
+                <td>Kanály odpovědí a mluvení (<code>.ans</code>) vykreslené přímo v místě kotvy (červený křížek) s ID, jménem postavy z <code>persons.pid</code> a souřadnicemi X/Y. Plný okraj = výchozí kanál, přerušovaný = alternativní.</td>
+            </tr>
+            <tr>
+                <td><a href="lay.html"><strong>LAY</strong></a></td>
+                <td><span class="line-sample" style="border-top:2px dashed #00dcff;"></span><strong>Modrá / azurová čárkovaná čára</strong></td>
+                <td>Hranice Z-Depth a paralaxních vrstev (<code>.lay</code>) s popisem <code>Scale</code> a <code>ThrID</code>. Při testu kamery (<kbd>Ctrl+D</kbd>) se navíc zobrazí azurový čárkovaný rámeček <code>800×600</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta ROM Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/rom_toolbar.png" alt="Nástrojová lišta ROM Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta ROM Editoru (úpravy, přepínače vrstev, postranní seznamy, test kamery, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav ROM — odemkne panel <strong>Nástroje</strong>, zobrazí čerchované obrysy spritů a povolí test kamery i spuštění editorů miniher.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/background.svg" alt=""></td><td><strong>Pozadí scény</strong></td><td>—</td><td>Zobrazí / skryje podkladové pozadí místnosti.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/sprites.svg" alt=""></td><td><strong>2D grafika (.spr)</strong></td><td>—</td><td>Zobrazí / skryje vrstvu spritů (<a href="spr.html">SPR</a>) a její kategorii ve Vlastnostech.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/collisions.svg" alt=""></td><td><strong>Kolize (.cbx)</strong></td><td>—</td><td>Zobrazí / skryje vrstvu kolizních polygonů (<a href="cbx.html">CBX</a>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/paths.svg" alt=""></td><td><strong>Navigační cesty (.pth)</strong></td><td>—</td><td>Zobrazí / skryje vrstvu navigačních cest (<a href="pth.html">PTH</a>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/logic.svg" alt=""></td><td><strong>Kanály odpovědí (.ans)</strong></td><td>—</td><td>Zobrazí / skryje boxy kanálů odpovědí (<a href="ans.html">ANS</a>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/filters.svg" alt=""></td><td><strong>Barevné filtry (.flt)</strong></td><td>—</td><td>Zobrazí / skryje barevné filtry (<a href="flt.html">FLT</a>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/layers.svg" alt=""></td><td><strong>Z-Depth / Paralaxa (.lay)</strong></td><td>—</td><td>Zobrazí / skryje azurové čáry paralaxních vrstev (<a href="lay.html">LAY</a>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/list_coll.svg" alt=""></td><td><strong>Seznam kolizí</strong></td><td>—</td><td>Otevře / skryje postranní panel s checkboxy pro jednotlivé CBX polygony.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/list_path.svg" alt=""></td><td><strong>Seznam cest</strong></td><td>—</td><td>Otevře / skryje postranní panel s checkboxy pro jednotlivé PTH cesty.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/list_spr.svg" alt=""></td><td><strong>Seznam spritů</strong></td><td>—</td><td>Otevře / skryje postranní panel s checkboxy pro jednotlivé aktivní objekty (SPR).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/camera_preview.svg" alt=""></td><td><strong>Simulace kamery (LAY)</strong></td><td><kbd>Ctrl+D</kbd></td><td><em>(Jen v Edit Módu)</em> Skryje logiku a umožní tažením myši testovat paralaxní posun vrstev (<code>scaleX</code>/<code>scaleY</code>) vůči rámečku 800×600.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td><em>(Jen v Edit Módu)</em> Zahodí úpravy <code>.rom</code>, smaže soubor z <code>Edit/Edited/</code> a vyčistí záznam v DB.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td><em>(Jen v Edit Módu)</em> Zakóduje a uloží upravený <code>.rom</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.rom</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+
+        <div class="ed-head cyan"><strong>Simulace kamery paralaxy (LAY Camera Preview — <kbd>Ctrl+D</kbd>)</strong><a href="lay.html">LAY Editor →</a></div>
+        <p>
+            V režimu úprav (<kbd>Ctrl+E</kbd>) můžete tlačítkem <strong>Simulace kamery</strong> nebo zkratkou <kbd>Ctrl+D</kbd>
+            spustit živý náhled pohybu kamery v místnosti. Editor během testu automaticky skryje všechny logické vrstvy (kolize, cesty, filtry, kanály),
+            aby byl vidět čistý obraz scény, a vykreslí <strong>azurový čárkovaný rámeček <code>800×600</code></strong> představující výřez herního okna:
+        </p>
+        <ul>
+            <li><strong>Levý klik + tažení myší</strong> posouvá kameru vodorovně (osa X) a v reálném čase přepočítává paralaxní posun spritů podle jejich vrstvy <code>.lay</code> (<code>scaleX</code> / <code>scaleY</code>).</li>
+            <li><strong><kbd>Shift</kbd> + levý klik + tažení</strong> odemkne i svislý posun kamery (osa Y).</li>
+            <li>Přesné souřadnice posunu lze zadat také ručně v panelu <strong>Vlastnosti</strong> (položky <em>Test Kamery X / Y</em> pod kategorií <code>.lay</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/rom_camera_test.png" alt="Simulace kamery paralaxy (Ctrl+D) v ROM Editoru">
+            <figcaption>Obr. 3 — Simulace kamery paralaxy (Ctrl+D): azurový rámeček 800×600 a posun vrstev podle LAY</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI & CONTENT BROWSER ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid) &amp; Content Browser</h2>
+        <p>
+            Pravý panel <strong>Vlastnosti</strong> dynamicky zobrazuje detaily o samotném <code>.rom</code> souboru,
+            všech aktuálně zapnutých vrstvách a případném aktivním modulu minihry.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/rom_properties.png" alt="Panel Vlastnosti v ROM Editoru">
+            <figcaption>Obr. 4 — Panel Vlastnosti: pozadí, složení ROM, výběr varianty minihry a přehled vrstev</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Sekce v panelu Vlastnosti</strong><span>Dynamický obsah</span></div>
+        <table>
+            <tr><th style="width:30%;">Kategorie</th><th>Co obsahuje</th></tr>
+            <tr>
+                <td><strong>Obecné vlastnosti a Pozadí</strong></td>
+                <td>Výběr pozadí (pokud má scéna více velkých spritů 0,0), rozměry scény (<code>Šířka</code>, <code>Výška</code> v px) a přepínač <strong>Bílé testovací pozadí</strong> pro kontrolu průhlednosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Složení ROM (Detekované soubory)</strong></td>
+                <td>Přehled (pouze pro čtení) všech 6 cest zapsaných uvnitř <code>.rom</code>: <code>.spr</code>, <code>.cbx</code>, <code>.pth</code>, <code>.ans</code>, <code>.flt</code>, <code>.lay</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Modul minihry</strong></td>
+                <td>Zobrazí se automaticky, pokud ROM patří minihře (např. <code>blud.rom</code>, <code>atomix.rom</code>, <code>ark.rom</code>, <code>puzzle.rom</code>…). Roletka <strong>Načíst variantu INI</strong> přepne scénu do náhledu konkrétní minihry a vypíše její úrovně, entity, zvuky a parametry. Nepřipojené zbytky v archivu jsou označeny červeným varováním <code>[Nenapojeno]</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Kategorie zapnutých vrstev</strong></td>
+                <td>Pro každou zapnutou vrstvu (<code>SPR</code>, <code>CBX</code>, <code>PTH</code>, <code>ANS</code>, <code>FLT</code>, <code>LAY</code>) se zobrazí seznam jejích položek s parametry (ID, souřadnice, Z-Order, barvy, styly z <code>persons.pid</code>, ovládané sprity paralaxy) a checkboxem <strong>Viditelnost</strong>. U vrstvy <code>LAY</code> lze navíc zadat přesný posun <strong>Test Kamery X / Y</strong>.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head green"><strong>Spodní Content Browser (Obsah GFX)</strong><a href="gfx.html">Ovládání CB v GFX Editoru →</a></div>
+        <p>
+            V základním režimu ROM zobrazuje spodní <strong>Content Browser</strong> náhledy všech grafických snímků (<code>.gfx</code>),
+            které v místnosti používá soubor <a href="spr.html"><code>.spr</code></a>. Každá položka má popisek ve formátu
+            <code>[soubor.gfx] #ID (Z:hloubka VID/SKR)</code>:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/rom_cb.png" alt="Spodní Content Browser v ROM Editoru">
+            <figcaption>Obr. 5 — Spodní Content Browser: náhledy spritů s názvem GFX, ID, Z-Orderem a stavem VID / SKR</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong><code>[soubor.gfx]</code></strong> — název zdrojového <code>.gfx</code> archivu, ze kterého snímek pochází.</li>
+            <li><strong><code>#ID</code></strong> — pravé ID spritu ze souboru <code>.spr</code>.</li>
+            <li><strong><code>Z:hloubka</code></strong> — pořadí vykreslování (<em>Z-Order</em>), podle kterého se objekty překrývají a párují s vrstvami <code>.lay</code>.</li>
+            <li><strong><code>VID</code></strong> — <strong>Viditelný</strong> (sprite je v místnosti při startu zapnutý).</li>
+            <li><strong><code>SKR</code></strong> — <strong>Skrytý</strong> (sprite je při startu neviditelný a zobrazuje se až skriptem ve hře).</li>
+        </ul>
+        <p>
+            Po spuštění dedikovaného editoru minihry se Content Browser automaticky přepne na paletu dlaždic nebo dílků dané minihry.
+            Podrobný popis ovládacích tlačítek Content Browseru (import/export PNG a mazání snímků) najdete v nápovědě pro
+            <a href="gfx.html"><strong>GFX Editor</strong></a>.
+        </p>
+    </section>
+
+    <!-- ===================== PANEL NÁSTROJE & MINIHRY ===================== -->
+    <section id="tools" data-sec>
+        <h2>Panel Nástroje (<code>Tools</code>) &amp; Spouštění editorů miniher</h2>
+        <p>
+            Záložka <strong>Nástroje</strong> v pravém panelu se odemkne po zapnutí režimu úprav (<kbd>Ctrl+E</kbd>).
+            Obsahuje sedm výběrových roletek pro soubory kompozice (<strong>ANS</strong>, <strong>CBX</strong>, <strong>FLT</strong>,
+            <strong>LAY</strong>, <strong>PTH</strong>, <strong>SPR</strong>, <strong>GFX</strong>) a sekci <strong>Editor minihry</strong> s tlačítkem <strong>Spustit</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/rom_tools.png" alt="Panel Nástroje v ROM Editoru">
+            <figcaption>Obr. 6 — Panel Nástroje: přiřazené soubory kompozice a tlačítko pro spuštění editoru minihry</figcaption>
+        </figure>
+
+        <div class="callout file">
+            <div class="callout-title">Upozornění — Změna souborů kompozice se nedoporučuje!</div>
+            Roletky v panelu Nástroje umožňují přepsat odkazy na soubory
+            <a href="ans.html"><code>.ans</code></a>, <a href="cbx.html"><code>.cbx</code></a>,
+            <a href="flt.html"><code>.flt</code></a>, <a href="lay.html"><code>.lay</code></a>,
+            <a href="pth.html"><code>.pth</code></a> a <a href="spr.html"><code>.spr</code></a> přímo uvnitř <code>.rom</code>.
+            <strong>Tato operace se nedoporučuje a pravděpodobně způsobí pád hry</strong> — herní skripty očekávají přesná ID entit,
+            počty spritů, navigační cesty i kolizní polygony z původních souborů. Před každou změnou proto editor zobrazí bezpečnostní varování.
+            Místo výměny celého souboru v ROM raději upravujte přímo původní soubor v jeho dedikovaném editoru.
+        </div>
+
+        <div class="ed-head amber"><strong>Tlačítko „Editor minihry → Spustit“</strong><span>Přechod do editoru levelů</span></div>
+        <p>
+            Pokud jste v panelu <strong>Vlastnosti</strong> načetli variantu minihry (a nejste v adventurní složce <code>adv/</code>),
+            kliknutí na <strong>Spustit</strong> přepne horní lištu na nástroje dané minihry a otevře její specializovaný editor
+            (např. <a href="mga0.html">Pacman</a>, <a href="mga2.html">BomberGirl</a>, <a href="mga3.html">Laser / Sokoban / Worm</a>,
+            <a href="atomix.html">Atomix</a>, <a href="puzzle.html">Puzzle</a>, <a href="mainmenu.html">MainMenu</a> atd.;
+            u hry <a href="lev.html">Flappy</a> skočí rovnou do příslušného <code>.lev</code> souboru).
+        </p>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:32%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav ROM</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td><em>(V Edit Módu)</em> Zapnout / vypnout simulaci kamery paralaxy (LAY Camera Preview)</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Vycentrovat kameru na hráče aktivní minihry (jinak vycentruje celou scénu — AutoFit)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny <code>.rom</code> (nebo aktivního editoru minihry)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.rom</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (Zoom 0.1× až 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(v Camera Preview)</em></td><td>Posun testovací kamery paralaxy po ose X (se <kbd>Shift</kbd> i po ose Y)</td></tr>
+            <tr><td><strong>Pravý klik</strong></td><td>Zrušit aktuální výběr / zvýraznění</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.ROM) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.rom</code> (800 B)</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>RomEncoder</code> kompletní binární soubor o přesné pevné velikosti
+            <strong>800 bajtů</strong> do <code>Edit/Edited/...</code> a uloží záznam do tabulky <code>RomModifications</code> v databázi projektu.
+            Struktura je vždy ve stejném pořadí (řetězce cest a archivů jsou doplněny nulami na 64 B):
+        </p>
+
+        <table>
+            <tr><th style="width:16%;">Offset</th><th style="width:14%;">Velikost</th><th style="width:20%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x0000</code></td><td>20 B</td><td><code>char[20]</code></td><td>Hlavička: <code>"CP roominfo 2.2\n\n\0\0\0"</code></td></tr>
+            <tr><td><code>0x0014</code></td><td>4 B</td><td><code>uint32</code></td><td><code>width</code> — šířka scény v pixelech</td></tr>
+            <tr><td><code>0x0018</code></td><td>4 B</td><td><code>uint32</code></td><td><code>height</code> — výška scény v pixelech</td></tr>
+            <tr><td><code>0x001C</code></td><td>128 B</td><td><code>char[64] × 2</code></td><td><strong>Vrstva 0 (SPR):</strong> cesta k <code>.spr</code> (64 B) + název archivu (64 B)</td></tr>
+            <tr><td><code>0x009C</code></td><td>128 B</td><td><code>char[64] × 2</code></td><td><strong>Vrstva 1 (LAY):</strong> cesta k <code>.lay</code> (64 B) + název archivu (64 B)</td></tr>
+            <tr><td><code>0x011C</code></td><td>128 B</td><td><code>char[64] × 2</code></td><td><strong>Vrstva 2 (CBX):</strong> cesta k <code>.cbx</code> (64 B) + název archivu (64 B)</td></tr>
+            <tr><td><code>0x019C</code></td><td>128 B</td><td><code>char[64] × 2</code></td><td><strong>Vrstva 3 (PTH):</strong> cesta k <code>.pth</code> (64 B) + název archivu (64 B)</td></tr>
+            <tr><td><code>0x021C</code></td><td>128 B</td><td><code>char[64] × 2</code></td><td><strong>Vrstva 4 (ANS):</strong> cesta k <code>.ans</code> (64 B) + název archivu (64 B)</td></tr>
+            <tr><td><code>0x029C</code></td><td>128 B</td><td><code>char[64] × 2</code></td><td><strong>Vrstva 5 (FLT):</strong> cesta k <code>.flt</code> (64 B) + název archivu (64 B)</td></tr>
+            <tr><td><code>0x031C</code></td><td>4 B</td><td><code>uint32</code></td><td>Zarovnávací patička (<code>0x00000000</code>) — celkem přesně <strong>800 B</strong></td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) načte engine CPal2D při vstupu do místnosti přesně ty soubory vrstev,
+            které jsou zapsány v jejím <code>.rom</code>. Pokud jste v ROM Editoru spustili a uložili některý z editorů miniher,
+            uloží se změny přímo do příslušných souborů minihry (<code>.ini</code>, <code>.spr</code>, <code>.lev</code> apod.)
+            a projeví se okamžitě po spuštění hry.
+        </p>
+    </section>
+
+</body>
+</html>

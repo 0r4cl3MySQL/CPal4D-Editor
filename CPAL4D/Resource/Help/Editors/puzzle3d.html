@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Puzzle 3D (puzzle3d/puzzle3d.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Puzzle 3D — Editor 3×3×3 kostek (<code>puzzle3d/puzzle3d.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Specializovaný izometrický editor pro předrenderovanou „falešnou“ 3D skládačku <strong>Puzzle 3D</strong> (<code>puzzle3d/puzzle3d.rom</code> → sekce <code>[puzzle_3d]</code> + sub-sekce <code>[p3d_X]</code> v <code>cdromek.ini</code>) — mřížka <strong><code>3 × 3 × 3</code></strong> (27 slotů ve 3 patrech), 4 úhly pohledu kamery (<code>0° / 90° / 180° / 270°</code>), filtrování pater, nástroje Štětec / Výměna / Guma, ochrana uzamčeného středového pilíře a přísná validace unikátnosti dílků</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v puzzle3d/puzzle3d.rom (Pouze CDR 26 &amp; 36)</span>
+            <span class="badge green">3×3×3 mřížka (27 slotů) &amp; 4 úhly kamery (Q / R)</span>
+            <span class="badge amber">Středový pilíř (#4, #13, #22) pevně uzamčen</span>
+            <span class="badge purple">Max. 3 úrovně &amp; Kontrola duplicit při uložení</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, „Falešné 3D“ &amp; Uzamčený středový pilíř</a>
+        <a href="#how-to-enter">Jak editor spustit (z puzzle3d/puzzle3d.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovní (max. 3)</a>
+        <a href="#slots-camera">Kamera, Filtr pater, Sloty &amp; Content Browser</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Validace při uložení &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & UZAMČENÝ PILÍŘ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Puzzle 3D, Jak funguje „falešné 3D“ &amp; Pravidla enginu</h2>
+        <p>
+            <strong>Puzzle 3D (<code>puzzle_3d</code>)</strong> je předrenderovaná izometrická („falešná“) 3D skládačka,
+            ve které hráč skládá model z kostek v prostoru <strong><code>3 × 3 × 3</code></strong> (celkem
+            <strong><code>27</code> slotů</strong> rozdělených do 3 pater po 9 slotech). Minihra se vyskytuje
+            <strong>pouze v CD-Romcích 26 a 36</strong>.
+        </p>
+        <ul>
+            <li><strong>Jak fungují 4 pohledy v <code>.gfx</code>:</strong> Každá kostka má v souboru <code>gfxfile</code> předrenderované <strong>4 snímky za sebou</strong> (pro <code>0°</code>, <code>90°</code>, <code>180°</code> a <code>270°</code>). Základní Frame ID jednotlivých dílků proto vždy skáčou po čtyřech: <strong><code>0, 4, 8, 12 … 104</code></strong>.</li>
+            <li><strong>Struktura v <code>cdromek.ini</code>:</strong> Hlavní sekce <code>[puzzle_3d]</code> obsahuje <code>screens=p3d_1,p3d_2,p3d_3</code> (max. 3 úrovně). Každá sub-sekce obsahuje <code>gfxfile=</code>, <code>video=</code> a <code>sequence=</code> s přesně <strong>27 čísly</strong> (<code>-1</code> = prázdný slot).</li>
+        </ul>
+
+        <div class="callout warn">
+            <div class="callout-title">KRITICKÁ PRAVIDLA ENGINU (Editor je aktivně hlídá!)</div>
+            <ul>
+                <li><strong>Uzamčený středový pilíř (sloty <code>#4</code>, <code>#13</code> a <code>#22</code>):</strong> Prostřední svislý sloupec (Patro 1: <code>#4</code> = Fr 16, Patro 2: <code>#13</code> = Fr 52, Patro 3: <code>#22</code> = Fr 88) tvoří statické jádro modelu. <strong>Tyto 3 sloty nelze mazat, měnit ani prohazovat</strong> — jinak hra okamžitě spadne!</li>
+                <li><strong>Unikátnost dílků:</strong> Každé kladné Frame ID smí být v 27prvkové sekvenci <strong>pouze jednou</strong> (opakovat se smí jen <code>-1</code>). Duplicitní dílek by způsobil, že úroveň ve hře nelze dohrát. Pro přesun existujících kostek použijte nástroj <strong>Výměna (<kbd>S</kbd>)</strong>.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/puzzle3d_main.png" alt="Hlavní okno editoru Puzzle 3D s izometrickým 3x3x3 modelem, duch-mřížkou, spodním Content Browserem a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Puzzle 3D: izometrický 3×3×3 model s duch-mřížkou a barevným zvýrazněním slotu, spodní Content Browser a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>puzzle3d/puzzle3d.rom</code>)</h2>
+        <p>
+            Puzzle 3D má vlastní složku <strong><code>puzzle3d</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>puzzle3d/puzzle3d.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>puzzle3d</code></strong>, otevřete <strong><code>puzzle3d.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>puzzle_3d (3D Puzzle - Puzzle 3d)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Puzzle 3D Editoru:</strong> Horní lišta se přepne na <strong>Puzzle 3D Toolbar</strong>, spodní <strong>Content Browser</strong> se naplní náhledy všech dílků (po 4 snímcích) a pravý panel načte ovládání kamery, filtr pater i všech 27 slotů. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/puzzle3d_rom_select.png" alt="Otevřený soubor puzzle3d/puzzle3d.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete puzzle3d/puzzle3d.rom a v rozbalovacím seznamu vyberte variantu 3D Puzzle</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/puzzle3d_rom_enter.png" alt="Otevřený soubor puzzle3d/puzzle3d.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Puzzle 3D Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Puzzle 3D</h2>
+
+        <figure class="figure">
+            <img src="../Img/puzzle3d_toolbar.png" alt="Nástrojová lišta Puzzle 3D se všemi 12 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Puzzle 3D: Ukončit, Výběr (V), Štětec (B), Výměna (S), Mřížka (Ctrl+G), Guma (E), Debug (D), Otočení kamery (Q/R), Pravítka (Ctrl+R), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Puzzle 3D a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr slotu</strong></td><td><kbd>V</kbd></td><td>Kliknutím vybere slot na 3D modelu (zvýrazní se <strong>azurovým drátěným kvádrem</strong>; najetí myší zobrazuje zelený hover).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec (Umístit dílek)</strong></td><td><kbd>B</kbd></td><td>Vloží dílek vybraný ve spodním <em>Content Browseru</em> do kliknutého slotu (automaticky zapne duch-mřížku pro prázdné sloty a hlídá duplicity i středový pilíř).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/swap.svg" alt=""></td><td><strong>Výměna (Swap)</strong></td><td><kbd>S</kbd></td><td>První klik označí slot A (<strong>žlutý drátěný kvádr</strong>), druhý klik na slot B oba dílky bezpečně prohodí bez rizika duplicity!</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid_small.svg" alt=""></td><td><strong>Duch-mřížka (Ghost Grid)</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zobrazí / skryje izometrické drátěné obrysy prázdných slotů (<code>-1</code>), aby na ně šlo klikat a vkládat dílky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Kliknutím na libovolný vnější slot jej vyprázdní (nastaví hodnotu na <code>-1</code>). Středový pilíř je chráněn.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/tooltip.svg" alt=""></td><td><strong>Debug popisky</strong></td><td><kbd>D</kbd></td><td>Zapne / vypne plovoucí štítky (<code>#slot:frame</code>) vykreslené vždy navrchu nad všemi 3D kostkami.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rotate_left.svg" alt=""></td><td><strong>Otočit kameru vlevo</strong></td><td><kbd>Q</kbd></td><td>Otočí 3D pohled o <code>-90°</code> (cyklicky přepíná mezi <code>0° / 90° / 180° / 270°</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rotate_right.svg" alt=""></td><td><strong>Otočit kameru vpravo</strong></td><td><kbd>R</kbd></td><td>Otočí 3D pohled o <code>+90°</code> a přepne předrenderované snímky všech kostek na odpovídající stranu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rulers.svg" alt=""></td><td><strong>Zobrazit pravítka</strong></td><td><kbd>Ctrl+R</kbd></td><td>Zapne / vypne horní a levé pixelové pravítko s ukazatelem kurzoru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Spustí validaci (27 slotů, plný pilíř, žádné duplicity) a uloží <code>[puzzle_3d]</code> do <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNÍ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Úrovně &amp; Limit 3)</h2>
+        <p>
+            Horní část panelu <strong>Nástroje</strong> řídí seznam 3D hádanek v klíči <code>screens=</code>
+            (<strong>maximálně 3 úrovně</strong>; poslední úroveň smazat nelze). Přidání nové úrovně automaticky předvyplní
+            výchozí platnou sekvenci <code>0, 4, 8 … 104</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/puzzle3d_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Puzzle 3D s výběrem úrovně a tlačítky Přidat/Duplikovat/Smazat">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr aktivního levelu (screens=) a Přidat / Duplikovat / Smazat úroveň (max. 3)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== KAMERA, FILTR PATER, SLOTY & CONTENT BROWSER ===================== -->
+    <section id="slots-camera" data-sec>
+        <h2>2. Panel nástrojů: Kamera, Filtr pater, 27 slotů &amp; Content Browser</h2>
+        <ul>
+            <li><strong>Úhel kamery (<code>0° / 90° / 180° / 270°</code>):</strong> Tlačítka otáčení i roletka v panelu umožňují prohlédnout a upravit kostky ze všech 4 stran modelu.</li>
+            <li><strong>Seznam slotů (<code>LstB_Pieces</code>):</strong> Zobrazuje všech 27 slotů ve formátu <code>Slot #00 [Patro 1] — Frame X</code> (středové sloty <code>#4</code>, <code>#13</code>, <code>#22</code> jsou jasně označeny štítkem <strong><code>[Pilíř]</code></strong>).</li>
+            <li><strong>Filtr pater (<code>Patra:</code>):</strong> Umožňuje izolovat zobrazení i klikání pouze na <strong>Patro 1 (0–8)</strong>, <strong>Patro 2 (9–17)</strong> nebo <strong>Patro 3 (18–26)</strong>, takže se snadno dostanete i k zadním a spodním slotům!</li>
+            <li>
+                <strong>Rychlé akce:</strong>
+                <ul>
+                    <li><strong>Vyprázdnit slot (<kbd>Del</kbd>):</strong> Nastaví vybraný vnější slot na <code>-1</code>.</li>
+                    <li><strong>Obnovit původní stav:</strong> Vyplní všech 27 slotů výchozí kompletní sekvencí <code>0, 4, 8 … 104</code>.</li>
+                    <li><strong>Vyprázdnit vše:</strong> Nastaví všechny vnější sloty na <code>-1</code>, ale <strong>bezpečně ponechá středový pilíř</strong> (<code>#4 = 16</code>, <code>#13 = 52</code>, <code>#22 = 88</code>).</li>
+                </ul>
+            </li>
+            <li><strong>Slot (<code>SpnCtrl_GfxSlot</code>), Soubor GFX (<code>gfxfile</code>) &amp; Video soubor (<code>video</code>):</strong> Přímá číselná editace Frame ID vybraného slotu (uzamčeno u pilíře) a cest k souborům.</li>
+            <li><strong>Spodní Content Browser:</strong> Zobrazuje náhledy všech dílků (po 4 snímcích: <code>Dílek #00 (Fr 0)</code>…) pro rychlé vkládání nástrojem <strong>Štětec (<kbd>B</kbd>)</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/puzzle3d_panel_slots.png" alt="Sekce Panel nástrojů v pravém panelu Puzzle 3D s otáčením kamery, seznamem 27 slotů, filtrem pater, rychlými tlačítky a spodním Property Gridem">
+            <figcaption>Obr. 6 — Panel nástrojů: otáčení kamery, seznam 27 slotů, filtr pater, Vyprázdnit / Obnovit / Vyprázdnit vše, GFX/Video a spodní Property Grid</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>S</kbd> / <kbd>E</kbd></td><td>Výběr slotu / Štětec (vložit dílek) / Výměna dvou slotů / Guma (<code>-1</code>)</td></tr>
+            <tr><td><kbd>Q</kbd> / <kbd>R</kbd></td><td>Otočit kameru vlevo (<code>-90°</code>) / Otočit kameru vpravo (<code>+90°</code>)</td></tr>
+            <tr><td><kbd>D</kbd></td><td>Zobrazit / skrýt plovoucí Debug popisky (<code>#slot:frame</code>)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Vyprázdnit aktuálně vybraný vnější slot (<code>-1</code>)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+R</kbd></td><td>Zobrazit izometrickou duch-mřížku / Zobrazit pravítka</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit výběr / probíhající výměnu a přepnout zpět na nástroj Výběr</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny úpravy slotů i úrovní</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Validovat a uložit <code>[puzzle_3d]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Validace při uložení (<kbd>Ctrl+S</kbd>) &amp; Co mění ve hře</h2>
+        <p>
+            Před uložením (<kbd>Ctrl+S</kbd>) spustí <code>Puzzle3dEditor</code> kontrolu <strong><code>ValidateBeforeSave</code></strong>
+            přes všechny úrovně: ověří přesně <strong>27 slotů</strong>, <strong>neprázdný středový pilíř</strong>
+            (<code>#4, #13, #22 ≥ 0</code>) a <strong>nulové duplicity</strong> Frame ID. Teprve poté <code>Puzzle3dEncoder</code>
+            zapíše sekci <code>[puzzle_3d]</code> i všechny sub-sekce <code>[p3d_X]</code> do <code>Edit/Edited/cdromek.ini</code>
+            a projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě načte vaše nové 3D rozložení kostek,
+            vlastní <code>.gfx</code> modely i odměnová videa v minihře <strong>Puzzle 3D</strong>.
+        </p>
+    </section>
+
+</body>
+</html>

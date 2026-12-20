@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MiniGameAssembly1 (Splašenej Pinďa &amp; Platfus / Plošiny)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MiniGameAssembly1 — Splašenej Pinďa (<code>spinda</code>) &amp; Platfus / Plošiny (<code>platfus</code>)</h1>
+        <p>Společný 3vrstvý editor pro dvě bludišťové minihry s klíči, zámky a hlídkujícími potvorami (<code>blud.rom</code>) — kreslení podlah, zdí, mostů i posuvných plošin, umisťování klíčů, zámků a potvor a kreslení ortogonálních tras (<code>wayXX</code>)</p>
+        <div class="badge-row">
+            <span class="badge blue">Splašenej Pinďa: CDR 19, 26 &amp; 42 (RO)</span>
+            <span class="badge green">Platfus (Plošiny): CDR 18, 24 &amp; 34</span>
+            <span class="badge amber">3 Vrstvy &amp; Trasy wayXX (pouze H/V!)</span>
+            <span class="badge purple">Start v blud.rom &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Rozdělení: Pinďa vs. Platfus</a>
+        <a href="#how-to-enter">Jak editor spustit (z blud.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Levely, Čas, Hudba, Medaile)</a>
+        <a href="#layers-drawing">Vrstva 1: Podlaha, Zdi, Mosty &amp; Plošiny</a>
+        <a href="#entities">Vrstva 2: Entity (Hráč, Klíče, Zámky &amp; Potvory)</a>
+        <a href="#waypoints">Vrstva 3: Navigační cesty potvor (wayXX)</a>
+        <a href="#general-props">Sekce [general] &amp; Parametry</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Validace &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ROZDĚLENÍ: PINĎA VS. PLATFUS ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je MiniGameAssembly1 &amp; Které 2 minihry edituje</h2>
+        <p>
+            <strong>MiniGameAssembly1 (MGA1)</strong> je společný editor pro dvě příbuzné bludišťové minihry s
+            <strong>klíči, zámky a potvorami chodícími po pevně definovaných trasách (<code>wayXX</code>)</strong>.
+            Editor podle vybrané varianty v <code>blud.rom</code> automaticky rozpozná, kterou z těchto dvou her upravujete,
+            a přizpůsobí jí pravidla kolizí, paletu dlaždic, dostupné potvory i aktivní ovládací prvky.
+        </p>
+
+        <div class="ed-head blue"><strong>1. Splašenej Pinďa (<code>spinda</code>)</strong><span>CD-Romky 19, 26 a 42 (RO)</span></div>
+        <ul>
+            <li><strong>Vydání:</strong> Nachází se v <strong>CD-Romcích 19, 26 a 42</strong> — přičemž <strong>CDR-42 nebyl nikdy vydán v češtině (jedná se o čistě rumunskou verzi — RO)</strong>!</li>
+            <li><strong>Názvy INI souborů:</strong> V <strong>CDR-19</strong> se konfigurační soubor jmenuje <strong><code>blud2.ini</code></strong> (nikoliv <code>spinda.ini</code>!). V novějších vydáních (<strong>CDR-26</strong> a <strong>CDR-42</strong>) se již jmenují <strong><code>spinda2.ini</code></strong> a <strong><code>spinda3.ini</code></strong>.</li>
+            <li><strong>Specifika:</strong> Používá <strong>časový limit (<code>time</code>)</strong>, nastavitelnou <strong>hudbu (<code>music</code>)</strong>, <strong>automatické 4bitové okraje zdí (<code>ontopXX</code>)</strong>, více typů pochozích podlah včetně mostů (<code>'~'</code>) a žebříků a 3 typy potvor (<em>Pavouk, Pinďík, Slizoun</em>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga1_main.png" alt="Hlavní okno editoru MiniGameAssembly1 v režimu Splašenej Pinďa">
+            <figcaption>Obr. 1 — MiniGameAssembly1 (Splašenej Pinďa): mapa úrovně s automatickými okraji zdí, klíči, zámky, potvorami a trasami wayXX</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>2. Platfus / Plošiny (<code>platfus</code>)</strong><span>CD-Romky 18, 24 a 34</span></div>
+        <ul>
+            <li><strong>Vydání:</strong> Nachází se v <strong>CD-Romcích 18, 24 a 34</strong>.</li>
+            <li><strong>Názvy INI souborů:</strong> V <strong>CDR-18</strong> se soubor jmenuje <strong><code>blud.ini</code></strong>, v novějších vydáních (<strong>CDR-24</strong> a <strong>CDR-34</strong>) pak <strong><code>platfus2.ini</code></strong> a <strong><code>platfus3.ini</code></strong>.</li>
+            <li><strong>Specifika:</strong> <strong>Nepoužívá časový limit</strong> (pole <em>Časový limit</em> je zamčené), <strong>hudba je pevně definována v EXE</strong> (pokud není v INI klíč <code>music</code>), tlačítko <em>Automatické okraje</em> zde přepíná <strong>stíny</strong>, pochozí podlaha je <strong>pouze znak <code>'1'</code></strong> a navíc obsahuje <strong>posuvné plošiny se šipkami (<code>'N'..'T'</code>)</strong> a v novějších dílech 4 další potvory z <code>potvory3.gfx</code>!</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga1_platfus_main.png" alt="Hlavní okno editoru MiniGameAssembly1 v režimu Platfus / Plošiny">
+            <figcaption>Obr. 2 — MiniGameAssembly1 (Platfus / Plošiny): bludiště s posuvnými plošinami se šipkami, trubkami, zámky a potvorami</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Přehledné srovnání: Splašenej Pinďa vs. Platfus (Plošiny)</strong><span>Klíčové rozdíly v editoru</span></div>
+        <table>
+            <tr><th style="width:24%;">Vlastnost</th><th style="width:38%;">Splašenej Pinďa (<code>spinda</code>)</th><th style="width:38%;">Platfus / Plošiny (<code>platfus</code>)</th></tr>
+            <tr><td><strong>CD-Romky</strong></td><td><strong>19, 26, 42</strong> <em>(42 jen rumunská RO)</em></td><td><strong>18, 24, 34</strong></td></tr>
+            <tr><td><strong>INI soubory</strong></td><td><code>blud2.ini</code> (19), <code>spinda2.ini</code> (26), <code>spinda3.ini</code> (42)</td><td><code>blud.ini</code> (18), <code>platfus2.ini</code> (24), <code>platfus3.ini</code> (34)</td></tr>
+            <tr><td><strong>Časový limit</strong></td><td>Aktivní (v milisekundách)</td><td>Zamčeno — hra nepoužívá časovač</td></tr>
+            <tr><td><strong>Hudba (<code>music</code>)</strong></td><td>Výběr ze všech zvuků v projektu</td><td>Obvykle <em>Definováno v EXE (Hardcoded)</em></td></tr>
+            <tr><td><strong>Automatické okraje</strong></td><td>Přepočítává 4bitovou masku <code>ontopXX</code> zdí</td><td>Přepíná zobrazení vržených stínů</td></tr>
+            <tr><td><strong>Pochozí podlaha</strong></td><td><code>'1'..'9', ':', '~' (most), '&lt;', '='</code></td><td><strong>Pouze <code>'1'</code></strong> (hráč navíc smí na <code>'U' / 'V'</code>)</td></tr>
+            <tr><td><strong>Speciální bloky</strong></td><td>Mosty (<code>'~'</code>), žebříky, cíle (<code>gfxExits</code>)</td><td>Posuvné plošiny <code>'N'..'T'</code> (jen do prázdna <code>'0'</code>), Start/Cíl <code>'U'</code> a Zavřený Start <code>'V'</code> (jen <code>platfus2+</code>)</td></tr>
+            <tr><td><strong>Potvory (<code>crXX</code>)</strong></td><td>Pavouk (0), Pinďík (1), Slizoun (2)</td><td>Pavouk (0), Pinďík (1), Slizoun (2) + <em>Robot (6), Pero (8), Golem (9), Golem zničený (10)</em> z <code>potvory3.gfx</code></td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z BLUD.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (z <code>blud.rom</code> v ROM Editoru)</h2>
+        <p>
+            Oba režimy MGA1 (<em>Splašenej Pinďa</em> i <em>Platfus</em>) se spouštějí ve dvou krocích přes herní scénu
+            <strong><code>blud.rom</code></strong> v <a href="../editors/rom.html">ROM Editoru</a>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry (mimo Režim úprav):</strong> Ve stromu projektu otevřete <strong><code>blud.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> (v rozbalovacím seznamu bludišť) nejprve vyberte odpovídající variantu (<strong><code>blud2</code> / <code>spinda_2</code> / <code>spinda_3</code></strong> pro Pinďu, nebo <strong><code>blud</code> / <code>platfus</code></strong> pro Plošiny). <em>(Bez výběru varianty editor nedovolí úpravy spustit.)</em></li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do MGA1 Editoru:</strong> Horní lišta se přepne na <strong>MGA1 Toolbar</strong>, kamera se automaticky vycentruje na hráče a pravý panel načte nástroje pro rozpoznanou minihru. <em>(Teprve uvnitř MGA1 Editoru otevírá klávesa <kbd>F1</kbd> přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/mga1_rom_select.png" alt="Otevřený soubor blud.rom v ROM Editoru mimo režim úprav s vybranou variantou minihry">
+            <figcaption>Obr. 3 — Krok 1 (mimo Režim úprav): otevřete blud.rom a v rozbalovacím seznamu vyberte variantu minihry (spinda / platfus)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga1_rom_enter.png" alt="Otevřený soubor blud.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit pro vstup do MiniGameAssembly1">
+            <figcaption>Obr. 4 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do MiniGameAssembly1</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MiniGameAssembly1</h2>
+
+        <figure class="figure">
+            <img src="../Img/mga1_toolbar.png" alt="Nástrojová lišta MiniGameAssembly1 se všemi 13 tlačítky">
+            <figcaption>Obr. 5 — Nástrojová lišta MGA1: Ukončit editaci, 8 editačních nástrojů (V, B, E, G, M, I, P, L), Mřížka, Přichytávání, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav minihry MGA1 a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>blud.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Přísně podle aktivní vrstvy: Vrstva 1 = dlaždice, Vrstva 2 = Hráč/Klíč/Potvora, Vrstva 3 = Potvora nebo bod její trasy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1)</em> Kreslí vybranou podlahu, zeď, most či plošinu (<code>1×1</code> až <code>15×15</code>) a u Spindy automaticky přepočítává <code>Auto-okraje</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Vrstva 1 = maže dlaždice na <code>'0'</code>; Vrstva 2 = maže potvory i klíče/zámky; Vrstva 3 = klikem na potvoru či bod smaže <strong>celou její trasu</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1)</em> Vyplní souvislou plochu stejného znaku (respektuje ochranu podlahy pod entitami/trasami i pravidlo plošin <code>'N'..'T'</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1)</em> Tažením vyznačí obdélník a po puštění jej vyplní vybraným znakem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td><em>(Vrstva 1)</em> Nabere znak pod kurzorem a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Umístit entitu</strong></td><td><kbd>P</kbd></td><td>Automaticky přepne na <strong>Vrstvu 2 (Entity)</strong>. Umísťuje Hráče, Klíče/Zámky nebo Potvory.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_line.svg" alt=""></td><td><strong>Kreslit cestu (wayXX)</strong></td><td><kbd>L</kbd></td><td>Automaticky přepne na <strong>Vrstvu 3 (Cesty)</strong>. Klikáním na pochozí podlahu přidává body trasy vybrané potvoře (pravý klik ukončí kreslení).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk (<code>30 × 30 px</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Centruje Hráče, Potvory a body tras přesně na střed buňky (<code>+15 px</code>) a Klíče/Zámky na roh buňky (<code>30 px</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte originální soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zkontroluje, že každá potvora má alespoň 2 body trasy, a uloží INI minihry i medaile v <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Čas, Mřížka, Hudba &amp; Medaile)</h2>
+        <p>
+            Horní sekce pravého panelu <strong>Nástroje</strong> spravuje všechny úrovně v INI souboru. Všechny akce jsou plně
+            podporovány globální historií (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga1_panel_level.png" alt="Sekce Správa úrovně v pravém panelu MiniGameAssembly1">
+            <figcaption>Obr. 6 — Sekce Správa úrovně: výběr levelu, přidání/duplikace/smazání, časový limit, rozměr mřížky, hudba, medaile a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní soubor</strong></td>
+                <td>Zobrazuje název editovaného souboru (<code>blud2.ini</code>, <code>spinda2.ini</code>, <code>spinda3.ini</code>, <code>blud.ini</code>, <code>platfus2.ini</code>, <code>platfus3.ini</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Aktivní level</strong></td>
+                <td>Výběr úrovně ve formátu <code>Úroveň N (X klíčů, Y potvor)</code>. Přepnutí automaticky vycentruje kameru na hráče.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat / Duplikovat / Smazat úroveň</strong></td>
+                <td><em>Přidat</em> vytvoří nový ohraničený level (start hráče <code>[135, 135]</code>) a navýší <code>numlevels</code>; <em>Duplikovat</em> vytvoří 1:1 kopii; <em>Smazat</em> odstraní level a přečísluje zbývající od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Časový limit (<code>time</code>)</strong></td>
+                <td>Ve <strong>Spindovi</strong> časový limit úrovně v milisekundách (např. <code>60000</code>). V <strong>Platfusu</strong> je pole automaticky zamčené (hra časovač nepoužívá).</td>
+            </tr>
+            <tr>
+                <td><strong>Rozměr mřížky</strong></td>
+                <td>Logický rozměr mřížky (výchozí <code>100 × 80</code> buněk, rozsah <code>10–200</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Hudba (<code>music</code>)</strong></td>
+                <td>Ve <strong>Spindovi</strong> výběr ze všech <code>.wav/.ogg/.mp3</code> v projektu. V <strong>Platfusu</strong> bez klíče <code>music</code> zobrazuje <em>Definováno v EXE (Hardcoded)</em> a pole je zamčené.</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> v příslušné sekci souboru <strong><code>cdromek.ini</code></strong> (ukládá se automaticky při <kbd>Ctrl+S</kbd>).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Vyčistí celou mřížku <code>lineXX</code> (a u Spindy i <code>ontopXX</code>) na <code>'0'</code> a smaže všechny klíče, zámky i potvory v aktuální úrovni.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1: PODLAHA, ZDI, MOSTY & PLOŠINY ===================== -->
+    <section id="layers-drawing" data-sec>
+        <h2>2. Sekce „Vrstvy a kreslení“ &amp; Vrstva 1 (Podlaha, Zdi, Mosty &amp; Plošiny)</h2>
+        <p>
+            MGA1 pracuje se <strong>3 jasně oddělenými vrstvami</strong>. Na Vrstvě 1 vám editor nikdy nedovolí smazat ani přepsat zdí
+            podlahu, na které stojí Hráč, Klíč/Zámek, Potvora nebo přes ni vede navigační trasa <code>wayXX</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga1_panel_layers.png" alt="Sekce Vrstvy a kreslení a Vlastnosti dlaždic v MiniGameAssembly1">
+            <figcaption>Obr. 7 — Sekce Vrstvy a kreslení: přepínač 3 vrstev, Automatické okraje / stíny, Znak v INI, velikost štětce (1–15) a 4 přepínače viditelnosti</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Vrstva 1 ve Splašeném Pinďovi (<code>spinda</code>)</strong><span>Podlahy, Mosty &amp; 4bitové Auto-okraje</span></div>
+        <p>
+            Spodní <strong>Obsah gfx</strong> nabízí všechny podlahy (<code>'1'..'9', ':', '&lt;', '='</code>), <strong>mosty (<code>'~'</code>)</strong>,
+            zdi a cílové bloky (<code>gfxExits</code>). Zaškrtávátko <strong>Automatické okraje</strong> zapíná zobrazení a
+            <strong>automatický přepočet 4bitové masky okrajů zdí (<code>ontopXX</code>)</strong> po každém tahu.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga1_layer1_drawing.png" alt="Kreslení podlah, mostů a zdí na Vrstvě 1 ve Splašeném Pinďovi">
+            <figcaption>Obr. 8 — Vrstva 1 (Splašenej Pinďa): kreslení zdí s automaticky dopočítávanými okraji a spodní Content Browser s podlahami, mosty a zdmi</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Vrstva 1 v Platfusu / Plošinách (<code>platfus</code>)</strong><span>Trubky, Posuvné plošiny 'N'..'T' &amp; Start 'U' / 'V'</span></div>
+        <p>
+            Spodní <strong>Obsah gfx</strong> obsahuje kompletní sadu bloků pro Platfuse: základní zemi <strong><code>'1'</code></strong>,
+            oranžové a zelené trubky (<code>'2'..'='</code>), vertikální i rohové zdi (<code>'&gt;'..'M'</code>),
+            <strong>7 typů posuvných plošin se šipkami (<code>'N'..'T'</code>)</strong> a startovní/cílové bloky <code>'U'</code> a <code>'V'</code>:
+        </p>
+        <ul>
+            <li><strong>Posuvné plošiny (<code>'N'..'T'</code> — Doprava, Dolů, Doleva, Nahoru, N/D, L/P, Všechny směry):</strong> Lze je umísťovat <strong>pouze do prázdného prostoru (<code>'0'</code>)</strong>! Na existující podlahu či zdi je editor nepovolí položit.</li>
+            <li><strong>Rozdíl mezi <code>'U'</code> a <code>'V'</code> (CDR-18 vs. novější díly):</strong> Blok <strong><code>'U' [ID 51]</code></strong> slouží jako Cíl / Start. Zavřený startovní blok <strong><code>'V' [ID 43]</code></strong> se používá až od <strong><code>platfus2</code> (CDR-24/34)</strong> — ve starším <strong>CDR-18 (<code>blud.ini</code>)</strong> hra používá blok <code>'U'</code> pro Start i Cíl a editor pokus o výběr <code>'V'</code> zablokuje informačním oknem.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga1_platfus_layer1.png" alt="Vrstva 1 v Platfusu / Plošinách s posuvnými plošinami se šipkami, trubkami a spodním Content Browserem">
+            <figcaption>Obr. 9 — Vrstva 1 (Platfus / Plošiny): posuvné plošiny se šipkami ('N'..'T') v prázdném prostoru ('0') a paleta trubek, zdí a plošin dole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 2: ENTITY ===================== -->
+    <section id="entities" data-sec>
+        <h2>3. Vrstva 2: Entity — Hráč, Klíče, Zámky &amp; Potvory</h2>
+        <p>
+            Přepnutím na <strong>Vrstvu 2</strong> (nebo stiskem <strong><kbd>P</kbd></strong>) se otevře <strong>Inspektor a Vkládání entit</strong>.
+            Klíče a zámky (<em>Červený, Fialový, Žlutý</em> — typy <code>0–5</code>) i potvory smí ležet pouze na volné pochozí podlaze
+            mimo hráče, jiné objekty a cizí trasy.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga1_panel_entities.png" alt="Inspektor a Vkládání entit na Vrstvě 2 v MiniGameAssembly1">
+            <figcaption>Obr. 10 — Vrstva 2 (Inspektor a Vkládání entit): přepínač Hráč / Klíče a Zámky / Entita, směr hráče, pozice X/Y, rychlost a mazání</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>Splašenej Pinďa (<code>spinda</code>):</strong> Hráč (<em>Pinďa</em>), 3 klíče + 3 zámky a 3 typy potvor: <strong>Pavouk (0)</strong>, <strong>Pinďík (1)</strong> a <strong>Slizoun (2)</strong>.</li>
+            <li><strong>Platfus / Plošiny (<code>platfus</code>):</strong> Hráč (<em>Platfus</em>), 3 klíče + 3 zámky, 3 základní potvory (<em>Pavouk, Pinďík, Slizoun</em>) a navíc <strong>4 pokročilé potvory</strong> z archivu <code>potvory3.gfx</code>: <strong>Robot (Typ 6)</strong>, <strong>Pero (Typ 8)</strong>, <strong>Golem (Typ 9)</strong> a <strong>Golem zničený (Typ 10)</strong>. <em>(Ve starších dílech, kde <code>potvory3.gfx</code> chybí, jsou tyto 4 ikony přeškrtnuté červeným křížkem „Novější díl“ a nejdou umístit.)</em></li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga1_layer2_entities.png" alt="Vrstva 2 Entity ve Splašeném Pinďovi s paletou klíčů, zámků a potvor">
+            <figcaption>Obr. 11 — Vrstva 2 (Splašenej Pinďa): vybraná entita na mapě a spodní Content Browser s klíči, zámky a potvorami (Pavouk, Pinďík, Slizoun)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga1_platfus_layer2.png" alt="Vrstva 2 Entity v Platfusu s rozšířenou paletou potvor včetně Robota, Pera a Golema">
+            <figcaption>Obr. 12 — Vrstva 2 (Platfus / Plošiny): paleta entit včetně pokročilých potvor z potvory3.gfx (Robot, Pero, Golem) nebo červeného označení u starších dílů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: NAVIGAČNÍ CESTY (WAYXX) ===================== -->
+    <section id="waypoints" data-sec>
+        <h2>4. Vrstva 3: Navigační cesty potvor (<code>wayXX</code>)</h2>
+        <p>
+            Každá potvora (<code>crXX</code>) v MGA1 se pohybuje po pevně zadané sérii bodů (<strong><code>way00, way01, way02…</code></strong>).
+            Stiskem <strong><kbd>L</kbd></strong> (nebo tlačítkem <strong>Přidat vazbu</strong>) vstoupíte do režimu kreslení trasy:
+            levým klikáním na pochozí podlahu přidáváte body za sebe, <strong>pravým kliknutím kreslení ukončíte</strong> a editor se
+            rovnou přepne na Vrstvu 2 pro rychlý výběr další potvory!
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">KRITICKÉ PRAVIDLO TRAS: Pouze VODOROVNĚ nebo SVISLE — NIKDY ŠIKMO (diagonálně)!</div>
+            Engine obou miniher vyhodnocuje pohyb potvor po osách X a Y:
+            <ul>
+                <li><strong>Každý úsek mezi dvěma sousedními body trasy (<code>wayXX</code>) musí být striktně vodorovný (stejné <code>Y</code>) nebo svislý (stejné <code>X</code>)!</strong></li>
+                <li>Pokud nakreslíte úsek <strong>šikmo (diagonálně)</strong>, potvora ve hře <strong>ujede / sklouzne z trasy mimo bludiště</strong>! <em>(Doporučujeme mít při kreslení tras vždy zapnuté <strong>Přichytávání k mřížce <kbd>Ctrl+Shift+G</kbd></strong>.)</em></li>
+                <li><strong>Minimum 2 body:</strong> Každá potvora v každé úrovni <strong>musí mít alespoň 2 body trasy</strong> — bez nich editor nepovolí uložení (<kbd>Ctrl+S</kbd>).</li>
+                <li><strong>Zákaz kolizí:</strong> Trasa nesmí vést přes zeď/prázdno, přes klíč či zámek ani křížit jinou potvoru nebo její trasu (editor neplatný bod automaticky odmítne).</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mga1_panel_paths.png" alt="Panel Navigace na Vrstvě 3 v MiniGameAssembly1 se seznamem bodů wayXX a souřadnicemi">
+            <figcaption>Obr. 13 — Vrstva 3 (Navigace): výběr aktivní potvory crXX, seznam bodů trasy wayXX, přesné souřadnice X/Y a tlačítka Přidat / Smazat bod / Smazat celou trasu</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga1_layer3_paths.png" alt="Vykreslené vodorovné a svislé navigační trasy potvor (wayXX) na mapě v MiniGameAssembly1">
+            <figcaption>Obr. 14 — Vrstva 3 na plátně: správně nakreslené ortogonální (vodorovné/svislé) hlídkové trasy potvor na pochozí podlaze</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SEKCE [GENERAL] ===================== -->
+    <section id="general-props" data-sec>
+        <h2>5. Sekce „Soubory a vlastnosti entit“ (<code>[general]</code>)</h2>
+        <p>
+            Spodní Property Grid v panelu <strong>Nástroje</strong> zpřístupňuje všechny globální klíče ze sekce
+            <code>[general]</code> (např. <code>startlevel</code>, <code>fallenable</code>, <code>cursorenable</code>, <code>plrcrtype</code>,
+            rychlosti <code>creatX_speed</code>). Pole <code>numlevels</code> a <code>assemblytype</code> jsou pouze pro čtení.
+        </p>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav MGA1 a vrátit se do ROM Editoru (<code>blud.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>P</kbd> / <kbd>L</kbd></td><td>Umístit entitu (Vrstva 2) / Kreslit navigační trasu <code>wayXX</code> (Vrstva 3)</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Vycentrovat kameru přímo na hráče (Pinďu / Platfuse)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Vrstva 1 = smazat dlaždici; Vrstva 2 = smazat entitu; Vrstva 3 = smazat <strong>celou trasu</strong> vybrané potvory</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat k mřížce (doporučeno pro rovné trasy!)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (s kontrolou tras) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>V režimu kreslení trasy (<kbd>L</kbd>) ukončí kreslení a přepne na Vrstvu 2; jinak zruší výběr</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Validace &amp; Co mění ve hře</h2>
+        <p>
+            Před každým uložením (<kbd>Ctrl+S</kbd>) editor automaticky zkontroluje všechny úrovně — pokud některá potvora nemá
+            definované <strong>alespoň 2 body trasy (<code>wayXX</code>)</strong>, uložení zastaví a přesně vypíše číslo úrovně i ID potvory.
+            Po úspěšné validaci zapíše <code>SpindaEncoder</code> / <code>PlatfusEncoder</code> upravený INI soubor
+            (<code>blud2.ini</code> / <code>spinda2.ini</code> / <code>spinda3.ini</code> / <code>blud.ini</code> / <code>platfus2.ini</code> / <code>platfus3.ini</code>)
+            do <code>Edit/Edited/</code> i databáze a zároveň aktualizuje medaile v <code>Edit/Edited/cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše kompletně přepracované nebo nové úrovně
+            <strong>Splašeného Pinďi</strong> i <strong>Platfusu (Plošin)</strong> včetně nových tras potvor, klíčů, zámků,
+            posuvných plošin, časových limitů, hudby a medailí.
+        </p>
+    </section>
+
+</body>
+</html>

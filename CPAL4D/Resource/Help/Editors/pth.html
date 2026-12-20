@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - PTH Editor (Navigační cesty)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .matrix-cheat th, .matrix-cheat td {
+            text-align: center;
+        }
+
+            .matrix-cheat th:first-child, .matrix-cheat td:first-child {
+                text-align: left;
+            }
+
+        .bit-val {
+            display: inline-block;
+            min-width: 24px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>PTH Editor (Navigační cesty &amp; Měřítko postav — <code>.pth</code>)</h1>
+        <p>Editor pochozích zón, spojovacích linek, zakázaných „NO-GO“ děr, perspektivního měřítka postavy a navigační matice propojení</p>
+        <div class="badge-row">
+            <span class="badge blue">Polygony, Linky &amp; NO-GO díry</span>
+            <span class="badge green">Dummy Tester (Ctrl+D)</span>
+            <span class="badge amber">Matice napojení (2-bitové flagy)</span>
+            <span class="badge purple">35-Int binární hlavička</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#draw-polygon">Tvorba Polygonu</a>
+        <a href="#draw-line">Tvorba Linky</a>
+        <a href="#draw-hole">Tvorba NO-GO díry</a>
+        <a href="#scaling">Měřítko postavy &amp; Dummy Tester</a>
+        <a href="#binding">Propojování cest (Matice)</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.pth)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.pth</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.pth</code> (<em>Paths / Walkmesh</em>) definuje, <strong>kudy může postava v místnosti chodit</strong>,
+            jakým překážkám se musí vyhnout (<strong>NO-GO zóny / díry</strong>), <strong>jak velká má postava být</strong>
+            v popředí a v pozadí (perspektivní měřítko) a <strong>jak na sebe navazují oddělené pochozí plochy</strong>
+            (např. dolní podlaha → schody → horní ochoz).
+        </p>
+        <p>
+            Plátno automaticky zobrazí <strong>pozadí místnosti</strong>, abyste mohli kreslit a upravovat pochozí cesty
+            přesně podle podlahy a kulis.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pth_main.png" alt="Hlavní okno PTH Editoru s pochozími polygony, linkami a NO-GO zónou">
+            <figcaption>Obr. 1 — PTH Editor: pochozí polygony, spojovací linky, vyříznuté NO-GO díry a označení uzlů P&lt;ID cesty&gt;.&lt;kontura&gt;-&lt;uzel&gt;</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda prvků na plátně</strong><span>Orientace v navigační síti</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px dashed #32ff64;"></span><strong>Barevný přerušovaný polygon / čára</strong></td>
+                <td>Pochozí zóna (<strong>Polygon — Typ 5</strong>) nebo spojovací úsečka (<strong>Linka — Typ 1 / STOP — Typ 0</strong>). Vybraná cesta se zvýrazní 50% výplní a silnějším okrajem.</td>
+            </tr>
+            <tr>
+                <td>
+                    <svg width="26" height="16" style="vertical-align:middle;margin-right:4px;">
+                        <defs>
+                            <pattern id="hatch-red" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="6" stroke="#ff3232" stroke-width="1.5" />
+                            </pattern>
+                        </defs>
+                        <rect x="1" y="1" width="24" height="14" fill="url(#hatch-red)" stroke="#ff3232" stroke-width="1.5" stroke-dasharray="4,2" />
+                    </svg>
+                    <svg width="26" height="16" style="vertical-align:middle;margin-right:6px;">
+                        <defs>
+                            <pattern id="hatch-grey" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="6" stroke="#a8a8a8" stroke-width="1.5" />
+                            </pattern>
+                        </defs>
+                        <rect x="1" y="1" width="24" height="14" fill="url(#hatch-grey)" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="4,2" />
+                    </svg>
+                    <strong>Červená (při kreslení) / Šedá (hotová) díra</strong>
+                </td>
+                <td><strong>NO-GO zóna (Díra)</strong> vyříznutá uvnitř hlavního polygonu. Během kreslení svítí <strong>červeně</strong>, po dokončení zešedne a slouží jako překážka, kterou postava obejde.</td>
+            </tr>
+            <tr>
+                <td><strong>Žlutý čtvereček</strong> / <strong>Štítek <code>P1.0-3</code></strong></td>
+                <td>
+                    Žlutě jsou zvýrazněny vybrané uzly pro posun nebo smazání. Štítek má formát <code>P&lt;ID cesty&gt;.&lt;kontura&gt;-&lt;uzel&gt;</code>:
+                    první číslo (<code>P1</code>) je <strong>pravé herní ID cesty</strong> (shodné se seznamem <strong>Cesty</strong>),
+                    kontura <code>0</code> = hlavní plocha, <code>1+</code> = NO-GO díry a poslední číslo za pomlčkou je index bodu
+                    (u Linky <strong><code>-0</code> = Začátek / Bod 0</strong>, <strong><code>-1</code> = Konec / Bod 1</strong>).
+                </td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #9696ff;"></span><strong>Modrý výběrový rámeček (Marquee)</strong></td>
+                <td>Tažením levého tlačítka v prázdném místě vyberete více uzlů najednou a můžete je posouvat společně.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta PTH Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/pth_toolbar.png" alt="Nástrojová lišta PTH Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta PTH Editoru (režim úprav, výběr, kreslení polygonu/linky/díry, Dummy tester, smazání, mřížka, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav PTH — odemkne panel <strong>Nástroje</strong>, výběr uzlů, kreslení a Dummy tester.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr a posun uzlů</strong></td><td><kbd>V</kbd></td><td>Kliknutím vybere uzel nebo celou plochu; tažením posouvá vybrané uzly. S <kbd>Shift</kbd> přidává další uzly do výběru; tažením v prázdném místě vytvoří obdélníkový výběr.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_polygon.svg" alt=""></td><td><strong>Vytvořit polygon</strong></td><td><kbd>Q</kbd></td><td>Kreslí novou pochozí plochu (<strong>Polygon — Typ 5</strong>). Uzavřete kliknutím zpět na první bod.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_line.svg" alt=""></td><td><strong>Vytvořit linku</strong></td><td><kbd>W</kbd></td><td>Kreslí 2-bodovou spojovací úsečku (<strong>Linka — Typ 1</strong>) mezi dvěma zónami.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_hole.svg" alt=""></td><td><strong>Vytvořit „NO-GO“ zónu (Díru)</strong></td><td><kbd>E</kbd></td><td>Vyřízne <strong>Díru</strong> uvnitř <strong>aktuálně vybraného polygonu</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/auto_bind.svg" alt=""></td><td><strong>Automatické propojování (Auto-Bind)</strong></td><td><kbd>L</kbd></td><td><em>(Jen v Edit Módu mimo Dummy; výchozí ZAPNUTO)</em> Automaticky vyplňuje horní i spodní matici propojení při nakreslení nebo přesunu cest, které se fyzicky dotýkají. Po vypnutí se matice nevyplňují automaticky a vše řídíte ručně.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/dummy_test.svg" alt=""></td><td><strong>Dummy Test (Myšpulín)</strong></td><td><kbd>Ctrl+D</kbd></td><td>Zapne testovací postavu pro živou kontrolu měřítka a průchodnosti cest (během testu jsou editační nástroje uzamčeny).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat vybraný bod / cestu</strong></td><td><kbd>Del</kbd></td><td>Smaže vybrané uzly (pokud zůstane méně než 2 body, odstraní se celá kontura nebo cesta).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Jen v Edit Módu)</em> Zobrazí / skryje konstrukční mřížku (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Jen v Edit Módu)</em> Přichytává nově kreslené i posouvané uzly k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.pth</code> z <code>Edit/Edited/</code> a vyčistí záznam v DB.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přepočítá offsety a zapíše kompletní <code>.pth</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.pth</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== TVORBA POLYGONU ===================== -->
+    <section id="draw-polygon" data-sec>
+        <h2>Tvorba nového Polygonu (<kbd>Q</kbd>) — Volná pochozí plocha</h2>
+        <p>
+            <strong>Polygon (Typ 5)</strong> je hlavní pochozí plocha, po které se postava může volně pohybovat do všech směrů.
+            Engine CPal2D podporuje maximálně <strong>20 cest</strong> v jednom souboru a nejvýše <strong>64 uzlů</strong> v jedné kontuře.
+            Editor při dokončení automaticky srovná pořadí bodů proti směru hodinových ručiček (<strong>CCW</strong>), aby engine správně vyhodnotil normály plochy.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pth_draw_polygon.png" alt="Kreslení nového pochozího polygonu v PTH Editoru">
+            <figcaption>Obr. 3 — Kreslení nového polygonu (Q): zelený tečkovaný obrys a náhled výplně před uzavřením tvaru</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Postup krok za krokem</strong><span>Typ 5 — Volný pohyb</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) a zvolte nástroj <strong>Vytvořit polygon</strong> (<kbd>Q</kbd>).</li>
+            <li><strong>Levým klikáním</strong> na plátno postupně zadávejte rohové body polygonu (minimálně 3 body).</li>
+            <li>Až máte obrys hotový, najeďte kurzorem zpět na <strong>první bod</strong> (kurzor se změní na ruku) a <strong>levým kliknutím</strong> polygon uzavřete.</li>
+            <li>Editor automaticky vytvoří nový <strong>Polygon</strong> (<code>Typ 5</code>), přidělí mu další volné <code>ID</code> a zkopíruje výchozí měřítko z první cesty.</li>
+            <li><strong>Pravým kliknutím</strong> kdykoliv zrušíte rozkreslený tvar bez uložení.</li>
+        </ol>
+    </section>
+
+    <!-- ===================== TVORBA LINKY ===================== -->
+    <section id="draw-line" data-sec>
+        <h2>Tvorba nové Linky (<kbd>W</kbd>) — Spojovací úsečka</h2>
+        <p>
+            <strong>Linka (Typ 1)</strong> je přesná 2-bodová úsečka, po které se postava pohybuje v přímé linii — slouží k
+            přímému propojení dvou oddělených <strong>Polygonů</strong> nebo k vedení postavy po jedné přímce.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pth_draw_line.png" alt="Kreslení nové spojovací linky v PTH Editoru">
+            <figcaption>Obr. 4 — Kreslení linky (W): modrá spojovací úsečka mezi dvěma zónami (Bod 0 → Bod 1)</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Postup krok za krokem</strong><span>Typ 1 — Přímý průchod</span></div>
+        <ol>
+            <li>V režimu úprav (<kbd>Ctrl+E</kbd>) zvolte nástroj <strong>Vytvořit linku</strong> (<kbd>W</kbd>).</li>
+            <li><strong>Prvním levým kliknutím</strong> umístěte <strong>Bod 0 (Začátek, popisek <code>-0</code>)</strong> — ideálně přímo na okraj nebo dovnitř prvního polygonu.</li>
+            <li><strong>Druhým levým kliknutím</strong> umístěte <strong>Bod 1 (Konec, popisek <code>-1</code>)</strong> — na okraj nebo dovnitř druhého polygonu.</li>
+            <li>Linka se okamžitě dokončí jako cesta <code>Typ 1</code> s výchozím měřítkem <code>1000 / 1000</code> (100 % na obou koncích).</li>
+            <li><strong>Důležité:</strong> Po nakreslení linky jí nastavte měřítko na obou koncích (<a href="#scaling">Měřítko postavy</a>) a <strong>propojte ji v matici</strong> s oběma sousedními cestami (<a href="#binding">Propojování cest</a>)!</li>
+        </ol>
+    </section>
+
+    <!-- ===================== TVORBA NO-GO DÍRY ===================== -->
+    <section id="draw-hole" data-sec>
+        <h2>Tvorba „NO-GO“ zóny / Díry (<kbd>E</kbd>) — Nepochozí oblast uvnitř polygonu</h2>
+        <p>
+            <strong>Díra (NO-GO zóna)</strong> vyřízne nepochozí oblast uvnitř existujícího <strong>Polygonu</strong>.
+            Postava do díry nevstoupí a automaticky ji obejde.
+            Editor automaticky uloží body díry po směru hodinových ručiček (<strong>CW</strong>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pth_draw_hole.png" alt="Kreslení NO-GO díry v PTH Editoru — červená při kreslení, šedá po dokončení">
+            <figcaption>Obr. 5 — NO-GO díra (E): během kreslení je náhled díry výrazně červený, po uzavření tvaru zešedne a zapíše se do seznamu NO-GO zón</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Postup krok za krokem</strong><span>Červená při kreslení → Šedá po dokončení</span></div>
+        <ol>
+            <li>Přepněte na nástroj <strong>Výběr</strong> (<kbd>V</kbd>) a <strong>vyberte cílový Polygon</strong> (klikněte na jeho uzel, plochu nebo na položku v seznamu <strong>Cesty</strong>).</li>
+            <li>Přepněte na nástroj <strong>Vytvořit „NO-GO“ zónu</strong> (<kbd>E</kbd>).</li>
+            <li><strong>Levým klikáním</strong> nakreslete obrys díry uvnitř vybraného polygonu (minimálně 3 body). Během kreslení se díra zobrazuje <strong>červeně se šrafováním</strong>, abyste ji jasně viděli proti ploše polygonu.</li>
+            <li>Najeďte zpět na <strong>první bod</strong> (kurzor se změní na ruku) a <strong>levým kliknutím</strong> díru uzavřete.</li>
+            <li>Po dokončení díra <strong>zešedne</strong> (zůstane viditelná jako vyříznutá nepochozí oblast uvnitř polygonu) a okamžitě se objeví v panelu Nástroje v seznamu <strong>NO-GO zóny</strong> jako <code>NO-GO Zóna N &gt; Cesta [X]</code>.</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/pth_draw_hole_no_poly.png" alt="Upozornění při pokusu nakreslit NO-GO díru bez vybraného polygonu">
+            <figcaption>Obr. 6 — Upozornění při chybějícím výběru: pokud nemáte předem vybraný cílový polygon, editor díru nedovolí vložit</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">Nejdříve MUSÍTE vybrat cílový Polygon!</div>
+            Díra nikdy neexistuje samostatně — vždy patří pod konkrétní <strong>Polygon</strong> jako jeho vnořená kontura (<code>Kontura 1, 2…</code>).
+            Pokud spustíte nástroj <strong>NO-GO zóna</strong> (<kbd>E</kbd>) bez toho, abyste měli předem vybraný polygon (kliknutím na jeho uzel, plochu
+            nebo v seznamu <strong>Cesty</strong>), editor po uzavření tvaru zobrazí chybu <em>„Musíte nejprve vybrat polygon“</em> a díru zahodí.
+        </div>
+    </section>
+
+    <!-- ===================== MĚŘÍTKO POSTAVY & DUMMY TESTER ===================== -->
+    <section id="scaling" data-sec>
+        <h2>Měřítko postavy (Scale) &amp; Dummy Tester (<kbd>Ctrl+D</kbd>)</h2>
+        <p>
+            Každá cesta má v panelu <strong>Nástroje → Vlastnosti cesty</strong> čtyři klíčové parametry, které řídí velikost
+            a chování postavy (hodnoty jsou v <strong>promile ‰</strong>, takže <code>1000 = 100 %</code> původní velikosti postavy,
+            <code>500 = 50 %</code>, <code>1500 = 150 %</code>):
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/pth_dummy_test.png" alt="Dummy Tester s Myšpulínem v PTH Editoru">
+            <figcaption>Obr. 7 — Dummy Tester (Ctrl+D): živý náhled velikosti Myšpulína na pochozí ploše s červeným křížkem nohou</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:28%;">Pole v panelu Nástroje</th><th>Význam pro Polygon (Typ 5)</th><th>Význam pro Linku (Typ 1)</th></tr>
+            <tr>
+                <td><strong>Velikost v dálce / Scale u Bodu 1</strong></td>
+                <td><code>Index 2</code> — Velikost postavy u <strong>horního okraje</strong> polygonu (nejmenší Y = dále od kamery).</td>
+                <td><code>Index 3</code> — Velikost postavy u <strong>Bodu 1 (Konec linky, <code>-1</code>)</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Velikost na blízko / Scale u Bodu 0</strong></td>
+                <td><code>Index 3</code> — Velikost postavy u <strong>dolního okraje</strong> polygonu (největší Y = blíže ke kameře).</td>
+                <td><code>Index 2</code> — Velikost postavy u <strong>Bodu 0 (Začátek linky, <code>-0</code>)</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Rádius velikosti postavy</strong></td>
+                <td colspan="2"><code>Index 4</code> — Kolizní rádius / rychlost kroku postavy (typicky <code>50</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Typ cesty</strong></td>
+                <td colspan="2"><code>Index 1</code> (a kopie v <code>Index 34</code>): <code>0 = STOP</code> (zastavení / speciální bod), <code>1 = Linka</code> (pohyb po úsečce), <code>5 = Polygon</code> (volný pohyb v ploše).</td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Pozor — Pokud se postava zvětšuje/zmenšuje OPAČNĚ!</div>
+            Pokud při testování (v Dummy Testeru nebo přímo ve hře) vidíte, že se postava <strong>při chůzi do dálky zvětšuje a směrem ke kameře zmenšuje</strong>
+            (nebo se na lince mezi dvěma polygony náhle „skokově“ zvětší/zmenší), <strong>prohoďte hodnoty</strong> v polích
+            <strong>Velikost v dálce</strong> a <strong>Velikost na blízko</strong> (u linky <em>Scale u Bodu 1</em> a <em>Scale u Bodu 0</em>).
+            U linky záleží na tom, který konec jste naklikli jako Bod 0 a který jako Bod 1 — prohozením obou čísel směr škálování okamžitě opravíte.
+        </div>
+
+        <div class="ed-head cyan"><strong>Jak používat Dummy Tester (<kbd>Ctrl+D</kbd>)</strong><span>Živá kontrola měřítka</span></div>
+        <ul>
+            <li>V režimu úprav stiskněte <kbd>Ctrl+D</kbd> (nebo tlačítko <strong>Dummy postava</strong> na liště).</li>
+            <li><strong>Levým kliknutím a tažením myši</strong> po Polygonu nebo Lince pohybujete Myšpulínem po scéně. Červený křížek označuje přesný bod jeho nohou.</li>
+            <li>Postava automaticky přepočítává své měřítko podle aktuální cesty a <strong>odmítne vstoupit do NO-GO děr</strong> — hned tak ověříte, zda je díra správně vyříznutá a zda na sebe měřítka sousedních zón plynule navazují.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PROPOJOVÁNÍ CEST (MATICE) ===================== -->
+    <section id="binding" data-sec>
+        <h2>Propojování cest — Auto-Bind &amp; Matice napojení (Kompletní návod)</h2>
+        <p>
+            Aby postava v enginu CPal2D mohla přecházet mezi více cestami (např. mezi dvěma <strong>Polygony</strong> přes spojovací <strong>Linku</strong>,
+            nebo v síti více <strong>Linek</strong>), musí být cesty v souboru <code>.pth</code> <strong>obousměrně propojené v obou maticích</strong>
+    v pravém panelu <strong>Nástroje</strong>. Editor toto propojení ve výchozím stavu řeší automaticky pomocí funkce
+    <strong>Auto-Bind</strong> — níže ale najdete i kompletní vysvětlení, jak matice fungují a jejich ruční nastavení.
+</p>
+
+        <figure class="figure">
+            <img src="../Img/pth_tools_matrix.png" alt="Panel Nástroje PTH Editoru s Maticí propojení cest a Maticí napojení">
+            <figcaption>Obr. 8 — Panel Nástroje: horní „Matice propojení cest - ID cesty“ (ID-00 až ID-19) a spodní „Matice napojení“ (Řada 1–5)</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Automatické propojování cest (Auto-Bind — <kbd>L</kbd>)</strong><span>Výchozí ZAPNUTO na liště</span></div>
+        <p>
+            Aby nebylo nutné při každém kreslení ručně dopočítávat ID a bity, má PTH Editor vestavěné <strong>Automatické propojování (Auto-Bind)</strong>,
+            které je v režimu úprav <strong>ve výchozím stavu zapnuté</strong> (přepíná se tlačítkem na horní liště):
+        </p>
+        <ul>
+            <li><strong>Funguje v libovolném pořadí kreslení:</strong> Ať nakreslíte <em>Polygon → Polygon → Linka</em>, <em>Linka → Polygon</em>, <em>Linka → Linka</em> nebo uzavřenou smyčku, po dokončení tvaru nebo po přetažení uzlu na místo editor automaticky detekuje všechny dotyky (s tolerancí <code>12 px</code>, mimo NO-GO díry) a obousměrně zapíše správné ID i 2-bitový kód (<code>0–3</code>) do obou matic.</li>
+            <li><strong>Nepřepisuje ruční úpravy:</strong> Auto-Bind pouze doplňuje nová propojení do prvního volného slotu (<code>-1</code>). Pokud už mezi dvěma cestami spojení existuje (např. jste ho ručně upravili v číselnících), editor do něj nezasahuje.</li>
+            <li><strong>Automatické čištění po smazání:</strong> Při smazání cesty editor automaticky odstraní neplatné odkazy u sousedních cest a srovná zbývající sloty tak, aby v matici nevznikly mezery <code>-1</code>.</li>
+            <li><strong>Plně ruční režim:</strong> Pokud tlačítko <strong>Auto-Bind</strong> na liště vypnete, editor při kreslení ani přesunu nic do matic nezapisuje — všechny vazby pak nastavujete sami podle návodu níže.</li>
+        </ul>
+
+        <!-- 1. RYCHLÁ TABULKA 2x2 -->
+        <div class="ed-head green"><strong>Rychlá 2×2 tabulka — Jaké číslo (0–3) zadat bez počítání</strong><span>Stačí se podívat na plátno!</span></div>
+        <p>
+            Spodní matice (<code>0, 1, 2, 3</code>) přesně říká enginu,
+            <strong>které koncové body se v místě přechodu dotýkají</strong>:
+        </p>
+        <ol>
+            <li>Podívejte se na plátno na popisek bodu v místě dotyku: u <strong>Linky</strong> je na konci <strong><code>-0</code></strong> (Bod 0 / začátek) nebo <strong><code>-1</code></strong> (Bod 1 / konec).</li>
+            <li><strong>Polygon</strong> nemá začátek ani konec — engine s ním proto <strong>vždy zachází jako s <code>-1</code></strong> (<code>Poly = 1</code>).</li>
+            <li>Vyčtěte výsledné číslo z tabulky níže:</li>
+        </ol>
+
+        <table class="matrix-cheat">
+            <tr>
+                <th style="width:36%;">Který konec MÁ MOJE vybraná cesta v místě dotyku?</th>
+                <th style="width:32%;">Cílová cesta se dotýká koncem <code>-0</code></th>
+                <th style="width:32%;">Cílová cesta se dotýká koncem <code>-1</code> <em>(nebo je Polygon)</em></th>
+            </tr>
+            <tr>
+                <td><strong>Moje cesta se dotýká koncem <code>-0</code></strong></td>
+                <td><span class="bit-val">3</span><br><small><code>0 ↔ 0</code> (Začátek ↔ Začátek)</small></td>
+                <td><span class="bit-val">1</span><br><small><code>0 → 1</code> (Začátek → Konec / Polygon)</small></td>
+            </tr>
+            <tr>
+                <td><strong>Moje cesta se dotýká koncem <code>-1</code></strong> <em>(nebo je Polygon)</em></td>
+                <td><span class="bit-val">2</span><br><small><code>1 → 0</code> (Konec / Polygon → Začátek)</small></td>
+                <td><span class="bit-val">0</span><br><small><code>1 ↔ 1</code> (Konec / Polygon ↔ Konec / Polygon)</small></td>
+            </tr>
+        </table>
+
+        <!-- 2. PROČ TO TAK JE — BINÁRNÍ MATEMATIKA -->
+        <div class="ed-head purple"><strong>Proč jsou to zrovna čísla 0, 1, 2, 3? (2-bitová matematika enginu)</strong><span>Jak to čte CPal2D</span></div>
+        <p>
+            Hodnota ve spodní matici není „číslo bodu“, ale <strong>2-bitový binární příznak</strong> složený ze dvou otázek ANO/NE,
+            které si pathfinder položí při přechodu z <em>Mé cesty</em> na <em>Cílovou cestu</em>:
+        </p>
+        <ul>
+            <li><strong>Bit 0 (váha <code>+1</code>):</strong> Je přechod na <strong>MÉ cestě</strong> u bodu <strong><code>-0</code></strong>? → <strong>ANO = <code>+1</code></strong>, <strong>NE</strong> (<code>-1</code> nebo Polygon) = <strong><code>+0</code></strong>.</li>
+            <li><strong>Bit 1 (váha <code>+2</code>):</strong> Je přechod na <strong>CÍLOVÉ cestě</strong> u bodu <strong><code>-0</code></strong>? → <strong>ANO = <code>+2</code></strong>, <strong>NE</strong> (<code>-1</code> nebo Polygon) = <strong><code>+0</code></strong>.</li>
+        </ul>
+        <p>
+            Sečtením obou bitů vzniknou přesně 4 možné kombinace:
+        </p>
+
+        <table>
+            <tr>
+                <th style="width:12%;">Binárně</th>
+                <th style="width:12%;">Hodnota</th>
+                <th style="width:24%;">Výpočet (Bit 1 + Bit 0)</th>
+                <th style="width:32%;">Co přesně se dotýká</th>
+                <th style="width:20%;">Opačná strana (na cíli)</th>
+            </tr>
+            <tr>
+                <td><code>00</code></td>
+                <td><strong><code>0</code></strong></td>
+                <td><code>0 + 0</code></td>
+                <td>Moje <strong><code>-1</code> / Polygon</strong> ↔ Cíl <strong><code>-1</code> / Polygon</strong></td>
+                <td><strong><code>0</code></strong></td>
+            </tr>
+            <tr>
+                <td><code>01</code></td>
+                <td><strong><code>1</code></strong></td>
+                <td><code>0 + 1</code></td>
+                <td>Moje <strong><code>-0</code></strong> ↔ Cíl <strong><code>-1</code> / Polygon</strong></td>
+                <td><strong><code>2</code></strong></td>
+            </tr>
+            <tr>
+                <td><code>10</code></td>
+                <td><strong><code>2</code></strong></td>
+                <td><code>2 + 0</code></td>
+                <td>Moje <strong><code>-1</code> / Polygon</strong> ↔ Cíl <strong><code>-0</code></strong></td>
+                <td><strong><code>1</code></strong></td>
+            </tr>
+            <tr>
+                <td><code>11</code></td>
+                <td><strong><code>3</code></strong></td>
+                <td><code>2 + 1</code></td>
+                <td>Moje <strong><code>-0</code></strong> ↔ Cíl <strong><code>-0</code></strong></td>
+                <td><strong><code>3</code></strong></td>
+            </tr>
+        </table>
+
+        <div class="callout file">
+            <div class="callout-title">4 zlatá pravidla — Bez nich propojení NEBUDE fungovat!</div>
+            <ol>
+                <li><strong>Používejte pravé ID cesty (číslované od 1):</strong> Číslo v seznamu <strong>Cesty</strong> (<code>ID: 1</code>, <code>ID: 2</code>, <code>ID: 3</code>…) i na plátně (<code>P1</code>, <code>P2</code>, <code>P3</code>…) je shodné. Nepoužité sloty v horní matici musí zůstat <code>-1</code>.</li>
+                <li><strong>Propojení musí být VŽDY OBOUSMĚRNÉ:</strong> Pokud Cesta <code>A</code> zapisuje Cestu <code>B</code>, musí Cesta <code>B</code> zapsat Cestu <code>A</code> (s opačnou hodnotou podle tabulky: <code>1 ↔ 2</code>, <code>0 ↔ 0</code>, <code>3 ↔ 3</code>).</li>
+                <li>
+                    <strong>Obě matice jsou spárované 1:1 a ukládají se po 4 bajtech (1 int32 = 1 Řada):</strong>
+                    <ul>
+                        <li><code>ID-00..03</code> (<code>header[7..10]</code>) ↔ <strong>Řada 1, ID: 1–4</strong> (4 bajty zabalené v <code>header[27]</code>)</li>
+                        <li><code>ID-04..07</code> (<code>header[11..14]</code>) ↔ <strong>Řada 2, ID: 1–4</strong> (4 bajty zabalené v <code>header[28]</code>)</li>
+                        <li><code>ID-08..11</code> ↔ <strong>Řada 3</strong> (<code>header[29]</code>) &nbsp;|&nbsp; <code>ID-12..15</code> ↔ <strong>Řada 4</strong> (<code>header[30]</code>) &nbsp;|&nbsp; <code>ID-16..19</code> ↔ <strong>Řada 5</strong> (<code>header[31]</code>).</li>
+                    </ul>
+                    Sloty v horní matici plňte vždy <strong>postupně od <code>ID-00</code> bez mezer <code>-1</code> uprostřed</strong>.
+                    <em>Pozor:</em> Hodnota <code>0</code> ve spodní matici je <strong>platné propojení</strong> (<code>-1 ↔ -1</code> nebo <code>Poly ↔ -1</code>), jakmile je v horní matici zapsáno ID (<code>≠ -1</code>)! O tom, zda je slot aktivní, rozhoduje horní matice (<code>≠ -1</code>).
+                </li>
+                <li><strong>Fyzický dotyk nebo překryv na plátně:</strong> Koncový bod Linky musí ležet <strong>na okraji nebo uvnitř</strong> pochozí plochy cílového Polygonu (<strong>nikdy</strong> uvnitř šedé NO-GO díry!), a u spoje <em>Linka ↔ Linka</em> musí oba dotykové body ležet na stejné souřadnici.</li>
+            </ol>
+        </div>
+
+        <!-- 3. KROK ZA KROKEM S OBRÁZKY -->
+        <div class="ed-head green"><strong>Krok 1 — Nastavení první cesty (Zdroj → Cíl)</strong><span>Výběr 1. cesty v seznamu</span></div>
+        <figure class="figure">
+            <img src="../Img/pth_matrix_step1.png" alt="Krok 1: Vybraná Cesta ID 1 s nastaveným cílem v horní matici a hodnotou napojení ve spodní matici">
+            <figcaption>Obr. 9 — Krok 1: vybereme první cestu (Polygon ID: 1), do prvního volného slotu ID-XX zapíšeme ID cílové cesty a do odpovídající pozice v Řadě 1 číslo z 2×2 tabulky</figcaption>
+        </figure>
+        <ol>
+            <li>Na plátně zkontrolujte, který bod nové Linky (<code>-0</code> nebo <code>-1</code>) leží uvnitř prvního Polygonu (např. <code>P3.0-0</code> leží v <code>Polygonu ID: 1</code>).</li>
+            <li>V seznamu <strong>Cesty</strong> klikněte na <strong>první cestu</strong> (<code>ID: 1</code>).</li>
+            <li>V horní matici najděte první volný slot (<code>-1</code>) a zadejte ID cílové Linky (<code>3</code>).</li>
+            <li>Ve spodní matici najděte <strong>stejnou pozici slotu</strong> a zadejte hodnotu z 2×2 tabulky: moje cesta je <em>Polygon (<code>-1</code>)</em>, cíl se dotýká koncem <em><code>-0</code></em> → zadáme <strong><code>2</code></strong>.</li>
+        </ol>
+
+        <div class="ed-head blue"><strong>Krok 2 — Nastavení druhé cesty (Zpětná vazba Cíl → Zdroj)</strong><span>Výběr 2. cesty v seznamu</span></div>
+        <figure class="figure">
+            <img src="../Img/pth_matrix_step2.png" alt="Krok 2: Vybraná Cesta ID 3 se zapsanou zpětnou vazbou na ID 1 a pokračováním na ID 4">
+            <figcaption>Obr. 10 — Krok 2: přepneme na druhou cestu (Linka ID: 3) a zapíšeme zpětnou vazbu na Polygon ID: 1 i napojení druhého konce na Polygon ID: 4</figcaption>
+        </figure>
+        <ol>
+            <li>V seznamu <strong>Cesty</strong> klikněte na <strong>druhou cestu</strong> (<code>Linka ID: 3</code>).</li>
+            <li>Do <code>ID-00</code> zadejte zpětné ID prvního Polygonu (<code>1</code>). Do <strong>Řada 1, ID: 1</strong> zadejte opačnou hodnotu: moje Linka se dotýká koncem <em><code>-0</code></em>, cíl je <em>Polygon (<code>-1</code>)</em> → zadáme <strong><code>1</code></strong>.</li>
+            <li>Pokud druhý konec Linky (<code>-1</code>) leží uvnitř dalšího Polygonu (např. <code>ID: 4</code>), zapište do <code>ID-01</code> hodnotu <code>4</code> a do <strong>Řada 1, ID: 2</strong> zadejte <strong><code>0</code></strong> (moje <em><code>-1</code></em> ↔ cíl <em>Polygon <code>-1</code></em>).</li>
+            <li>Nakonec klikněte na <strong><code>Polygon ID: 4</code></strong>, do jeho prvního volného <code>ID-XX</code> zapište <code>3</code> a do spárovaného slotu spodní matice zadejte <strong><code>0</code></strong> (moje <em>Polygon <code>-1</code></em> ↔ cíl <em><code>-1</code></em>).</li>
+        </ol>
+
+        <!-- 4. RECEPTY PRO VŠECHNY SCÉNÁŘE -->
+        <div class="ed-head amber"><strong>Hotové recepty — Fungují na 100 % v každé situaci</strong><span>Polygony, Linky i Smyčky</span></div>
+        <table>
+            <tr>
+                <th style="width:26%;">Situace na plátně</th>
+                <th style="width:37%;">Nastavení na Cestě A</th>
+                <th style="width:37%;">Nastavení na Cestě B</th>
+            </tr>
+            <tr>
+                <td><strong>Polygon A</strong> ↔ <strong>Linka B</strong><br><small>(v Polygonu A leží bod <code>-0</code> Linky)</small></td>
+                <td>Polygon A → <code>ID-XX = B</code>, napojení = <strong><code>2</code></strong></td>
+                <td>Linka B → <code>ID-XX = A</code>, napojení = <strong><code>1</code></strong></td>
+            </tr>
+            <tr>
+                <td><strong>Polygon A</strong> ↔ <strong>Linka B</strong><br><small>(v Polygonu A leží bod <code>-1</code> Linky)</small></td>
+                <td>Polygon A → <code>ID-XX = B</code>, napojení = <strong><code>0</code></strong></td>
+                <td>Linka B → <code>ID-XX = A</code>, napojení = <strong><code>0</code></strong></td>
+            </tr>
+            <tr>
+                <td><strong>Linka A</strong> (<code>-0</code>) ↔ <strong>Linka B</strong> (<code>-0</code>)</td>
+                <td>Linka A → <code>ID-XX = B</code>, napojení = <strong><code>3</code></strong></td>
+                <td>Linka B → <code>ID-XX = A</code>, napojení = <strong><code>3</code></strong></td>
+            </tr>
+            <tr>
+                <td><strong>Linka A</strong> (<code>-1</code>) ↔ <strong>Linka B</strong> (<code>-1</code>)</td>
+                <td>Linka A → <code>ID-XX = B</code>, napojení = <strong><code>0</code></strong></td>
+                <td>Linka B → <code>ID-XX = A</code>, napojení = <strong><code>0</code></strong></td>
+            </tr>
+            <tr>
+                <td><strong>Linka A</strong> (<code>-0</code>) ↔ <strong>Linka B</strong> (<code>-1</code>)</td>
+                <td>Linka A → <code>ID-XX = B</code>, napojení = <strong><code>1</code></strong></td>
+                <td>Linka B → <code>ID-XX = A</code>, napojení = <strong><code>2</code></strong></td>
+            </tr>
+            <tr>
+                <td><strong>Uzavřená smyčka (Loop)</strong><br><small>např. <code>1 ⇄ 3 ⇄ 4 ⇄ 5 ⇄ 6 ⇄ 7 ⇄ 1</code></small></td>
+                <td colspan="2">
+                    Smyčky fungují <strong>bez zvláštních pravidel</strong> — uzavírací spojku zapojíte úplně stejně podle tabulky výše.
+                    Např. pokud <strong>Linka 7</strong> vede bodem <code>-0</code> z <code>Polygonu 6</code> a bodem <code>-1</code> zpět do <code>Polygonu 1</code>:
+                    <code>Poly 6 → 7 (2)</code>, <code>Linka 7 → 6 (1), 1 (0)</code>, <code>Poly 1 → 7 (0)</code>.
+                </td>
+            </tr>
+        </table>
+
+        <!-- 5. KOMPLETNÍ PŘEHLED + HEX KONTROLA -->
+        <div class="ed-head purple"><strong>Příklad kompletního zapojení &amp; Jak to vypadá v HEXu</strong><span>Ověřeno z binárního .pth</span></div>
+        <p>
+            Ukázka funkční místnosti se <strong>2 Polygony a 2 Linkami</strong>: <code>Polygon 1</code> je přes <code>Linku 2</code>
+            (<code>-0</code> v Poly 1, <code>-1</code> v Poly 3) napojen na <code>Polygon 3</code>, a z <code>Linky 2</code> (bod <code>-0</code>)
+            odbočuje <code>Linka 4</code> (bod <code>-0</code>).
+        </p>
+
+        <table>
+            <tr>
+                <th style="width:18%;">Vybraná cesta</th>
+                <th style="width:24%;">Horní matice (<code>ID-00..19</code>)</th>
+                <th style="width:22%;">Spodní matice (<code>Řada 1</code>)</th>
+                <th style="width:18%;">HEX <code>header[27]</code></th>
+                <th>Význam</th>
+            </tr>
+            <tr>
+                <td><strong>ID: 1</strong> (Polygon)</td>
+                <td><code>ID-00 = 2</code><br><small>(zbytek <code>-1</code>)</small></td>
+                <td><code>ID: 1 = 2</code></td>
+                <td><code>02 00 00 00</code></td>
+                <td>Poly (<code>-1</code>) → Linka 2 (<code>-0</code>) = <code>2</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>ID: 2</strong> (Linka)</td>
+                <td><code>ID-00 = 1</code>, <code>ID-01 = 3</code>, <code>ID-02 = 4</code></td>
+                <td><code>ID: 1 = 1</code>, <code>ID: 2 = 0</code>, <code>ID: 3 = 3</code></td>
+                <td><code>01 00 03 00</code></td>
+                <td><code>-0</code>→Poly 1 (<code>1</code>), <code>-1</code>→Poly 3 (<code>0</code>), <code>-0</code>↔Linka 4 <code>-0</code> (<code>3</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>ID: 3</strong> (Polygon)</td>
+                <td><code>ID-00 = 2</code></td>
+                <td><code>ID: 1 = 0</code></td>
+                <td><code>00 00 00 00</code></td>
+                <td>Poly (<code>-1</code>) → Linka 2 (<code>-1</code>) = <code>0</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>ID: 4</strong> (Linka)</td>
+                <td><code>ID-00 = 2</code></td>
+                <td><code>ID: 1 = 3</code></td>
+                <td><code>03 00 00 00</code></td>
+                <td>Linka 4 (<code>-0</code>) ↔ Linka 2 (<code>-0</code>) = <code>3</code>.</td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Rychlá kontrola, když postava nechce přejít</div>
+            <ol>
+                <li><strong>Obousměrnost:</strong> Mají v horní matici zapsané propojení <strong>obě</strong> cesty?</li>
+                <li><strong>Správný konec (<code>-0</code> vs. <code>-1</code>):</strong> Souhlasí čísla ve spodní matici s 2×2 tabulkou podle koncového popisku na plátně?</li>
+                <li><strong>Žádné mezery <code>-1</code>:</strong> Není v horní matici mezi dvěma aktivními ID prázdný slot <code>-1</code>?</li>
+                <li><strong>Fyzický dotyk mimo díru:</strong> Leží koncový bod Linky opravdu na okraji nebo uvnitř Polygonu a <strong>ne</strong> uvnitř šedé NO-GO díry?</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+
+        <figure class="figure">
+            <img src="../Img/pth_properties.png" alt="Panel Vlastnosti v PTH Editoru s Raw Memory hlavičkou">
+            <figcaption>Obr. 11 — Panel Vlastnosti: seznam cest, uzlů kontur, přepínač bílého pozadí a přímý pohled na 35-int hlavičku</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti PTH</strong></td>
+                <td>Zdrojový soubor a celkový počet definovaných cest v místnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Nastavení zobrazení → Bílé testovací pozadí</strong></td>
+                <td>Nahradí pozadí místnosti čistě bílou plochou pro snazší čitelnost barevných linií a uzlů.</td>
+            </tr>
+            <tr>
+                <td><strong>Cesta [N] → Hlavní Walk Zóna / NO-GO Zóny</strong></td>
+                <td>Přehled počtu uzlů a přesných souřadnic <code>[X, Y]</code> všech vrcholů (pouze pro čtení).</td>
+            </tr>
+            <tr>
+                <td><strong>Cesta [N] → Raw Memory (35 Intů)</strong></td>
+                <td>Přímý přístup ke všem 35 hodnotám binární hlavičky cesty (<code>Index 0</code> až <code>Index 34</code>) včetně <code>Nav Link 0–19</code> a zabalených bajtů <code>Walkable Flags 0–4</code>. Změny se synchronizují s panelem Nástroje.</td>
+            </tr>
+            <tr>
+                <td><strong>Viditelnost (Checkbox)</strong></td>
+                <td>Dočasně skryje vybranou cestu na plátně editoru (neovlivňuje data hry; slouží pro přehlednost při úpravách překrývajících se ploch).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav PTH</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj: Výběr a posun uzlů</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nástroj: Vytvořit polygon (Typ 5)</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Nástroj: Vytvořit linku (Typ 1)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Nástroj: Vytvořit „NO-GO“ zónu (Díru)</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Zapnout / vypnout automatické propojování cest (Auto-Bind)</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Zapnout / vypnout Dummy Tester (Myšpulín)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybraný uzel / vybranou cestu nebo NO-GO zónu</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd></td><td>Krok zpět (Undo)</td></tr>
+            <tr><td><kbd>Ctrl+Y</kbd></td><td>Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a zakódovat <code>.pth</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.pth</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(Režim Výběr)</em></td><td>Posun vybraných uzlů / celé kontury (v prázdném místě = obdélníkový výběr Marquee)</td></tr>
+            <tr><td><kbd>Shift</kbd> + <strong>Levý klik</strong> <em>(Režim Výběr)</em></td><td>Přidat další uzel do aktuálního výběru</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(Režim Kreslení)</em></td><td>Zrušit rozkreslený polygon / linku / díru</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.PTH) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.pth</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) přepočítá <code>PthEncoder</code> všechny absolutní bajtové offsety geometrie i extra dat,
+            zachová původní formát souřadnic (standardní celá čísla nebo <code>16.16 fixed-point</code>) a zapíše soubor do
+            <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Část / Index</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>16–20 B</td><td><code>char[]</code></td><td>Signatura verze (např. <code>"CP paths 2.2\n\n\0\0"</code>) zarovnaná na 4 bajty.</td></tr>
+            <tr><td><strong>Základní hlavička</strong></td><td>8 B</td><td><code>int32[2]</code></td><td><code>ints[0]</code> = příznak (obvykle <code>0</code>), <code>ints[1]</code> = celkový počet cest (<code>totalPaths</code>, max. 20).</td></tr>
+            <tr>
+                <td><strong>Hlavička cesty</strong> (<code>× N</code>)</td>
+                <td><strong>140 B</strong> (<code>35 × int32</code>)</td>
+                <td><code>pathHeader[35]</code></td>
+                <td>
+                    <code>[0]</code> Path ID (od 1), <code>[1]</code> Typ (<code>0/1/5</code>), <code>[2]</code> Scale Far / Bod 0 (‰), <code>[3]</code> Scale Near / Bod 1 (‰),
+                    <code>[4]</code> Rádius/Rychlost, <code>[5]</code> Počet kontur, <code>[6]</code> Absolutní bajtový offset geometrie,
+                    <code>[7..26]</code> Matice 20 ID propojení (<code>-1</code> = prázdné),
+                    <code>[27..31]</code> Matice 20 2-bitových flagů napojení (<code>0–3</code>, zabaleno po 4 bajtech do 5 intů),
+                    <code>[32..33]</code> Počet a offset extra dat, <code>[34]</code> Kopie typu (<code>[1]</code>).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Geometrie cesty</strong> (<code>× N</code>)</td>
+                <td>Proměnná</td>
+                <td><code>int32[]</code></td>
+                <td>
+                    Nejprve počty vrcholů pro každou konturu (<code>contourCount × int32</code>), poté jednotlivé vrcholy —
+                    každý vrchol zabírá <strong>24 B</strong> (<code>6 × int32</code>: <code>X</code>, <code>Y</code> a 4 interní flagy).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá pathfinder enginu novou pochozí síť přímo při pohybu postav
+            v dané místnosti: postava se pohybuje pouze uvnitř definovaných Polygonů a po Linkách, automaticky obchází NO-GO díry,
+            plynule mění velikost podle <code>Scale Far / Near</code> a přechází mezi oddělenými cestami přes propojení zadaná v matici.
+        </p>
+    </section>
+
+</body>
+</html>

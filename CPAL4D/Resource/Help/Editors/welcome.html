@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Úvodní obrazovka &amp; Lišty</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Úvodní obrazovka, Menu &amp; Hlavní lišta</h1>
+        <p>Spuštění aplikace, uvítací obrazovka, poslední projekty a kompletní přehled horního menu i nástrojové lišty</p>
+        <div class="badge-row">
+            <span class="badge blue">Bootscreen &amp; Welcome</span>
+            <span class="badge green">Poslední projekty (Ctrl+F1–F12)</span>
+            <span class="badge amber">Hlavní menu (5 sekcí)</span>
+            <span class="badge purple">Hlavní lišta (16 nástrojů)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#boot">Spuštění &amp; Úvodní obrazovka</a>
+        <a href="#recents">Poslední projekty</a>
+        <a href="#menubar">Hlavní menu</a>
+        <a href="#menu-soubor">Menu: Soubor</a>
+        <a href="#menu-upravit">Menu: Upravit</a>
+        <a href="#menu-nastroje">Menu: Nástroje</a>
+        <a href="#menu-nastaveni">Menu: Nastavení</a>
+        <a href="#menu-napoveda">Menu: Nápověda</a>
+        <a href="#toolbar">Hlavní lišta nástrojů</a>
+        <a href="#statusbar">Stavový řádek</a>
+    </div>
+
+    <!-- ===================== SPUŠTĚNÍ & ÚVODNÍ OBRAZOVKA ===================== -->
+    <section id="boot" data-sec>
+        <h2>Spuštění aplikace (Bootscreen)</h2>
+        <p>
+            Při startu <strong>CPal4D Editoru</strong> se zobrazí úvodní obrazovka načítání (<em>Splash Screen</em>), která postupně inicializuje
+            nástrojové lišty, moduly editorů, motiv aplikace a ikony. Pokud máte v <strong>Nastavení</strong> zapnutou volbu
+            <em>Zapamatovat poslední projekt</em>, editor po dokončení startu automaticky otevře váš naposledy rozpracovaný projekt.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_splash.png" alt="Úvodní načítací obrazovka (Bootscreen)">
+            <figcaption>Obr. 1 — Bootscreen (Splash Screen) během inicializace editoru</figcaption>
+        </figure>
+
+        <h2>Úvodní obrazovka (Welcome Screen)</h2>
+        <p>
+            Pokud není načten žádný projekt, aplikace se spustí v přehledném <strong>uvítacím režimu</strong>. Levý strom archivů,
+            spodní Content Browser i záložka Historie jsou skryty, aby nerušily, a v pravém panelu se zobrazí seznam
+            <strong>Posledních projektů</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_screen.png" alt="Úvodní obrazovka CPal4D Editoru">
+            <figcaption>Obr. 2 — Úvodní obrazovka s rychlými akcemi uprostřed a seznamem posledních projektů vpravo</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Tlačítka na úvodní obrazovce</strong><span>Rychlé akce</span></div>
+        <table>
+            <tr><th style="width:26%;">Tlačítko</th><th style="width:18%;">Zkratka</th><th>Co dělá</th></tr>
+            <tr>
+                <td><strong>Nový projekt</strong></td>
+                <td><kbd>Ctrl+N</kbd></td>
+                <td>Otevře průvodce vytvořením nového projektu (<code>.cp4db</code>) a připraví pracovní složky. <a href="new_project.html">Podrobný návod →</a></td>
+            </tr>
+            <tr>
+                <td><strong>Otevřít projekt</strong></td>
+                <td><kbd>Ctrl+O</kbd></td>
+                <td>Otevře dialog pro výběr existující databáze projektu (<code>*.cp4db</code>), ověří integritu souborů a načte naposledy otevřený soubor.</td>
+            </tr>
+            <tr>
+                <td><strong>Editor Savu (F10)</strong></td>
+                <td><kbd>F10</kbd></td>
+                <td>Spustí samostatný <a href="save_editor.html">Editor uložených pozic (Save Editor)</a> pro hry CPal2D — funguje i bez otevřeného projektu.</td>
+            </tr>
+            <tr>
+                <td><strong>Nastavení</strong></td>
+                <td><kbd>Ctrl+,</kbd></td>
+                <td>Otevře dialog nastavení aplikace (vzhled, barva ikon, automatické ukládání, výchozí audio formát, automatické načtení projektu).</td>
+            </tr>
+            <tr>
+                <td><strong>Nápověda (F1)</strong></td>
+                <td><kbd>F1</kbd></td>
+                <td>Otevře toto okno dokumentace.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== POSLEDNÍ PROJEKTY ===================== -->
+    <section id="recents" data-sec>
+        <h2>Poslední projekty (Recent Projects)</h2>
+        <p>
+            Pravý panel na úvodní obrazovce automaticky ukládá až <strong>12 naposledy otevřených projektů</strong>.
+            Po načtení projektu se tento panel přepne na <strong>Vlastnosti</strong> a zobrazí základní informace o aktuálním projektu
+            (název, číslo CD-Romku, distribuce CZ/RO, složka hry a pracovní složka).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_recents.png" alt="Panel Poslední projekty">
+            <figcaption>Obr. 3 — Pravý panel Poslední projekty s klávesovými zkratkami Ctrl+F1 až Ctrl+F12</figcaption>
+        </figure>
+
+        <div class="callout tip">
+            <div class="callout-title">Rychlé otevření z klávesnice</div>
+            Na úvodní obrazovce (před načtením projektu) stačí kliknout na libovolný řádek v seznamu, nebo stisknout
+            <kbd>Ctrl+F1</kbd> až <kbd>Ctrl+F12</kbd> pro okamžité otevření příslušného projektu.
+        </div>
+    </section>
+
+    <!-- ===================== HLAVNÍ MENU (PŘEHLED) ===================== -->
+    <section id="menubar" data-sec>
+        <h2>Hlavní menu (Menu Bar)</h2>
+        <p>
+            Horní lišta menu je dostupná po celou dobu práce v editoru a rozděluje všechny globální funkce do pěti rozbalovacích nabídek:
+            <a href="#menu-soubor">Soubor</a>, <a href="#menu-upravit">Upravit</a>, <a href="#menu-nastroje">Nástroje</a>,
+            <a href="#menu-nastaveni">Nastavení</a> a <a href="#menu-napoveda">Nápověda</a>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_menubar.png" alt="Hlavní menu aplikace">
+            <figcaption>Obr. 4 — Hlavní lišta menu CPal4D Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== MENU: SOUBOR ===================== -->
+    <section id="menu-soubor" data-sec>
+        <h2>Menu: Soubor</h2>
+        <p>Základní správa projektu, ukládání rozpracovaných změn a ukončení aplikace.</p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_menu_soubor.png" alt="Rozbalené menu Soubor">
+            <figcaption>Obr. 5 — Nabídka Soubor</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Soubor</strong><span>Správa projektu</span></div>
+        <table>
+            <tr><th style="width:30%;">Položka</th><th style="width:20%;">Zkratka</th><th>Popis akce</th></tr>
+            <tr><td><strong>Nový projekt</strong></td><td><kbd>Ctrl+N</kbd></td><td>Vytvoří nový projekt a jeho adresářovou strukturu. <a href="new_project.html">Více →</a></td></tr>
+            <tr><td><strong>Otevřít projekt</strong></td><td><kbd>Ctrl+O</kbd></td><td>Načte existující soubor projektu (<code>.cp4db</code>).</td></tr>
+            <tr><td><strong>Uložit</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží změny v právě otevřeném editoru do složky <code>Edit/Edited/</code> a databáze projektu.</td></tr>
+            <tr><td><strong>Ukončit CPal4D</strong></td><td><kbd>Alt+F4</kbd></td><td>Zavře aplikaci CPal4D Editor.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== MENU: UPRAVIT ===================== -->
+    <section id="menu-upravit" data-sec>
+        <h2>Menu: Upravit</h2>
+        <p>Kompletní správa herních archivů (<code>.res</code>) — rozbalování originálních dat do projektu a balení upravených souborů zpět do složky <code>Final/</code>.</p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_menu_upravit.png" alt="Rozbalené menu Upravit">
+            <figcaption>Obr. 6 — Nabídka Upravit (rozbalování a balení .res archivů)</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Upravit</strong><span>Rozbalování a balení archivů (.res)</span></div>
+        <table>
+            <tr><th style="width:30%;">Položka</th><th style="width:20%;">Zkratka</th><th>Popis akce</th></tr>
+            <tr><td><strong>Rozbalit herní .res soubor</strong></td><td><kbd>Ctrl+Shift+O</kbd></td><td>Extrahuje hlavní herní archiv (<code>cdromek.res</code>) do složky projektu a naplní strom souborů.</td></tr>
+            <tr><td><strong>Rozbalit zvukový .res soubor</strong></td><td><kbd>Ctrl+Alt+O</kbd></td><td>Extrahuje zvukový archiv (<code>speech.res</code>) obsahující dabing a hudbu.</td></tr>
+            <tr><td><strong>Rozbalit herní patch.res soubor</strong></td><td><kbd>Ctrl+Alt+Shift+O</kbd></td><td>Extrahuje všechny nalezené soubory <code>patch*.res</code> ve složce projektu.</td></tr>
+            <tr><td><strong>Zabalit upravený herní .res soubor</strong></td><td><kbd>Ctrl+Shift+E</kbd></td><td>Zabalí upravené soubory zpět do <code>Final/cdromek.res</code> (bez kopírování do hry).</td></tr>
+            <tr><td><strong>Zabalit upravený zvukový .res soubor</strong></td><td><kbd>Ctrl+Alt+E</kbd></td><td>Zabalí upravené zvuky zpět do <code>Final/speech.res</code>.</td></tr>
+            <tr><td><strong>Zabalit herní patch.res soubor</strong></td><td><kbd>Ctrl+Alt+Shift+E</kbd></td><td>Zabalí upravené patch soubory do složky <code>Final/</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== MENU: NÁSTROJE ===================== -->
+    <section id="menu-nastroje" data-sec>
+        <h2>Menu: Nástroje</h2>
+        <p>Export jednotlivých souborů, rychlé zabalení a spuštění hry, instalace opravy online žebříčků, Save Editor a Globální historie.</p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_menu_nastroje.png" alt="Rozbalené menu Nástroje">
+            <figcaption>Obr. 7 — Nabídka Nástroje</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Nástroje</strong><span>Export, testování hry a pomocné moduly</span></div>
+        <table>
+            <tr><th style="width:30%;">Položka</th><th style="width:20%;">Zkratka</th><th>Popis akce</th></tr>
+            <tr><td><strong>Exportovat vybraný soubor</strong></td><td><kbd>F3</kbd></td><td>Uloží právě vybraný soubor ze stromu projektu kamkoliv na disk (pokud existuje upravená verze, exportuje ji).</td></tr>
+            <tr><td><strong>Zabalit .res a nakopírovat</strong></td><td><kbd>F4</kbd></td><td>Uloží aktivní editor, zabalí archivy (i upravená videa), vytvoří <code>.bak</code> zálohu originálu a nakopíruje vše do složky hry.</td></tr>
+            <tr><td><strong>Zabalit .res a spustit hru</strong></td><td><kbd>F5</kbd></td><td>Provede totéž co <kbd>F4</kbd> a rovnou spustí hru (<code>cdromek.exe</code>) s právy správce.</td></tr>
+            <tr><td><strong>Spustit hru</strong></td><td><kbd>Shift+F5</kbd></td><td>Okamžitě spustí hru bez ukládání, balení a kopírování archivů.</td></tr>
+            <tr><td><strong>Opravit odeslání skóre na web</strong></td><td><kbd>F9</kbd></td><td>Nainstaluje (nebo aktualizuje / odebere) proxy knihovnu <code>version.dll</code> a konfiguraci <code>cpprx.cp4scr</code> ve složce hry pro funkční online žebříčky.</td></tr>
+            <tr><td><strong>Editor Savu CPal2D</strong></td><td><kbd>F10</kbd></td><td>Otevře <a href="save_editor.html">Editor uložených pozic (Save Editor)</a>.</td></tr>
+            <tr><td><strong>Historie</strong></td><td><kbd>F11</kbd></td><td>Přepne v pravém panelu na záložku Globální historie úprav (dvojklikem lze skákat v čase).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== MENU: NASTAVENÍ ===================== -->
+    <section id="menu-nastaveni" data-sec>
+        <h2>Menu: Nastavení</h2>
+        <p>Konfigurace vzhledu editoru, barev ikon, chování při automatickém ukládání a výchozích formátů pro export.</p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_menu_nastaveni.png" alt="Rozbalené menu Nastavení">
+            <figcaption>Obr. 8 — Nabídka Nastavení</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>Nastavení</strong><span>Konfigurace aplikace</span></div>
+        <table>
+            <tr><th style="width:30%;">Položka</th><th style="width:20%;">Zkratka</th><th>Popis akce</th></tr>
+            <tr><td><strong>Nastavení</strong></td><td><kbd>Ctrl+,</kbd></td><td>Otevře dialog nastavení vzhledu (Tmavý / Světlý / Systémový), barvy SVG ikon, automatického ukládání při <kbd>F4</kbd>/<kbd>F5</kbd>, automatického otevírání posledního projektu a výchozího formátu zvuku.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== MENU: NÁPOVĚDA ===================== -->
+    <section id="menu-napoveda" data-sec>
+        <h2>Menu: Nápověda</h2>
+        <p>Přístup ke kontextové dokumentaci, zajímavostem o CD-Romku a informacím o aplikaci.</p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_menu_napoveda.png" alt="Rozbalené menu Nápověda">
+            <figcaption>Obr. 9 — Nabídka Nápověda</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Nápověda</strong><span>Dokumentace a informace</span></div>
+        <table>
+            <tr><th style="width:30%;">Položka</th><th style="width:20%;">Zkratka</th><th>Popis akce</th></tr>
+            <tr><td><strong>Nápověda</strong></td><td><kbd>F1</kbd></td><td>Otevře kontextovou nápovědu přímo pro aktuálně otevřený editor nebo minihru.</td></tr>
+            <tr><td><strong>Zajímavosti</strong></td><td><kbd>F2</kbd></td><td>Otevře okno zajímavostí o CD-Romku.</td></tr>
+            <tr><td><strong>O aplikaci</strong></td><td><kbd>F12</kbd></td><td>Zobrazí dialog s informacemi o verzi, autorovi a licencích CPal4D Editoru.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== HLAVNÍ LIŠTA NÁSTROJŮ (TOOLBAR) ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Hlavní lišta nástrojů (Main Toolbar)</h2>
+        <p>
+            Hlavní lišta pod menu poskytuje rychlý přístup jedním kliknutím k nejpoužívanějším operacím s archivy,
+            spouštění hry, historii a doplňkovým nástrojům.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_toolbar.png" alt="Hlavní nástrojová lišta">
+            <figcaption>Obr. 10 — Hlavní nástrojová lišta (zleva doprava: rozbalení, zabalení, testování hry, historie, export, nástroje)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:18%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/open_game_res.svg" alt=""></td><td><strong>Rozbalit herní .res</strong></td><td><kbd>Ctrl+Shift+O</kbd></td><td>Rozbalí hlavní herní archiv (<code>cdromek.res</code>) do složky projektu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/open_sound_res.svg" alt=""></td><td><strong>Rozbalit zvukový .res</strong></td><td><kbd>Ctrl+Alt+O</kbd></td><td>Rozbalí zvukový archiv (<code>speech.res</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/patch_open.svg" alt=""></td><td><strong>Rozbalit patch .res</strong></td><td><kbd>Ctrl+Alt+Shift+O</kbd></td><td>Rozbalí všechny soubory <code>patch*.res</code> v projektu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pack_game_res.svg" alt=""></td><td><strong>Zabalit herní .res</strong></td><td><kbd>Ctrl+Shift+E</kbd></td><td>Zabalí upravený herní archiv do složky <code>Final/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pack_sound_res.svg" alt=""></td><td><strong>Zabalit zvukový .res</strong></td><td><kbd>Ctrl+Alt+E</kbd></td><td>Zabalí upravený <code>speech.res</code> do složky <code>Final/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/patch_pack.svg" alt=""></td><td><strong>Zabalit patch .res</strong></td><td><kbd>Ctrl+Alt+Shift+E</kbd></td><td>Zabalí upravené <code>patch*.res</code> archivy do složky <code>Final/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pack_and_copy.svg" alt=""></td><td><strong>Zabalit a nakopírovat</strong></td><td><kbd>F4</kbd></td><td>Uloží, zabalí archivy a nakopíruje je do složky s hrou (se zálohou <code>.bak</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pack_and_play.svg" alt=""></td><td><strong>Zabalit a spustit hru</strong></td><td><kbd>F5</kbd></td><td>Uloží, zabalí, nakopíruje do hry a ihned spustí <code>cdromek.exe</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Spustit hru</strong></td><td><kbd>Shift+F5</kbd></td><td>Spustí hru přímo bez přebalování archivů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/undo.svg" alt=""></td><td><strong>Zpět (Undo)</strong></td><td><kbd>Ctrl+Z</kbd></td><td>Vrátí poslední provedenou změnu v Globální historii.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/redo.svg" alt=""></td><td><strong>Vpřed (Redo)</strong></td><td><kbd>Ctrl+Y</kbd></td><td>Znovu provede vrácenou změnu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/export_selected.svg" alt=""></td><td><strong>Exportovat vybraný soubor</strong></td><td><kbd>F3</kbd></td><td>Exportuje aktuálně vybraný soubor ze stromu mimo projekt.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/score.svg" alt=""></td><td><strong>Opravit odeslání skóre na web</strong></td><td><kbd>F9</kbd></td><td>Nainstaluje / aktualizuje / odebere <code>version.dll</code> pro online žebříčky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save_edit.svg" alt=""></td><td><strong>Editor Savu CPal2D</strong></td><td><kbd>F10</kbd></td><td>Otevře <a href="save_editor.html">Editor uložených pozic</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/settings.svg" alt=""></td><td><strong>Nastavení</strong></td><td><kbd>Ctrl+,</kbd></td><td>Otevře nastavení aplikace.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/help.svg" alt=""></td><td><strong>Nápověda</strong></td><td><kbd>F1</kbd></td><td>Otevře kontextovou nápovědu.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== STAVOVÝ ŘÁDEK (STATUS BAR) ===================== -->
+    <section id="statusbar" data-sec>
+        <h2>Stavový řádek (Status Bar)</h2>
+        <p>
+            Spodní lišta okna průběžně informuje o aktuálním stavu editoru, probíhajících operacích a nápovědě k nástrojům pod kurzorem myši.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/welcome_statusbar.png" alt="Stavový řádek v dolní části okna">
+            <figcaption>Obr. 11 — Stavový řádek v dolní části hlavního okna editoru</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Co stavový řádek zobrazuje</strong><span>Informační lišta</span></div>
+        <table>
+            <tr><th style="width:28%;">Typ informace</th><th>Příklady zobrazení</th></tr>
+            <tr>
+                <td><strong>Stav aplikace &amp; projektu</strong></td>
+                <td>Výchozí stav <em>„Připraven“</em> po startu, případně název aktuálně načteného projektu (<em>„Načtený projekt: …“</em>).</td>
+            </tr>
+            <tr>
+                <td><strong>Nápověda k menu a nástrojům</strong></td>
+                <td>Při najetí myší na libovolnou položku v horním menu nebo tlačítko na liště zobrazí podrobný popis její funkce.</td>
+            </tr>
+            <tr>
+                <td><strong>Ukládání &amp; Auto-Save</strong></td>
+                <td>Potvrzení ručního uložení (<kbd>Ctrl+S</kbd>), automatického uložení před balením (<kbd>F4</kbd>/<kbd>F5</kbd>) nebo upozornění na chybu zápisu.</td>
+            </tr>
+            <tr>
+                <td><strong>Operace s archivy &amp; soubory</strong></td>
+                <td>Průběh a dokončení rozbalování <code>.res</code> archivů, zabalení a kopírování do hry, exportu/importu souborů a stavu patche online žebříčků.</td>
+            </tr>
+            <tr>
+                <td><strong>Informace aktivního editoru</strong></td>
+                <td>Kontextová hlášení konkrétního modulu (např. stav nástrojů, potvrzení úprav nebo uložení nastavení).</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - LAY Editor (Paralaxní vrstvy)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>LAY Editor (Paralaxní vrstvy &amp; Hloubka scény — <code>.lay</code>)</h1>
+        <p>Editor paralaxního posuvu spritů v širokých místnostech — rychlost posunu os X/Y podle Z-Orderu, automatická ochrana popředí a živý Test kamery</p>
+        <div class="badge-row">
+            <span class="badge blue">Paralaxa X / Y (ScaleX, ScaleY)</span>
+            <span class="badge green">Test kamery (Ctrl+D)</span>
+            <span class="badge amber">Auto-ochrana popředí</span>
+            <span class="badge purple">16-Byte binární záznam</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#parallax">Jak funguje paralaxa</a>
+        <a href="#editing">Tvorba, Úprava &amp; Test kamery</a>
+        <a href="#panels">Nástroje, CB &amp; Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.lay)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.lay</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.lay</code> (<em>Layers / Parallax</em>) řídí <strong>hloubkový (paralaxní) posuv spritů při pohybu herní kamery</strong>
+            ve velkých místnostech (typicky širších než <code>800 × 600 px</code>). Díky němu se vzdálené kulisy (hory, obloha)
+            nebo naopak předměty těsně před kamerou (sloupy, zábradlí) posouvají <strong>jinou rychlostí než hlavní podlaha</strong>,
+            čímž vzniká iluze 3D prostoru.
+        </p>
+        <p>
+            Plátno automaticky načte všechny sprity místnosti ze stejnojmenného souboru <code>.spr</code> (včetně grafiky <code>.gfx</code>),
+            seřadí je podle jejich <strong>Z-Orderu</strong> (od pozadí do popředí) a ve výchozím stavu zobrazí pozadí místnosti
+            a sprity ovládané aktivní paralaxou. Ostatní sprity lze kdykoliv zobrazit zaškrtnutím <strong>Zobrazit skryté vrstvy</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/lay_main.png" alt="Hlavní okno LAY Editoru se sprity, ohraničením vrstev a popisky Z-Orderu">
+            <figcaption>Obr. 1 — LAY Editor: aktivní paralaxní sprity se zeleným ohraničením, vybraný sprite žlutě, červený pivot a štítek [ID] Z:hloubka</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda prvků na plátně</strong><span>Orientace v paralaxních vrstvách</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #ff3232;"></span><strong>Červený přerušovaný rámeček</strong></td>
+                <td>Celkové hranice místnosti (vypočítané z pozadí a spritů v <code>.spr</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #32ff64;"></span><strong>Zelený čerchovaný rámeček</strong></td>
+                <td>Sprite, který má aktivní nenulovou paralaxu (<code>ScaleX ≠ 0</code> nebo <code>ScaleY ≠ 0</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #ffff00;"></span><strong>Žlutý plný rámeček</strong></td>
+                <td>Aktuálně vybraná vrstva <code>.lay</code> nebo zvýrazněný sprite ze seznamu / Content Browseru.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dotted #00ffff;"></span><strong>Tyrkysový tečkovaný rámeček</strong></td>
+                <td>Sprite vybraný v režimu <strong>Vytvoření nové vrstvy</strong> (<kbd>Q</kbd>) — připravený k přidání do <code>.lay</code> kliknutím do plátna.</td>
+            </tr>
+            <tr>
+                <td><strong>Červená tečka &amp; štítek <code>[12] Z:23</code></strong></td>
+                <td>Červený bod označuje pivot spritu; černý štítek zobrazuje jeho <code>ID</code> v <code>.spr</code> a hodnotu <code>Z-Order</code>. <strong>Podržením klávesy <kbd>Alt</kbd></strong> všechny rámečky a štítky dočasně skryjete pro čistý náhled.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #00d2ff;"></span><strong>Tyrkysový rámeček <code>800 × 600</code></strong></td>
+                <td>Viditelné okno herní kamery během aktivního <strong>Testu kamery</strong> (<kbd>Ctrl+D</kbd>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta LAY Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/lay_toolbar.png" alt="Nástrojová lišta LAY Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta LAY Editoru (režim úprav, výběr vrstvy, vytvoření vrstvy, smazání, test kamery, mřížka, přichytávání, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav LAY — odemkne panel <strong>Nástroje</strong>, přidávání/mazání vrstev i Test kamery.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr vrstvy</strong></td><td><kbd>V</kbd></td><td><em>(Jen v Edit Módu mimo Test kamery)</em> Kliknutím na sprite na plátně vybere jeho paralaxní vrstvu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Vytvoření nové vrstvy</strong></td><td><kbd>Q</kbd> / <kbd>Ctrl+N</kbd></td><td><em>(Jen v Edit Módu mimo Test kamery)</em> Aktivuje režim přidání vrstvy — kliknutím na sprite (na plátně, v seznamu nebo v Content Browseru) pro něj vytvoří záznam v <code>.lay</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat vrstvu</strong></td><td><kbd>Del</kbd></td><td>Smaže aktuálně vybranou paralaxní vrstvu ze souboru <code>.lay</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/camera_preview.svg" alt=""></td><td><strong>Test kamery</strong></td><td><kbd>Ctrl+D</kbd></td><td><em>(Jen v Edit Módu)</em> Zapne interaktivní simulaci posunu kamery pro živou kontrolu paralaxy (během testu jsou editační nástroje uzamčeny).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Jen v Edit Módu)</em> Zobrazí / skryje konstrukční mřížku (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Jen v Edit Módu)</em> Přichytává posun testovací kamery přesně na násobky velikosti mřížky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.lay</code> z <code>Edit/Edited/</code> a vyčistí záznam v databázi.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Seřadí vrstvy sestupně podle Z-Orderu, zapíše soubor do <code>Edit/Edited/</code> a ukončí režim úprav.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.lay</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== JAK FUNGUJE PARALAXA ===================== -->
+    <section id="parallax" data-sec>
+        <h2>Jak funguje paralaxa v enginu CPal2D</h2>
+        <p>
+            Každý záznam v souboru <code>.lay</code> neovládá jen jeden konkrétní sprite podle ID, ale definuje
+            <strong>hloubkovou hranici (<code>Hranice Z-Order</code>)</strong> a dva násobiče posunu kamery (<code>ScaleX</code>, <code>ScaleY</code>).
+            Při každém snímku engine pro každý sprite vypočítá jeho posun podle jednoduchého vzorce:
+        </p>
+        <div class="callout file">
+            <div class="callout-title">Výpočet posunu v enginu (<code>Layers.cpp</code>)</div>
+            <code>posunX = trunc(kameraX × ScaleX)</code> &nbsp;|&nbsp; <code>posunY = trunc(kameraY × ScaleY)</code>
+            <ul>
+                <li><strong><code>0.00</code> (Pevné 1:1):</strong> Sprite se hýbe přesně spolu s místností — žádný přídavný paralaxní posun.</li>
+                <li><strong>Kladná hodnota (např. <code>+0.15</code> až <code>+0.55</code>):</strong> Sprite se posouvá <em>pomaleji</em> (působí jako vzdálené pozadí za místností).</li>
+                <li><strong>Záporná hodnota (např. <code>-0.15</code> až <code>-0.40</code>):</strong> Sprite se posouvá <em>rychleji</em> proti kameře (působí jako blízké popředí před postavou).</li>
+            </ul>
+        </div>
+
+        <div class="ed-head amber"><strong>Pravidlo <code>Z &lt;= Hranice</code> &amp; Automatická ochrana popředí</strong><span>Proč editor někdy přidá 2 vrstvy</span></div>
+        <p>
+            Engine ukládá vrstvy v souboru <code>.lay</code> <strong>seřazené sestupně od největšího Z po nejmenší</strong>
+            (čím větší <code>Z</code>, tím hlouběji v pozadí sprite leží). Když hledá paralaxu pro sprite s hloubkou <code>Z</code>,
+            použije první vrstvu, pro kterou platí <strong><code>Z &lt;= Hranice Z-Order</code></strong>.
+        </p>
+        <div class="callout warn">
+            <div class="callout-title">Auto-ochrana popředí při přidání nové vrstvy</div>
+            Kdybyste přidali paralaxu např. pro pozadí <code>Z = 25</code> (<code>ScaleX = 0.15</code>), zdědily by ji automaticky i všechny sprity
+            s menším Z před ním (<code>Z = 24, 20, 10…</code>). Proto <strong>
+                CPal4D Editor při vytvoření nové vrstvy automaticky najde nejbližší
+                nehybný sprite před ní
+            </strong> a vloží pro něj „zarážku“ (blokovací vrstvu s <code>ScaleX = 0.00, ScaleY = 0.00</code>).
+            Díky tomu se začne hýbat <strong>pouze</strong> vámi zvolená vrstva a zbytek místnosti zůstane pevně stát!
+        </div>
+    </section>
+
+    <!-- ===================== TVORBA, ÚPRAVA & TEST KAMERY ===================== -->
+    <section id="editing" data-sec>
+        <h2>Tvorba, Úprava vrstev &amp; Test kamery (<kbd>Ctrl+D</kbd>)</h2>
+
+        <div class="ed-head green"><strong>Jak přidat novou paralaxní vrstvu (<kbd>Q</kbd> / <kbd>Ctrl+N</kbd>)</strong><span>3 rychlé způsoby</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) a přepněte na nástroj <strong>Vytvoření nové vrstvy</strong> (<kbd>Q</kbd>).</li>
+            <li>
+                Vyberte cílový sprite libovolným ze 3 způsobů:
+                <ul>
+                    <li><strong>Kliknutím v Content Browseru</strong> (spodní panel <em>Seznam spritů</em> s náhledy) — vrstva se vytvoří okamžitě jedním kliknutím.</li>
+                    <li><strong>Kliknutím v seznamu <em>Z-Order Spritů</em></strong> v pravém panelu <strong>Nástroje</strong> — rovněž okamžité přidání.</li>
+                    <li><strong>Kliknutím přímo na sprite na plátně</strong> (pokud sprite není vidět, zapněte <em>Zobrazit skryté vrstvy</em>).</li>
+                </ul>
+            </li>
+            <li>Nová vrstva dostane výchozí jemnou paralaxu <code>ScaleX = 0.15, ScaleY = 0.00</code> (případně se aktivuje existující <code>0.00</code> zarážka) a automaticky se doplní ochrana popředí.</li>
+            <li>Režim tvorby můžete kdykoliv zrušit <strong>pravým kliknutím</strong> na plátno.</li>
+        </ol>
+
+        <div class="ed-head blue"><strong>Úprava existující vrstvy (<kbd>V</kbd>)</strong><span>Změna rychlosti i Z-Orderu</span></div>
+        <ol>
+            <li>V režimu <strong>Výběr vrstvy</strong> (<kbd>V</kbd>) klikněte na vrstvu v seznamu <strong>Vrstvy</strong> nebo přímo na její sprite na plátně.</li>
+            <li>V sekci <strong>Vlastnosti vrstvy</strong> upravte <strong>Rychlost posunu osy X / Y</strong> (krok po <code>0.05</code>, rozsah <code>-10.00</code> až <code>+10.00</code>) nebo <strong>Hranici Z-Order</strong>.</li>
+            <li><strong>Rychlý trik:</strong> V režimu výběru můžete <strong>dvojklikem na jakýkoliv sprite</strong> v seznamu <em>Z-Order Spritů</em> okamžitě přeřadit hranici Z-Order aktuálně vybrané vrstvy na tento sprite.</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/lay_camera_test.png" alt="Test kamery v LAY Editoru s tyrkysovým rámečkem 800x600">
+            <figcaption>Obr. 3 — Test kamery (Ctrl+D): tyrkysový rámeček 800×600 simuluje výřez herní kamery a živě ukazuje paralaxní posun všech vrstev</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Živý Test kamery (<kbd>Ctrl+D</kbd>)</strong><span>Kontrola paralaxy bez spouštění hry</span></div>
+        <ul>
+            <li>V režimu úprav stiskněte <kbd>Ctrl+D</kbd> (nebo tlačítko <strong>Test kamery</strong> na liště).</li>
+            <li><strong>Levým tlačítkem myši + tažením</strong> po plátně posouváte testovací kameru <strong>vodorovně (osa X)</strong> a živě sledujete paralaxní efekt.</li>
+            <li><strong><kbd>Shift</kbd> + Levé tažení</strong> povolí i <strong>svislý posun (osa Y)</strong>.</li>
+            <li>Přesné souřadnice kamery můžete zadávat i číselně v panelu <strong>Nástroje → Test kamery</strong> (<code>-2000</code> až <code>+2000</code>).</li>
+            <li>Stiskem <strong><kbd>Mezerníku</kbd></strong> (nebo tlačítkem <strong>Resetovat kameru</strong>) vrátíte kameru okamžitě na <code>[0, 0]</code>.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PANEL NÁSTROJE, CB & VLASTNOSTI ===================== -->
+    <section id="panels" data-sec>
+        <h2>Panel Nástroje, Content Browser &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head blue"><strong>Panel Nástroje</strong><span>Kompletní ovládání vrstev &amp; kamery</span></div>
+        <p>
+            Panel <strong>Nástroje</strong> sdružuje všechny ovládací prvky pro správu paralaxních vrstev, přehled spritů v místnosti,
+            číselné ovládání Testu kamery a konstrukční mřížku.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/lay_tools.png" alt="Panel Nástroje v LAY Editoru">
+            <figcaption>Obr. 4 — Panel Nástroje: přepínač nástrojů, seznam vrstev s viditelností, parametry ScaleX/Y, Z-Order spritů, Test kamery a mřížka</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Sekce v panelu Nástroje</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vrstvy (CheckListBox)</strong></td>
+                <td>Seznam všech záznamů v <code>.lay</code> ve formátu <code>[i] Z &lt;= X | Scale [X, Y] (N spr.)</code>. Zaškrtávátko dočasně skrývá vrstvu jen v editoru (nemění data hry); tlačítko <strong>Smazat vrstvu</strong> ji odstraní.</td>
+            </tr>
+            <tr>
+                <td><strong>Vlastnosti vrstvy</strong></td>
+                <td>Editace <strong>Hranice Z-Order</strong> (<code>0–1000</code>) a <strong>Rychlosti posunu osy X / Y</strong> (<code>-10.00</code> až <code>+10.00</code>). Při změně Z-Orderu editor vrstvy automaticky znovu seřadí sestupně.</td>
+            </tr>
+            <tr>
+                <td><strong>Z-Order Spritů &amp; Zobrazit skryté vrstvy</strong></td>
+                <td>Seznam všech spritů z <code>.spr</code> s jejich Z-Orderem a informací, zda jsou <em>Pevné 1:1</em> nebo spadají pod konkrétní vrstvu. Zaškrtnutí <strong>Zobrazit skryté vrstvy</strong> vykreslí na plátno všechny sprity místnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Test kamery &amp; Mřížka</strong></td>
+                <td>Číselné zadání posunu kamery X/Y, tlačítko <strong>Resetovat kameru</strong> a nastavení mřížky (<code>4–50 px</code>, výchozí <code>20 px</code>).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head green"><strong>Content Browser (Seznam spritů)</strong><span>Vizuální náhledy 128 × 128 px</span></div>
+        <p>
+            Spodní lišta <strong>Seznam spritů</strong> zobrazuje miniatury všech spritů načtených z <code>.spr</code> s popiskem
+            <code>[soubor.gfx] #ID (Z:hloubka VID/SKR)</code>. V režimu <strong>Výběr</strong> kliknutí zvýrazní sprite na plátně
+            a vybere jeho vrstvu; v režimu <strong>Vytvoření nové vrstvy</strong> (<kbd>Q</kbd>) pro něj jedním kliknutím vytvoří novou paralaxní vrstvu.
+        </p>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Detailní přehled vrstev i vazeb na .spr</span></div>
+        <p>
+            Panel <strong>Vlastnosti</strong> nabízí kompletní přehled hlavičky souboru, editovatelné parametry každé vrstvy
+            (včetně seznamu ovládaných <code>.spr</code> objektů) a celkový přehled Z-Orderu všech spritů v místnosti.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/lay_properties.png" alt="Panel Vlastnosti v LAY Editoru">
+            <figcaption>Obr. 5 — Panel Vlastnosti: globální info o .lay, parametry jednotlivých vrstev (+0x00 až +0x0C) a přehled Z-Orderu spritů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav LAY</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj: Výběr vrstvy</td></tr>
+            <tr><td><kbd>Q</kbd> / <kbd>Ctrl+N</kbd></td><td>Nástroj: Vytvoření nové vrstvy</td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td>Smazat aktuálně vybranou vrstvu</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Zapnout / vypnout živý Test kamery</td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Resetovat pozici testovací kamery zpět na <code>[0, 0]</code></td></tr>
+            <tr><td><kbd>Alt</kbd> <em>(podržet)</em></td><td>Dočasně skrýt všechny barevné rámečky, pivoty a štítky na plátně</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a zakódovat <code>.lay</code> soubor (vypne režim úprav)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.lay</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun pohledu na plátně (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(Test kamery)</em></td><td>Posun testovací kamery po ose X (se <kbd>Shift</kbd> i po ose Y)</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(Režim tvorby vrstvy)</em></td><td>Zrušit režim tvorby a přepnout zpět na Výběr vrstvy</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.LAY) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.lay</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) seřadí <code>LayEncoder</code> všechny vrstvy <strong>sestupně podle <code>thresholdId</code></strong>
+            (aby fungovalo zpětné vyhledávání v enginu), zachová originální 3 bajty paddingu hlavičky a zapíše soubor do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x10</code></td><td>17 B</td><td><code>char[17]</code></td><td>Signatura formátu <code>"CP layers 1.01\n\n\0"</code>.</td></tr>
+            <tr><td><code>0x11 .. 0x13</code></td><td>3 B</td><td><code>uint8[3]</code></td><td>Zarovnávací padding hlavičky (obvykle <code>00 00 00</code>, zachovává se z originálu).</td></tr>
+            <tr><td><code>0x14 .. 0x17</code></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet paralaxních vrstev (<code>layerCount</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam vrstvy</strong> (<code>× N</code>)<br><small>od offsetu <code>0x18</code></small></td>
+                <td><strong>16 B</strong> / vrstva</td>
+                <td><code>struct LayLayer</code></td>
+                <td>
+                    <code>+0x00</code> (<code>int32</code>) <code>layerId</code> — shodné s <code>thresholdId</code>;<br>
+                    <code>+0x04</code> (<code>float</code>) <code>scaleX</code> — násobič vodorovného posunu kamery;<br>
+                    <code>+0x08</code> (<code>float</code>) <code>scaleY</code> — násobič svislého posunu kamery;<br>
+                    <code>+0x0C</code> (<code>int32</code>) <code>thresholdId</code> — hranice Z-Orderu (platí pro sprity s <code>Z &lt;= thresholdId</code>).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá engine upravené rychlosti paralaxy přímo při pohybu kamery
+            v dané místnosti — můžete tak libovolně zrychlit nebo zpomalit posun vzdáleného pozadí, přidat 3D hloubku popředí
+            nebo naopak paralaxu u vybraných kulis zcela vypnout.
+        </p>
+    </section>
+
+</body>
+</html>

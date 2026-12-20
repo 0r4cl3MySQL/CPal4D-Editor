@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>Zajímavosti - Příběh vzniku CPal4D Editoru</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Příběh vzniku CPal4D Editoru</h1>
+        <p>Jak se z jednoduché snahy rozběhat staré CD-Romky na Windows 11 zrodil po 8 měsících vývoje a více než 257 commitech kompletní C++ modifikační nástroj o 132 866 řádcích kódu</p>
+        <div class="badge-row">
+            <span class="badge blue">První commit: 6. 4. 2026</span>
+            <span class="badge green">250+ commitů &amp; 8 měsíců vývoje</span>
+            <span class="badge amber">162 835 řádků kódu v 661 souborech</span>
+            <span class="badge purple">Hlavní testovací hra: CDR-22 - Velký Bengál</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#win11-start">Jak to celé začalo (Windows 11)</a>
+        <a href="#python-to-cpp">Od Pythonu k C++ &amp; 3 iterace vývoje</a>
+        <a href="#hardest-formats">Dvě největší výzvy: PTH &amp; FLT</a>
+        <a href="#personal-stories">Proč CDR-22 a BomberGirl?</a>
+        <a href="#stats">CPal4D Editor v číslech</a>
+    </div>
+
+    <!-- ===================== JAK TO CELÉ ZAČALO ===================== -->
+    <section id="win11-start" data-sec>
+        <h2>Jak to celé začalo — Záchrana CD-Romků na Windows 11</h2>
+        <p>
+            Celý projekt nezačal jako plán na stavbu velkého editoru. Původní cíl někdy <strong>před dubnem 2026</strong>
+            byl mnohem prostší: <strong>rozběhat staré hry ze série CD-Romek na Windows 11</strong>.
+        </p>
+        <p>
+            Hry sice šly spustit, ale ve chvíli, kdy mělo dojít na přehrání jakéhokoliv videa, okamžitě spadly —
+            Windows 11 totiž oproti starším systémům přišly o zastaralé knihovny a kodeky pro DirectDraw / Indeo video.
+            Řešením se ukázalo doplnění čtveřice starších DLL knihoven z Windows 10:
+        </p>
+        <ul>
+            <li><code>ir32_32.dll</code></li>
+            <li><code>ir41_32.dll</code></li>
+            <li><code>ir50_32.dll</code></li>
+            <li><code>iyuv_32.dll</code></li>
+        </ul>
+        <p>
+            Jakmile se hry podařilo opravit a znovu oživit, přišla myšlenka: <em>
+                „Co kdybych si k tomu udělal rovnou
+                vlastní editor?“
+            </em>
+        </p>
+    </section>
+
+    <!-- ===================== OD PYTHONU K C++ ===================== -->
+    <section id="python-to-cpp" data-sec>
+        <h2>Od prvních pokusů v Pythonu k plnohodnotnému C++ editoru</h2>
+        <p>
+            První kroky vedly přes <strong>Python</strong> a experimentování s ChatGPT:
+        </p>
+        <ol>
+            <li><strong>Rozbalení archivů (<code>.res</code>):</strong> Prvním úspěchem bylo pochopení a extrakce herních dat z <code>cdromek.res</code>.</li>
+            <li><strong>První pohled do <code>.gfx</code>:</strong> Dalším cílem bylo dostat ven obrázky. Po týdnu psaní skenerů a pokusů se na obrazovce konečně objevily první obrysy grafiky — od té chvíle už stačilo správně doladit zarovnání a obrázky se začaly exportovat čistě.</li>
+            <li><strong>První prototyp editoru (Loco):</strong> Ještě v Pythonu vznikl testovací editor pro minihru <strong>Loco (Vláček)</strong>, ve kterém už šlo skládat a upravovat úrovně.</li>
+            <li><strong>Přechod na C++ (6. 4. 2026):</strong> V té době mi bratr laskavě půjčil svůj účet na <strong>Gemini Pro</strong> (tehdy Gemini Pro 3.1). To byl zlomový bod — Python šel stranou a začal vznikat skutečný, nativní C++ editor. <strong>První commit na GitHub</strong> proběhl <strong>6. 4. 2026</strong>.</li>
+        </ol>
+
+        <div class="callout file">
+            <div class="callout-title">Tři hlavní iterace vývoje</div>
+            Celý CPal4D Editor vznikal postupně ve <strong>3 velkých fázích</strong>:
+            <ol>
+                <li><strong>Otevřít a dekódovat</strong> všechny formáty souborů, které se v herních archivech vyskytují.</li>
+                <li><strong>Znovu zakódovat a uložit</strong> každý upravený soubor tak, aby jej původní engine bez chyby přijal.</li>
+                <li><strong>Vytvořit specializované editory miniher</strong>, od bludišť přes puzzle až po hlavní menu a Síň slávy.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===================== DVĚ NEJVĚTŠÍ VÝZVY ===================== -->
+    <section id="hardest-formats" data-sec>
+        <h2>Dvě největší výzvy vývoje: <code>.pth</code> a <code>.flt</code></h2>
+        <p>
+            Většina herních formátů se dala postupně rozklíčovat celkem přímočaře, ale dva soubory daly zabrat víc než
+            cokoliv jiného — oba byly vnitřně nesmírně spletité a neintuitivní:
+        </p>
+        <ul>
+            <li><strong><code>.pth</code> (Navigační cesty / Paths):</strong> Trvalo celé <strong>2 týdny</strong>, než se podařilo jejich binární strukturu spolehlivě dekódovat i zpětně zakódovat tak, aby si hra nestěžovala.</li>
+            <li><strong><code>.flt</code> (Barevné filtry / Filters):</strong> Zabraly další <strong>2 týdny</strong> čistého zkoumání, ladění a testování, než engine přijal upravené soubory bez jediného pádu.</li>
+        </ul>
+        <p>
+            Jakmile padly tyto dva „boss fighty“, zbytek vývoje už byl „jen“ o poctivém dolaďování, přidávání nástrojů a
+            zajištění, aby do sebe všechno hladce zapadalo.
+        </p>
+    </section>
+
+    <!-- ===================== OSOBNÍ PŘÍBĚHY ===================== -->
+    <section id="personal-stories" data-sec>
+        <h2>Proč právě CDR-22 a BomberGirl?</h2>
+        <ul>
+            <li>
+                <strong>Hlavní testovací hra — CD-Romek 22 (Velký Bengál):</strong>
+                Jako hlavní vývojový a testovací projekt posloužil právě <strong>CDR-22</strong>. Důvod je čistě osobní —
+                je to jediné vydání, u kterého si fyzicky pamatuji, jak jsme ho tenkrát kupovali v obchodě
+                (v <strong>Avion Shopping Parku v Brně</strong>, pravděpodobně v <strong>Electro Worldu</strong>).
+            </li>
+            <li>
+                <strong>Úplně první editor minihry — BomberGirl:</strong>
+                Prvním dedikovaným editorem minihry, který v CPal4D vznikl, byla <strong>BomberGirl</strong> —
+                protože to byla oblíbená hra mého táty.
+            </li>
+        </ul>
+    </section>
+
+    <!-- ===================== V ČÍSLECH ===================== -->
+    <section id="stats" data-sec>
+        <h2>CPal4D Editor v číslech</h2>
+        <table>
+            <tr><th style="width:42%;">Metrika</th><th>Hodnota</th></tr>
+            <tr><td><strong>První commit na GitHub</strong></td><td>6. 4. 2026</td></tr>
+            <tr><td><strong>Doba vývoje</strong></td><td>8 měsíců (přes 250+ commitů)</td></tr>
+            <tr><td><strong>Celkový počet řádků kódu</strong></td><td><strong>162 835 řádků</strong></td></tr>
+            <tr><td><strong>Počet zdrojových souborů (<code>.cpp</code> &amp; <code>.h</code>)</strong></td><td><strong>661 souborů</strong></td></tr>
+            <tr><td><strong>Největší soubor v projektu</strong></td><td><code>CPal4DFrame.cpp</code> — <strong>7 021 řádků</strong></td></tr>
+            <tr><td><strong>Nejmenší soubor v projektu</strong></td><td><code>MiniMemo.cpp</code> — <strong>6 řádky</strong></td></tr>
+            <tr><td><strong>Velikost zdrojového kódu</strong></td><td>10,6 MB</td></tr>
+            <tr><td><strong>Velikost hlavního <code>.exe</code> souboru</strong></td><td>8,97 MB</td></tr>
+            <tr><td><strong>Velikost celého editoru (včetně knihoven a zdrojů)</strong></td><td>přes 150 MB</td></tr>
+        </table>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - GID Editor (Global ID &amp; Přiřazení postav)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .row-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>GID Editor (Global ID — Přiřazení postav k textům — <code>.gid</code>)</h1>
+        <p>Editor globálního slovníku, který propojuje ID textů z <code>.txf</code> s konkrétními postavami — rozdělené zobrazení se seznamem, interaktivním Blueprint grafem a přehráváním dabingu</p>
+        <div class="badge-row">
+            <span class="badge blue">Párování TXF ↔ Postava</span>
+            <span class="badge green">Blueprint Node Graph</span>
+            <span class="badge amber">Přidání GID s filtry (Ctrl+N)</span>
+            <span class="badge purple">16-Byte binární záznam</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Rozdělené plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava &amp; Přidání GID záznamu</a>
+        <a href="#graph-properties">Node Graph &amp; Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.gid)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ROZDĚLENÉ PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.gid</code> &amp; Jak funguje rozdělené plátno</h2>
+        <p>
+            Soubor <code>.gid</code> (<em>CP Global ID File 1.1</em>) slouží jako <strong>spojovací tabulka mezi texty a postavami</strong>.
+            Každý záznam přiřazuje konkrétnímu <strong>ID textu</strong> (a jeho části <code>Část</code>) ze stejnojmenného souboru
+            <a href="txf.html"><code>.txf</code></a> příslušnou <strong>postavu (<code>Postava / Typ</code>)</strong> a volitelný příznak (<code>Extra</code>).
+            Díky tomu hra i <a href="tlk.html">TLK Editor</a> vědí, kdo danou repliku říká a jakou barvou z <code>persons.pid</code> se mají vykreslit její titulky.
+        </p>
+        <p>
+            Pracovní plocha je rozdělena svislým oddělovačem na dvě části: vlevo je rychlý <strong>virtuální seznam všech GID záznamů</strong>
+            (<code>ID</code>, <code>Část</code>, <code>Postava / Typ</code>, <code>Extra</code>) a vpravo <strong>interaktivní Blueprint Node Graph</strong>,
+            který pro vybrané ID automaticky načte všechny navázané texty i zvukové stopy dabingu ze souboru <code>.txf</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/gid_main.png" alt="Hlavní okno GID Editoru se seznamem záznamů vlevo a Blueprint grafem vpravo">
+            <figcaption>Obr. 1 — GID Editor: vlevo tabulka GID záznamů s barevným rozlišením částí a úprav, vpravo uzlový graf propojení na text a dabing z .txf</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Barevné rozlišení řádků v levém seznamu</strong><span>Rychlá orientace v datech</span></div>
+        <table>
+            <tr><th style="width:28%;">Barva řádku</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="row-badge" style="background:#232323;"></span><strong>Tmavý / šedý řádek</strong></td>
+                <td>Standardní neupravený záznam (<code>Část = 0</code>) načtený z originálního souboru.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#2d3750;"></span><strong>Modře tónovaný řádek</strong></td>
+                <td>Navazující část vícedílné hlášky (<code>Část &gt; 0</code>) — odstín se jemně stupňuje podle pořadí části.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#005000;"></span><strong>Zelený řádek</strong></td>
+                <td>Záznam upravený nebo nově přidaný v aktuálním projektu (uložený v databázi nebo čekající na uložení).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta GID Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/gid_toolbar.png" alt="Nástrojová lišta GID Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta GID Editoru (režim úprav, přidat GID, přehrát dabing, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav — přejmenuje sloupec na <em>Postava / Typ (Edit)</em> a povolí rychlou změnu postavy dvojklikem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat nový GID záznam</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vytvoření nového záznamu s chytrým výběrem z existujících textů <code>.txf</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát dabing</strong></td><td><kbd>Mezerník</kbd></td><td>Přehraje postupně všechny zvukové soubory dabingu přiřazené v <code>.txf</code> k aktuálně vybranému ID (zašedne po dobu přehrávání).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.gid</code> z <code>Edit/Edited/</code> a načte původní herní slovník.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží upravené řádky do DB, zakóduje fyzický <code>.gid</code> soubor do <code>Edit/Edited/</code> a ukončí režim úprav.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.gid</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA & PŘIDÁNÍ GID ZÁZNAMU ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava existujícího &amp; Přidání nového GID záznamu</h2>
+
+        <div class="ed-head green"><strong>1. Rychlá změna postavy (<kbd>Ctrl+E</kbd>)</strong><span>Dvojklikem v seznamu nebo přes Vlastnosti</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) — záhlaví sloupce se změní na <strong>Postava / Typ (Edit)</strong>.</li>
+            <li><strong>Dvojklikněte na buňku ve sloupci <code>Postava / Typ</code></strong> u libovolného řádku. Otevře se výběrový dialog <em>Změna postavy</em> se seznamem všech známých postav (<code>0–48</code>, např. <em>Fifinka (0)</em>, <em>Myšpulín (1)</em>, <em>Pinďa (2)</em>, <em>Bobík (3)</em>…).</li>
+            <li>Vyberte novou postavu a potvrďte tlačítkem <strong>Změnit</strong>. Řádek zezelená, graf vpravo se okamžitě přepočítá a akce se zapíše do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).</li>
+            <li><em>Alternativa:</em> Číselné hodnoty <strong>Typ / Postava</strong> i <strong>Příznak / Extra</strong> můžete kdykoliv přepsat také přímo v pravém panelu <strong>Vlastnosti</strong> (vhodné i pro méně obvyklá nebo neznámá ID mimo seznam).</li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/gid_add_dialog.png" alt="Dialog Vytvořit nový GID ID s výběrem existujících TXF textů a filtry">
+            <figcaption>Obr. 3 — Dialog Vytvořit nový GID ID (Ctrl+N): ruční zadání ID nebo výběr z filtrovaného seznamu textů .txf, část, postava a extra příznak</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>2. Přidání nového GID záznamu (<kbd>Ctrl+N</kbd>)</strong><span>Napojení nového textu z .txf</span></div>
+        <p>
+            Pokud jste v <a href="txf.html">TXF Editoru</a> přidali nové ID textu (nebo chcete svázat dosud nenavázaný text s postavou),
+            stiskněte <kbd>Ctrl+N</kbd> a otevřete dialog <strong>Vytvořit nový GID ID</strong>:
+        </p>
+        <table>
+            <tr><th style="width:28%;">Pole v dialogu</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>ID (<code>0–9999</code>)</strong></td>
+                <td>Cílové ID textu z <code>.txf</code>. Můžete jej zadat ručně, nebo jej nechat automaticky vyplnit výběrem z menu <em>Existující ID</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>Existující ID &amp; Filtry</strong></td>
+                <td>
+                    Rozbalovací seznam zobrazuje texty načtené ze spárovaného <code>.txf</code> ve formátu <code>ID: X (Část Y) - text…</code>.
+                    Dvě zaškrtávátka (ve výchozím stavu zapnutá) seznam zpřehledňují:
+                    <ul>
+                        <li><strong>Pouze nenavázané:</strong> Skryje texty, které už v <code>.gid</code> záznam mají.</li>
+                        <li><strong>Pouze dabing:</strong> Zobrazí jen řádky, které mají přiřazený zvukový soubor dabingu.</li>
+                    </ul>
+                    Výběrem položky se automaticky vyplní <strong>ID</strong> i <strong>Část</strong>; tlačítko <strong>Vyčistit</strong> obě pole vynuluje.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Části (<code>0–10</code>)</strong></td>
+                <td>Index části hlášky (<code>0</code> pro první/jedinou část, <code>1, 2…</code> pro navazující části).</td>
+            </tr>
+            <tr>
+                <td><strong>Postava &amp; Extra příznak</strong></td>
+                <td>Výběr postavy (<code>0–48</code>) a volitelný číselný příznak <strong>Extra</strong> (<code>0–10</code>, výchozí <code>0</code>).</td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Ochrana proti duplicitám</div>
+            Kombinace <code>ID + Část</code> musí být v souboru unikátní. Pokud se pokusíte přidat záznam, který už v tabulce existuje,
+            editor akci zastaví a zobrazí upozornění.
+        </div>
+    </section>
+
+    <!-- ===================== NODE GRAPH & PANEL VLASTNOSTI ===================== -->
+    <section id="graph-properties" data-sec>
+        <h2>Blueprint Node Graph &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head purple"><strong>Pravý panel: Blueprint Node Graph</strong><span>Vizuální mapa vazeb ID → Část → Text → Dabing</span></div>
+        <p>
+            Po kliknutí na libovolný řádek v levém seznamu se vpravo vykreslí přehledový graf všech částí patřících pod dané ID:
+        </p>
+        <ul>
+            <li><strong>Modrý uzel (<code>ID Zdroje</code>):</strong> Zobrazuje ID, přiřazenou postavu a hodnotu <code>Extra</code>.</li>
+            <li><strong>Zelený uzel (<code>Část N</code>):</strong> Jednotlivé navazující části repliky v <code>.txf</code>.</li>
+            <li><strong>Oranžový uzel (<code>Připojený Text</code>):</strong> Dekódovaný a zalomený text příslušné části.</li>
+            <li><strong>Fialový / Červený uzel (<code>Dabing (Audio)</code>):</strong> Fialový zobrazuje cestu k existujícímu zvukovému souboru; červený (<em>Bez Dabingu</em>) označuje text bez zvuku.</li>
+            <li><strong>Ovládání grafu:</strong> Uzly lze volně přesouvat myší (včetně podpory Undo/Redo) a vybírat obdélníkovým výběrem (<em>Marquee</em>). Stiskem klávesy <strong><kbd>F</kbd></strong> uvnitř grafu kameru okamžitě vycentrujete (<em>Auto-Fit</em>).</li>
+        </ul>
+
+        <div class="callout warn">
+            <div class="callout-title">Hláška „Audio soubor nebyl nalezen“ při přehrávání (<kbd>Mezerník</kbd>)</div>
+            Pokud při pokusu o přehrání dabingu vyskočí upozornění, že zvukový soubor nebyl nalezen, má to obvykle jednu ze dvou příčin:
+            <ul>
+                <li><strong>Archiv <code>speech.res</code> není rozbalený:</strong> Zvukové soubory dabingu se načítají ze složky <code>Edit/Exported-speech.res/</code> (případně z <code>Edit/Edited/</code>). Pokud jste zvukový archiv ještě nerozbalili, udělejte to v horní liště.</li>
+                <li><strong>Chybějící nebo nepoužitý zvuk ve hře:</strong> Některé starší záznamy v <code>.txf</code> odkazují na soubory, které v konečné verzi hry fyzicky neexistují (případně má uzel v grafu červený štítek <em>Bez Dabingu</em>).</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/gid_no_audio.png" alt="Upozornění při nenalezeném zvukovém souboru dabingu v GID Editoru">
+            <figcaption>Obr. 4 — Upozornění při přehrávání dabingu, pokud odkazovaný zvukový soubor chybí na disku nebo není rozbalen archiv speech.res</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Panel Vlastnosti (Property Grid)</strong><span>Přímá editace číselných hodnot</span></div>
+        <p>
+            GID Editor nepoužívá záložku Nástroje — všechny globální informace i přímá číselná editace vybraného řádku
+            probíhá v pravém panelu <strong>Vlastnosti</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/gid_properties.png" alt="Panel Vlastnosti v GID Editoru s detailem vybraného záznamu">
+            <figcaption>Obr. 4 — Panel Vlastnosti: zdrojový soubor, počet záznamů v hlavičce a editovatelná pole Typ / Postava a Příznak / Extra</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti GID</strong></td>
+                <td>Název zdrojového souboru a celkový počet záznamů v hlavičce (pouze pro čtení).</td>
+            </tr>
+            <tr>
+                <td><strong>Detail záznamu: ID X (Část Y)</strong></td>
+                <td>Přímo editovatelná číselná pole <strong>Typ / Postava</strong> (ID postavy) a <strong>Příznak / Extra</strong>. Změna okamžitě aktualizuje tabulku, přestaví graf a zapíše krok do historie.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav GID</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Vytvořit nový GID ID</strong></td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát všechny zvukové stopy dabingu pro vybrané ID</td></tr>
+            <tr><td><kbd>F</kbd> <em>(v Node Graphu)</em></td><td>Vycentrovat a přizpůsobit pohled grafu na všechny uzly (<em>Auto-Fit</em>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) — pro změny typu, příznaku, přidání i posuny uzlů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat <code>.gid</code> soubor (vypne režim úprav)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.gid</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><strong>Dvojklik na sloupec <code>Postava / Typ</code></strong> <em>(v Edit Módu)</em></td><td>Otevřít dialog výběru postavy pro daný řádek</td></tr>
+            <tr><td><strong>Kolečko myši</strong> <em>(v Node Graphu)</em></td><td>Přiblížení / oddálení grafu (0.2× – 3.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong> <em>(v Node Graphu)</em></td><td>Volný posun kamery v grafu (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(v Node Graphu)</em></td><td>Přesun uzlů; na prázdném místě = obdélníkový výběr (<em>Marquee</em>)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.GID) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.gid</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor upravené záznamy do projektové databáze (tabulka <code>GidModifications</code>)
+            a <code>GidEncoder</code> vygeneruje čistý binární soubor do <code>Edit/Edited/...</code> se zarovnanou hlavičkou a přesným počtem záznamů.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x17</code></td><td>24 B</td><td><code>char[21]</code> + 3 B</td><td>Signatura <code>"CP globalidfile 1.1\n\n"</code> doplněná 3 nulovými bajty pro zarovnání na násobek 4 B.</td></tr>
+            <tr><td><code>0x18 .. 0x1B</code></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet 16bajtových záznamů v souboru (<code>totalCount</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam GID</strong> (<code>× N</code>)<br><small>od offsetu <code>0x1C</code></small></td>
+                <td><strong>16 B</strong> / záznam</td>
+                <td><code>int32[4]</code></td>
+                <td>
+                    <code>+0x00</code> <code>id</code> (ID textu z <code>.txf</code>);<br>
+                    <code>+0x04</code> <code>partIndex</code> (pořadový index části hlášky, od <code>0</code>);<br>
+                    <code>+0x08</code> <code>type</code> (ID postavy / typu, např. <code>0</code> = Fifinka, <code>1</code> = Myšpulín…);<br>
+                    <code>+0x0C</code> <code>flag</code> (extra příznak / stav).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra používá upravené přiřazení postav pro zobrazování titulků
+            a filtrování dialogů — změnou <code>Typ / Postava</code> tak můžete přepnout, která postava danou repliku pronese
+            (a v jakém stylu z <code>persons.pid</code>), a nově přidané záznamy zpřístupní vaše vlastní texty z <code>.txf</code>
+            pro použití v dialogových scénách <code>.tlk</code>.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MainMenu 2 (mainmenu2/mainmenu2.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MainMenu 2 — Editor nového hlavního menu (<code>mainmenu2/mainmenu2.rom</code> → <code>cdromek.ini</code> + <code>texts.txf</code>)</h1>
+        <p>Specializovaný vizuální editor pro moderní pokojové <strong>Hlavní menu 2</strong> (<code>mainmenu2/mainmenu2.rom</code> → sekce <code>[mainmenu]</code> s <code>type=1</code> v <code>cdromek.ini</code>) — interaktivní hlavní místnost (Hub) a 4 podmenu (<strong>Kniha <code>kn</code></strong>, <strong>Kuchyň <code>ku</code></strong>, <strong>Laboratoř <code>la</code></strong>, <strong>Skříň <code>sk</code></strong>), správa ikon, nadpisů i víceřádkových popisů s přímou injekcí do <code>texts.txf</code>, přepínač <code>choose=1</code> a všech 28 typů her</p>
+        <div class="badge-row">
+            <span class="badge blue">CDR 17–22 &amp; sudé 24–42 RO (RO vždy MainMenu 2)</span>
+            <span class="badge green">Hub (0) + 4 místnosti: kn, ku, la, sk</span>
+            <span class="badge amber">Nadpis (titleid) + Popis (textid) &amp; 28 typů her</span>
+            <span class="badge purple">Přímá injekce do texts.txf &amp; Undo/Redo</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, 4 místnosti &amp; Zajímavost z CDR-17</a>
+        <a href="#how-to-enter">Jak editor spustit (z mainmenu2/mainmenu2.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#room-management">Správa Hlavního menu 2 (Místnosti &amp; Seznam ikon)</a>
+        <a href="#icon-properties">Vlastnosti ikon, Nadpis/Popis v TXF &amp; 28 typů her</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & 4 MÍSTNOSTI ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je MainMenu 2 &amp; Jak fungují 4 místnosti</h2>
+        <p>
+            <strong>MainMenu 2 (<code>[mainmenu]</code> + <code>type=1</code>)</strong> nahradilo od <strong>CDR-17</strong>
+            staré mřížkové <a href="mainmenu.html">MainMenu</a>. Vyskytuje se ve <strong>všech vydáních 17–22</strong>
+            (<code>17, 18, 19, 20, 21, 22</code>), ve <strong>všech sudých vydáních 24–42</strong>
+            (<code>24, 26, 28, 30, 32, 34, 36, 38, 40, 42 RO</code>) a v <strong>rumunských vydáních bylo použito vždy</strong>.
+        </p>
+        <ul>
+            <li><strong>Obrazovka 0 — Hlavní místnost (Obývák / Hub):</strong> Zobrazuje rozcestník se 4 klikacími CBX zónami — kliknutím na místnost přímo na plátně (nebo na ikonu v seznamu) do ní okamžitě vstoupíte.</li>
+            <li>
+                <strong>Obrazovky 1–4 — Podmenu (vertikální seznam):</strong> Každá ze 4 místností má vlastní pozadí z <code>mainmenu2.gfx</code>, vlastní prefix klíčů v INI a zobrazuje ikonu z <code>icons.gfx</code> vlevo a <strong>zlatý nadpis (<code>titleid</code>) + zalomený popis (<code>textid</code>)</strong> vpravo:
+                <ul>
+                    <li><strong><code>1 — Kniha (kn)</code></strong> (CBX <code>#6</code>)</li>
+                    <li><strong><code>2 — Kuchyň (ku)</code></strong> (CBX <code>#4</code>)</li>
+                    <li><strong><code>3 — Laboratoř (la)</code></strong> (CBX <code>#5</code>)</li>
+                    <li><strong><code>4 — Skříň (sk)</code></strong> (CBX <code>#3</code>)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <div class="callout file">
+            <div class="callout-title">Zajímavost: CDR-17 bez levitujících ikon</div>
+            V úplné premiéře nového menu v <strong>CDR-17</strong> se při najetí myší na jednotlivé sekce (<code>la</code>,
+            <code>ku</code>, <code>kn</code>, <code>sk</code>) ve hře ještě <strong>nezobrazovaly levitující ikony</strong> kolem
+            místností — tato funkce přibyla až v pozdějších vydáních. Editor v náhledu Hubu (obrazovka 0) vykresluje kruh
+            ikon kolem každé sekce pro snadný přehled obsahu.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu2_main.png" alt="Hlavní okno MainMenu 2 Editoru v podmenu místnosti s ikonami, nadpisy, popisy a pravým panelem">
+            <figcaption>Obr. 1 — MainMenu 2 Editor: podmenu místnosti (ikona + zlatý nadpis + popis), horní 6tlačítková lišta a pravý panel s náhledem ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>mainmenu2/mainmenu2.rom</code>)</h2>
+        <ol>
+            <li><strong>Krok 1 — Otevření <code>mainmenu2/mainmenu2.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>mainmenu2</code></strong>, otevřete <strong><code>mainmenu2.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>mainmenu2</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do MainMenu 2 Editoru:</strong> Horní lišta se přepne na <strong>MainMenu 2 Toolbar</strong> a pravý panel načte přepínač místností (<code>0–4</code>), seznam ikon i kompletní vlastnosti s náhledem. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu2_rom_select.png" alt="Otevřený soubor mainmenu2/mainmenu2.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete mainmenu2/mainmenu2.rom</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu2_rom_enter.png" alt="Otevřený soubor mainmenu2/mainmenu2.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete do MainMenu 2 Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MainMenu 2</h2>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu2_toolbar.png" alt="Nástrojová lišta MainMenu 2 se 6 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta MainMenu 2: Ukončit, Výběr (V), Přidat ikonu (A), Smazat ikonu (Del), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav MainMenu 2 (při neuložených změnách se zeptá) a vrátí se do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>V Hubu (0) kliknutím na CBX místnost přepne do daného podmenu; v podmenu (1–4) kliknutím na řádek vybere ikonu (žlutý tečkovaný rámeček).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat ikonu</strong></td><td><kbd>A</kbd></td><td>V aktivní místnosti (<code>kn</code>, <code>ku</code>, <code>la</code> nebo <code>sk</code>) vloží novou ikonu s prvním volným ID.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat ikonu</strong></td><td><kbd>Del</kbd></td><td>Odstraní aktuálně vybranou ikonu z aktivní místnosti.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přepíše sekci <code>[mainmenu]</code> (<code>type=1</code> + všechny 4 skupiny) v <code>Edit/Edited/cdromek.ini</code> i databázi.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA MÍSTNOSTÍ & IKON ===================== -->
+    <section id="room-management" data-sec>
+        <h2>1. Sekce „Správa Hlavního menu 2“ (Místnosti &amp; Pořadí ikon)</h2>
+        <p>
+            Horní část pravého panelu obsahuje roletku <strong>Výběr místnosti</strong> (<code>0–4</code>):
+        </p>
+        <ul>
+            <li><strong>V režimu <code>0 - Hlavní místnost (Obývák)</code>:</strong> Seznam zobrazuje přehled všech ikon napříč všemi 4 místnostmi (<code>[kn] kn1 | …</code>). Kliknutím na položku se editor okamžitě přepne do příslušné místnosti a ikonu vybere.</li>
+            <li><strong>V místnostech <code>1–4</code> (<code>kn</code>, <code>ku</code>, <code>la</code>, <code>sk</code>):</strong> Aktivují se tlačítka <strong>Přidat ikonu</strong>, <strong>Smazat ikonu</strong>, <strong>Posunout nahoru / dolů</strong> (prohodí pořadí položek v seznamu) a <strong>Smazat všechny ikony</strong> (vymaže pouze aktivní místnost).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu2_panel_list.png" alt="Sekce Správa Hlavního menu 2 s Výběrem místnosti, seznamem ikon a tlačítky Přidat/Smazat/Posunout">
+            <figcaption>Obr. 5 — Sekce Správa Hlavního menu 2: Výběr místnosti (0–4), seznam ikon a ovládání jejich pořadí</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VLASTNOSTI IKON & 28 TYPŮ HER ===================== -->
+    <section id="icon-properties" data-sec>
+        <h2>2. Sekce „Vlastnosti ikon“ &amp; „Náhled ikony“</h2>
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek (INI klíč)</th><th>Přesná funkce</th></tr>
+            <tr><td><strong>ID Ikony (<code>&lt;pfx&gt;N_*</code>)</strong></td><td>Číslo položky v rámci místnosti (<code>1–99</code>, unikátní v dané skupině).</td></tr>
+            <tr><td><strong>GFX ID (<code>gfxframe</code>)</strong></td><td>Index snímku (<code>0–999</code>) v <code>icons.gfx</code> — okamžitě aktualizuje plátno i spodní <strong>Náhled ikony</strong>.</td></tr>
+            <tr><td><strong>Nadpis ikony, ID (<code>titleid</code>) &amp; <code>Přidat název</code></strong></td><td>Zlatý nadpis položky z <code>texts.txf</code> (<code>-1</code> = bez nadpisu). Tlačítko <strong>Přidat název</strong> najde první volné TXF ID (od 1000+), ihned text uloží do <code>Edit/Edited/texts.txf</code> a přiřadí jej ikoně.</td></tr>
+            <tr><td><strong>Popis minihry, Txf ID (<code>textid</code>) &amp; <code>Přidat popis</code></strong></td><td>Víceřádkový popis pod nadpisem (automaticky zalamovaný na plátně). Tlačítko <strong>Přidat popis</strong> vloží nový text přímo do <code>Edit/Edited/texts.txf</code>.</td></tr>
+            <tr><td><strong>Typ hry (<code>typ</code>)</strong></td><td>Určuje spouštěný modul nebo podmenu (<code>-2</code> až <code>25</code> — viz kompletní tabulka níže).</td></tr>
+            <tr><td><strong>Sekce (<code>area</code>) &amp; <code>Výběr (choose=1)</code></strong></td><td>Cílová sekce z <code>cdromek.ini</code> a volitelný příznak <code>choose=1</code> (zapisuje se do INI jen tehdy, je-li zaškrtnut).</td></tr>
+        </table>
+
+        <h3>Přehled všech 40 typů her v MainMenu 2 (<code>typ</code>: <code>-2</code> až <code>37</code>)</h3>
+        <table>
+            <tr><th style="width:9%;">Typ</th><th style="width:41%;">Herní modul</th><th style="width:9%;">Typ</th><th style="width:41%;">Herní modul</th></tr>
+            <tr><td><code>-2</code></td><td>Submenu (Puzzle)</td><td><code>18</code></td><td>Astro (Astero)</td></tr>
+            <tr><td><code>-1</code></td><td>Submenu</td><td><code>19</code></td><td>Bludiště (MGA)</td></tr>
+            <tr><td><code>0</code></td><td>Flappy</td><td><code>20</code></td><td>Xixit</td></tr>
+            <tr><td><code>1</code></td><td>Ksichty (Xichty)</td><td><code>21</code></td><td>Básničky (Poems)</td></tr>
+            <tr><td><code>2</code></td><td>Pexeso</td><td><code>22</code></td><td>UGH (Ponorka)</td></tr>
+            <tr><td><code>3</code></td><td>Hiscore (Gratulace)</td><td><code>23</code></td><td>Pamatovák (Memorize)</td></tr>
+            <tr><td><code>4</code></td><td>Global Hiscore</td><td><code>24</code></td><td>Písař (KeyKill)</td></tr>
+            <tr><td><code>5</code></td><td>Puzzle (od CDR-26 Skládačka)</td><td><code>25</code></td><td>Banditti (Quickmania)</td></tr>
+            <tr><td><code>6</code></td><td>Angličtina (Slovíčka)</td><td><code>26</code></td><td>Puzzle 2</td></tr>
+            <tr><td><code>7</code></td><td>Zkoušení (Opakování)</td><td><code>27</code></td><td>Piškvorky (Pisk)</td></tr>
+            <tr><td><code>8</code></td><td>Zkoušení (Umisťování)</td><td><code>28</code></td><td>Puzzle 3D</td></tr>
+            <tr><td><code>9</code></td><td>Adventure (Komiks / Příběh)</td><td><code>29</code></td><td>Arkanoid (Ark)</td></tr>
+            <tr><td><code>10</code></td><td>Galao (Raketky)</td><td><code>30</code></td><td>xQuest (Vesmírná cesta)</td></tr>
+            <tr><td><code>11</code></td><td>Quixy (Kaňky)</td><td><code>31</code></td><td>Zeměpis (Mapy)</td></tr>
+            <tr><td><code>12</code></td><td>Kapky</td><td><code>32</code></td><td>Atomica</td></tr>
+            <tr><td><code>13</code></td><td>Spustit jiné EXE</td><td><code>33</code></td><td>Angličtina - Zkoušení (Psaní)</td></tr>
+            <tr><td><code>14</code></td><td>Locomotion (Loco / Vláček)</td><td><code>34</code></td><td>Tapper (Hladovci)</td></tr>
+            <tr><td><code>15</code></td><td>Omalovánky (Omal)</td><td><code>35</code></td><td>Dáma (Checkers)</td></tr>
+            <tr><td><code>16</code></td><td>Matematika (Math)</td><td><code>36</code></td><td>Boulder Dash (Bublanina)</td></tr>
+            <tr><td><code>17</code></td><td>Atomix</td><td><code>37</code></td><td>Křížovka (skrytá v CDR-42 RO)</td></tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu2_panel_props.png" alt="Sekce Vlastnosti ikon (Nadpis, Popis, Typ hry, Sekce, choose=1) a Náhled ikony v MainMenu 2 Editoru">
+            <figcaption>Obr. 6 — Vlastnosti ikon (ID, GFX ID, Nadpis + Popis s injekcí do TXF, Typ hry, Sekce, choose=1) a živý Náhled ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>A</kbd> / <kbd>Del</kbd></td><td>Výběr (Hub i podmenu) / Přidat ikonu / Smazat vybranou ikonu</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr ikony</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny změny ikon, pořadí i přepínání místností</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>[mainmenu]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>MainMenu2Encoder</code> aktualizovanou sekci <code>[mainmenu]</code>
+            (včetně <code>type=1</code>, všech 4 skupin <code>la</code>, <code>sk</code>, <code>kn</code>, <code>ku</code>,
+            původních komentářů i extra parametrů) do <code>Edit/Edited/cdromek.ini</code> a projektové databáze.
+            Nové nadpisy i popisy vytvořené tlačítky <strong>Přidat název</strong> / <strong>Přidat popis</strong> se
+            zapisují přímo do <code>Edit/Edited/texts.txf</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě zobrazí vaše upravené místnosti, nové
+            položky, nadpisy i popisy v <strong>Hlavním menu 2</strong>.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Gratulace / Síň slávy (gratulace/gratulace.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Gratulace — Editor Síně slávy a sloupců medailí (<code>gratulace/gratulace.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Specializovaný vizuální editor obrazovky <strong>Gratulace (Síň slávy)</strong> (<code>gratulace/gratulace.rom</code> → sekce <code>[gratulace]</code> v <code>cdromek.ini</code>) — správa sloupců medailí <code>col1..colN</code> pro jednotlivé minihry, živý náhled 6-hráčské tabulky přes rámeček <code>mbox.gfx</code> s ikonami z <code>icons.gfx</code>, snadné přesouvání sloupců doleva/doprava a 26 typů her (<code>0–25</code>)</p>
+        <div class="badge-row">
+            <span class="badge blue">Ve všech vydáních (gratulace/gratulace.rom)</span>
+            <span class="badge green">Klikací sloupce &amp; Živý náhled 6 hráčů</span>
+            <span class="badge amber">Posun sloupců doleva/doprava &amp; 26 typů her</span>
+            <span class="badge purple">Napojeno na [gratulace] v cdromek.ini &amp; Undo/Redo</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak funguje tabulka medailí</a>
+        <a href="#how-to-enter">Jak editor spustit (z gratulace/gratulace.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#col-management">Správa Gratulace (Sloupce &amp; Pořadí)</a>
+        <a href="#col-properties">Vlastnosti sloupců, 26 typů her &amp; Náhled ikony</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & TABULKA MEDAILÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Gratulace (Síň slávy) &amp; Jak funguje</h2>
+        <p>
+            <strong>Gratulace (<code>[gratulace]</code>)</strong> je obrazovka výsledků a medailí (Síň slávy), která je
+            přítomna a funguje totožně <strong>ve všech vydáních série CD-Romků</strong> ze složky
+            <strong><code>gratulace/gratulace.rom</code></strong>.
+        </p>
+        <ul>
+            <li><strong>Struktura v <code>cdromek.ini</code>:</strong> Každý sloupec tabulky představuje jednu minihru (<code>col1_gfxframe</code>, <code>col1_typ</code>, <code>col1_area</code> … <code>colN_*</code>).</li>
+            <li><strong>Živý náhled na plátně:</strong> Editor vykresluje 9-dílný poloprůhledný rámeček z <code>mbox.gfx</code>, 6 zástupných řádků hráčů (<code>Hráč 1 – Hráč 6</code>) a nad každým sloupcem ikonu z <code>icons.gfx</code> spolu s popiskem cílové sekce (<code>area</code>). Vybraný sloupec je zvýrazněn <strong>žlutým tečkovaným rámečkem přes celou výšku tabulky</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_main.png" alt="Hlavní okno Gratulace Editoru s tabulkou 6 hráčů, ikonami sloupců, žlutým výběrem sloupce, horní lištou a pravým panelem">
+            <figcaption>Obr. 1 — Gratulace Editor: tabulka Síně slávy (Hráč 1–6) přes mbox.gfx, žlutě vybraný sloupec, horní 6tlačítková lišta a pravý panel s náhledem ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>gratulace/gratulace.rom</code>)</h2>
+        <ol>
+            <li><strong>Krok 1 — Otevření <code>gratulace/gratulace.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>gratulace</code></strong>, otevřete <strong><code>gratulace.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>gratulace</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Gratulace Editoru:</strong> Horní lišta se přepne na <strong>Gratulace Toolbar</strong> a pravý panel načte seznam všech sloupců <code>col1..colN</code>, jejich vlastnosti i náhledové okno. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_rom_select.png" alt="Otevřený soubor gratulace/gratulace.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete gratulace/gratulace.rom</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_rom_enter.png" alt="Otevřený soubor gratulace/gratulace.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete do Gratulace Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Gratulace</h2>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_toolbar.png" alt="Nástrojová lišta Gratulace se 6 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Gratulace: Ukončit, Výběr (V), Přidat sloupec (A), Smazat sloupec (Del), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Gratulace (při neuložených změnách se zeptá) a vrátí se do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr sloupce</strong></td><td><kbd>V</kbd></td><td>Kliknutím na libovolný sloupec v tabulce jej vybere (žlutý tečkovaný rámeček) a načte jeho parametry do pravého panelu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat sloupec</strong></td><td><kbd>A</kbd></td><td>Změní kurzor na křížek — kliknutím na plátno přidá nový sloupec s prvním volným ID (<code>colN</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat sloupec</strong></td><td><kbd>Del</kbd></td><td>Odstraní aktuálně vybraný sloupec ze sekce <code>[gratulace]</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přepíše sekci <code>[gratulace]</code> v <code>Edit/Edited/cdromek.ini</code> i projektové databázi (ostatní sekce a komentáře zachová).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA GRATULACE ===================== -->
+    <section id="col-management" data-sec>
+        <h2>1. Sekce „Správa Gratulace (Síň slávy)“ (Sloupce &amp; Pořadí)</h2>
+        <p>
+            Horní část pravého panelu zobrazuje aktivní INI soubor a seznam všech sloupců ve formátu
+            <code>colN | sekce (GFX:X, Typ:Y)</code>. Pomocí tlačítek můžete:
+        </p>
+        <ul>
+            <li><strong>Přidat sloupec / Smazat sloupec:</strong> Vloží nový sloupec s prvním volným ID nebo odstraní vybraný.</li>
+            <li><strong>Posunout doleva / Posunout doprava:</strong> Prohodí obsah sousedních sloupců při zachování čistého vzestupného číslování <code>col1..colN</code>.</li>
+            <li><strong>Smazat všechny ikony:</strong> Po potvrzení vymaže všechny sloupce ze sekce <code>[gratulace]</code> (plně vratné přes <kbd>Ctrl+Z</kbd>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_panel_list.png" alt="Sekce Správa Gratulace (Síň slávy) se seznamem sloupců a tlačítky Přidat/Smazat/Posunout">
+            <figcaption>Obr. 5 — Sekce Správa Gratulace: seznam sloupců col1..colN a ovládání jejich pořadí (doleva/doprava)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VLASTNOSTI SLOUPCŮ & 26 TYPŮ HER ===================== -->
+    <section id="col-properties" data-sec>
+        <h2>2. Sekce „Vlastnosti ikon“ &amp; „Náhled ikony“</h2>
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek (INI klíč)</th><th>Přesná funkce</th></tr>
+            <tr><td><strong>ID sloupce (<code>colN_*</code>)</strong></td><td>Pořadové číslo sloupce (<code>1–99</code>). Editor hlídá unikátnost a nedovolí zadat již obsazené ID.</td></tr>
+            <tr><td><strong>GFX ID (<code>gfxframe</code>)</strong></td><td>Index snímku (<code>0–999</code>) z <code>icons.gfx</code> — okamžitě aktualizuje záhlaví sloupce na plátně i spodní <strong>Náhled ikony</strong>.</td></tr>
+            <tr><td><strong>Typ hry (<code>typ</code>)</strong></td><td>Typ herního modulu (<code>0–25</code>), pro který sloupec zobrazuje medaile (viz tabulka níže).</td></tr>
+            <tr><td><strong>Sekce (<code>area</code>)</strong></td><td>Cílová INI sekce z <code>cdromek.ini</code> (automaticky přednačtené herní sekce + <code>adventure</code>).</td></tr>
+        </table>
+
+        <h3>Přehled všech 38 typů her v Gratulaci (<code>colN_typ</code>: <code>0</code> až <code>37</code>)</h3>
+        <table>
+            <tr><th style="width:8%;">Typ</th><th style="width:42%;">Herní modul</th><th style="width:8%;">Typ</th><th style="width:42%;">Herní modul</th></tr>
+            <tr><td><code>0</code></td><td>Flappy</td><td><code>19</code></td><td>Bludiště (MGA)</td></tr>
+            <tr><td><code>1</code></td><td>Ksichty (Xichty)</td><td><code>20</code></td><td>Xixit</td></tr>
+            <tr><td><code>2</code></td><td>Pexeso</td><td><code>21</code></td><td>Básničky (Poems)</td></tr>
+            <tr><td><code>3</code></td><td>Hiscore (Gratulace)</td><td><code>22</code></td><td>UGH (Ponorka)</td></tr>
+            <tr><td><code>4</code></td><td>Global Hiscore</td><td><code>23</code></td><td>Pamatovák (Memorize)</td></tr>
+            <tr><td><code>5</code></td><td>Puzzle (od CDR-26 Skládačka)</td><td><code>24</code></td><td>Písař (KeyKill)</td></tr>
+            <tr><td><code>6</code></td><td>Angličtina (Slovíčka)</td><td><code>25</code></td><td>Banditti (Quickmania)</td></tr>
+            <tr><td><code>7</code></td><td>Zkoušení (Opakování)</td><td><code>26</code></td><td>Puzzle 2</td></tr>
+            <tr><td><code>8</code></td><td>Zkoušení (Umisťování)</td><td><code>27</code></td><td>Piškvorky (Pisk)</td></tr>
+            <tr><td><code>9</code></td><td>Adventure (Komiks / Příběh)</td><td><code>28</code></td><td>Puzzle 3D</td></tr>
+            <tr><td><code>10</code></td><td>Galao (Raketky)</td><td><code>29</code></td><td>Arkanoid (Ark)</td></tr>
+            <tr><td><code>11</code></td><td>Quixy (Kaňky)</td><td><code>30</code></td><td>xQuest (Vesmírná cesta)</td></tr>
+            <tr><td><code>12</code></td><td>Kapky</td><td><code>31</code></td><td>Zeměpis (Mapy)</td></tr>
+            <tr><td><code>13</code></td><td>Spustit jiné EXE</td><td><code>32</code></td><td>Atomica</td></tr>
+            <tr><td><code>14</code></td><td>Locomotion (Loco / Vláček)</td><td><code>33</code></td><td>Zkoušení (Psaní)</td></tr>
+            <tr><td><code>15</code></td><td>Omalovánky (Omal)</td><td><code>34</code></td><td>Tapper (Hladovci)</td></tr>
+            <tr><td><code>16</code></td><td>Matematika (Math)</td><td><code>35</code></td><td>Dáma (Checkers)</td></tr>
+            <tr><td><code>17</code></td><td>Atomix</td><td><code>36</code></td><td>Boulder Dash (Bublanina)</td></tr>
+            <tr><td><code>18</code></td><td>Astro (Astero)</td><td><code>37</code></td><td>Křížovka (skrytá v CDR-42 RO)</td></tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/gratulace_panel_props.png" alt="Sekce Vlastnosti ikon (ID sloupce, GFX ID, Typ hry, Sekce) a spodní Náhled ikony v Gratulace Editoru">
+            <figcaption>Obr. 6 — Vlastnosti sloupců (ID sloupce, GFX ID, Typ hry, Sekce) a živý Náhled ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>A</kbd> / <kbd>Del</kbd></td><td>Výběr sloupce / Přidat sloupec kliknutím / Smazat vybraný sloupec</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr sloupce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro přidání, mazání, posun i vlastnosti sloupců</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>[gratulace]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>GratulaceEncoder</code> aktualizovanou sekci <code>[gratulace]</code>
+            (všechny sloupce <code>colN_gfxframe</code>, <code>colN_typ</code>, <code>colN_area</code> i původní komentáře
+            a extra parametry) do <code>Edit/Edited/cdromek.ini</code> a projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě zobrazí v <strong>Gratulaci (Síni slávy)</strong>
+            vaše nově uspořádané nebo přidané sloupce medailí pro jednotlivé minihry.
+        </p>
+    </section>
+
+</body>
+</html>

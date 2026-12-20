@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Skrytý In-Game Editor (INI triky)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .code-block {
+            font-family: "Consolas", monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            background: #161616;
+            border: 1px solid var(--border);
+            border-left: 3px solid #d7ba7d;
+            border-radius: 3px;
+            padding: 11px 14px;
+            margin: 10px 0 14px;
+            white-space: pre;
+            overflow-x: auto;
+            color: #d4d4d4;
+        }
+
+            .code-block .kw {
+                color: #4ea1f3;
+            }
+
+            .code-block .val {
+                color: #9cdcfe;
+            }
+
+            .code-block .cm {
+                color: #8a8a8e;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Skrytý In-Game Editor (INI triky)</h1>
+        <p>Odemknutí původního vývojářského editoru levelů přímo v enginu CPal2D pomocí ruční úpravy INI souborů</p>
+        <div class="badge-row">
+            <span class="badge amber">Pokročilá technická sekce</span>
+            <span class="badge blue">Ruční editace INI</span>
+            <span class="badge green">4 editační vrstvy (edit=1..4)</span>
+            <span class="badge purple">Přímý zápis z EXE (F4)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#unlock">Odemknutí v INI souboru</a>
+        <a href="#layers">Editační vrstvy (edit = 1 až 4)</a>
+        <a href="#in-level">Prostředí editoru v levelu</a>
+        <a href="#controls">Ovládání &amp; Klávesové zkratky</a>
+        <a href="#saving">Ukládání (F4) &amp; Struktura složek</a>
+    </div>
+
+    <!-- ===================== ODEMKNUTÍ V INI SOUBORU ===================== -->
+    <section id="unlock" data-sec>
+        <h2>Jak odemknout In-Game Editor v hlavním INI</h2>
+        <p>
+            Řada her postavených na enginu CPal2D obsahuje v hlavním konfiguračním <code>.ini</code> souboru skryté vývojářské sekce
+            začínající písmenem <strong><code>x</code></strong> (např. <code>xso</code>, <code>xku</code>, <code>xla</code>, <code>xsk</code>, <code>xkn</code> apod.).
+            Ruční úpravou hlavního <code>.ini</code> v <a href="ini.html">INI Editoru</a>, uložením (<kbd>Ctrl+S</kbd>) a zabalením (<kbd>F5</kbd>)
+            lze v herním menu odemknout podnabídku, která otevře původní interní editor levelů přímo ve hře.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ini_tricks_edit.png" alt="Úprava hlavního INI souboru v CPal4D Editoru">
+            <figcaption>Obr. 1 — Doplnění položky pro odemknutí skryté xSekce v hlavním INI souboru</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Příklad zápisu do hlavního INI (Sokoban / <code>xso</code>)</strong><span>Odemknutí xSekce</span></div>
+        <p>
+            Klíčová je první sekce s <code>typ=-1</code> odkazující na příslušnou <code>x</code>-sekci (zde <code>xso</code>),
+            která nahradí nebo doplní původní přímý odkaz na minihru (<code>typ=19</code>):
+        </p>
+
+        <div class="code-block">
+            <span class="cm">; 1. Odemknutí skrytého vývojářského submenu (typ=-1 + xSekce)</span>
+            <span class="kw">la2_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">la2_titleid</span>=<span class="val">981</span>
+            <span class="kw">la2_textid</span>=<span class="val">984</span>
+            <span class="kw">la2_typ</span>=<span class="val">-1</span>
+            <span class="kw">la2_area</span>=<span class="val">xso</span>
+
+            <span class="cm">; Původní přímý odkaz na hru (pro srovnání):</span>
+            <span class="kw">la2_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">la2_titleid</span>=<span class="val">981</span>
+            <span class="kw">la2_textid</span>=<span class="val">984</span>
+            <span class="kw">la2_typ</span>=<span class="val">19</span>
+            <span class="kw">la2_choose</span>=<span class="val">1</span>
+            <span class="kw">la2_area</span>=<span class="val">sokoban</span>
+        </div>
+
+        <div class="ed-head"><strong>Obsah samotné sekce <code>xso</code></strong><span>Spouštěče jednotlivých vrstev editoru</span></div>
+        <p>
+            Uvnitř skryté sekce (<code>xso</code>) jsou pak definovány jednotlivé položky podnabídky — běžné spuštění hry
+            a čtveřice přímých vstupů do jednotlivých vrstev editoru (<code>sokoban_ed1</code> až <code>sokoban_ed4</code>):
+        </p>
+
+        <div class="code-block">
+            <span class="kw">xso2_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">xso2_titleid</span>=<span class="val">981</span>
+            <span class="kw">xso2_textid</span>=<span class="val">984</span>
+            <span class="kw">xso2_typ</span>=<span class="val">19</span>
+            <span class="kw">xso2_choose</span>=<span class="val">1</span>
+            <span class="kw">xso2_area</span>=<span class="val">sokoban</span>
+
+            <span class="kw">xso3_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">xso3_titleid</span>=<span class="val">972</span>
+            <span class="kw">xso3_textid</span>=<span class="val">-1</span>
+            <span class="kw">xso3_typ</span>=<span class="val">19</span>
+            <span class="kw">xso3_area</span>=<span class="val">sokoban_ed1</span>
+
+            <span class="kw">xso4_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">xso4_titleid</span>=<span class="val">973</span>
+            <span class="kw">xso4_textid</span>=<span class="val">-1</span>
+            <span class="kw">xso4_typ</span>=<span class="val">19</span>
+            <span class="kw">xso4_area</span>=<span class="val">sokoban_ed4</span>
+
+            <span class="kw">xso5_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">xso5_titleid</span>=<span class="val">974</span>
+            <span class="kw">xso5_textid</span>=<span class="val">-1</span>
+            <span class="kw">xso5_typ</span>=<span class="val">19</span>
+            <span class="kw">xso5_area</span>=<span class="val">sokoban_ed2</span>
+
+            <span class="kw">xso6_gfxframe</span>=<span class="val">136</span>
+            <span class="kw">xso6_titleid</span>=<span class="val">975</span>
+            <span class="kw">xso6_textid</span>=<span class="val">-1</span>
+            <span class="kw">xso6_typ</span>=<span class="val">19</span>
+            <span class="kw">xso6_area</span>=<span class="val">sokoban_ed3</span>
+        </div>
+
+        <div class="callout tip">
+            <div class="callout-title">Přepnutí do editačního režimu (<code>edit=1..4</code>)</div>
+            Každý z cílů <code>*_ed1</code> až <code>*_ed4</code> odkazuje na konfiguraci minihry s nastaveným parametrem
+            <code>edit=1</code> až <code>edit=4</code> (výchozí hodnota <code>0</code> znamená běžné hraní).
+        </div>
+    </section>
+
+    <!-- ===================== EDITAČNÍ VRSTVY ===================== -->
+    <section id="layers" data-sec>
+        <h2>Editační vrstvy (<code>edit = 1</code> až <code>4</code>)</h2>
+        <p>
+            Podle hodnoty parametru <code>edit</code> (a typu minihry) přepíná interní editor, jakou vrstvu levelu právě upravujete:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ini_tricks_ingame.png" alt="Odemčené submenu vývojářského editoru ve hře">
+            <figcaption>Obr. 2 — Odemčené submenu s volbami pro jednotlivé editační vrstvy ve hře</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:20%;">Hodnota <code>edit</code></th><th style="width:28%;">Vrstva</th><th>Co umožňuje upravovat</th></tr>
+            <tr>
+                <td><code>edit=0</code></td>
+                <td><strong>Normální hra</strong></td>
+                <td>Standardní herní režim (editor je vypnutý).</td>
+            </tr>
+            <tr>
+                <td><code>edit=1</code></td>
+                <td><strong>Pozadí &amp; stěny</strong></td>
+                <td>Kreslení základních dlaždic pozadí a pevných překážek / zdí.</td>
+            </tr>
+            <tr>
+                <td><code>edit=2</code></td>
+                <td><strong>Horní vrstva (On-Top)</strong></td>
+                <td>Umisťování objektů a předmětů nad základní vrstvou mapy.</td>
+            </tr>
+            <tr>
+                <td><code>edit=3</code></td>
+                <td><strong>Potvory &amp; Cesty (Paths)</strong></td>
+                <td>Umisťování nepřátel / entit (až 13 typů) a kreslení jejich tras pohybu.</td>
+            </tr>
+            <tr>
+                <td><code>edit=4</code></td>
+                <td><strong>Speciální / Logické objekty</strong></td>
+                <td>Umisťování interaktivních a speciálních prvků levelu (dle konkrétní minihry).</td>
+            </tr>
+        </table>
+
+        <div class="callout game">
+            <div class="callout-title">Pravidlo pro kreslení cest potvor (<code>edit=3</code>)</div>
+            Při zadávání trasy pohybu určí <strong>první kliknutí</strong> počáteční bod a každé další kliknutí přidá navazující bod cesty.
+            Body na sebe musí vždy navazovat <strong>přísně horizontálně nebo vertikálně</strong> — nikdy nesmí vzniknout šikmá (diagonální) čára!
+            Poslední vložený bod trasy lze kdykoliv smazat klávesou <kbd>Backspace</kbd>.
+        </div>
+    </section>
+
+    <!-- ===================== PROSTŘEDÍ EDITORU V LEVELU ===================== -->
+    <section id="in-level" data-sec>
+        <h2>Prostředí editoru přímo v levelu</h2>
+        <p>
+            Po spuštění vybrané editační vrstvy se načte samotný level — na první pohled vypadá <strong>zcela stejně jako běžná hra</strong>
+            a na pozadí normálně hraje hudba. Rozdíl poznáte podle dvou věcí:
+        </p>
+        <ul>
+            <li><strong>Neběží herní čas (timer stojí)</strong> — nic se nepohybuje ani neodpočítává, takže máte na úpravy neomezený čas.</li>
+            <li><strong>Je viditelný kurzor myši s aktuálně zvoleným štětcem</strong> — náhled dlaždice, objektu nebo entity se pohybuje přímo pod kurzorem a mění se šipkami <kbd>↑</kbd> / <kbd>↓</kbd>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/ini_tricks_game.png" alt="In-Game Editor otevřený přímo v levelu s viditelným štětcem">
+            <figcaption>Obr. 3 — In-Game Editor uvnitř levelu: zastavený čas a viditelný kurzor se zvoleným štětcem</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== OVLÁDÁNÍ & KLÁVESOVÉ ZKRATKY ===================== -->
+    <section id="controls" data-sec>
+        <h2>Ovládání &amp; Klávesové zkratky v In-Game Editoru</h2>
+        <p>
+            Kompletní seznam ovládacích prvků zjištěný přímo z obsluhy okna (<code>WndProc</code>) spustitelného souboru hry:
+        </p>
+
+        <div class="ed-head purple"><strong>Myš &amp; Klávesnice v In-Game Editoru</strong><span>Přímé ovládání v EXE</span></div>
+        <table>
+            <tr><th style="width:28%;">Klávesa / Myš</th><th>Akce</th></tr>
+            <tr>
+                <td><strong>Levý klik myší</strong></td>
+                <td>Umístí aktuálně zvolený štětec / dlaždici / objekt nebo přidá další bod trasy potvory.</td>
+            </tr>
+            <tr>
+                <td><strong>Pravý klik myší</strong></td>
+                <td>Vymaže prvek na pozici kurzoru (zapíše hodnotu <code>0</code>).</td>
+            </tr>
+            <tr>
+                <td><kbd>↑</kbd> (Šipka nahoru)</td>
+                <td>Přepne na <strong>další štětec / typ objektu</strong> v aktuální vrstvě.</td>
+            </tr>
+            <tr>
+                <td><kbd>↓</kbd> (Šipka dolů)</td>
+                <td>Přepne na <strong>předchozí štětec / typ objektu</strong> v aktuální vrstvě.</td>
+            </tr>
+            <tr>
+                <td><kbd>Mezerník</kbd></td>
+                <td>Přesune <strong>startovní pozici hráče</strong> přesně na střed dlaždice pod kurzorem myši.</td>
+            </tr>
+            <tr>
+                <td><kbd>Backspace</kbd></td>
+                <td>V režimu kreslení trasy potvory (<code>edit=3</code>) odebere <strong>poslední přidaný bod trasy</strong>.</td>
+            </tr>
+            <tr>
+                <td><kbd>F4</kbd></td>
+                <td><strong>Uloží upravený level</strong> přímo do souboru definovaného klíčem <code>levelini</code> na disku.</td>
+            </tr>
+            <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>Ukončí editor a vrátí se zpět do menu.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ (F4) & STRUKTURA SLOŽEK ===================== -->
+    <section id="saving" data-sec>
+        <h2>Ukládání (<kbd>F4</kbd>) &amp; Požadovaná struktura složek</h2>
+        <p>
+            Protože samotná hra neumí zapisovat dovnitř zabalených <code>.res</code> archivů, zapisuje klávesa <kbd>F4</kbd>
+            přímo do fyzického souboru na disku ve <strong>složce s nainstalovanou hrou</strong> (podle parametru <code>levelini</code>).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Cílový soubor musí existovat v adresáři hry</div>
+            Aby uložení přes <kbd>F4</kbd> proběhlo, musí ve složce hry existovat odpovídající podsložka a <code>.ini</code> soubor, například:
+            <ul style="margin:6px 0 0;">
+                <li><code>&lt;Složka hry&gt;\blud\blud.ini</code> (případně <code>blud2</code>, <code>blud3</code>)</li>
+                <li><code>&lt;Složka hry&gt;\soko\...</code></li>
+                <li><code>&lt;Složka hry&gt;\loco\...</code></li>
+                <li><code>&lt;Složka hry&gt;\atomix\...</code></li>
+            </ul>
+            Po stisku <kbd>F4</kbd> hra tento soubor přímo přepíše novými daty levelu. Pokud chcete úpravy následně dostat zpět do archivu
+            <code>cdromek.res</code>, zkopírujte výsledný soubor do složky <code>Edit/Edited/</code> vašeho projektu v CPal4D Editoru a archiv zabalte.
+        </div>
+    </section>
+
+</body>
+</html>

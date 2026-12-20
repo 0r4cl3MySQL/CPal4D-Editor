@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MNU Editor (Herní menu &amp; Hitboxy)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .box-sample {
+            display: inline-block;
+            width: 16px;
+            height: 12px;
+            border-radius: 2px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MNU Editor (Rozvržení menu &amp; Hitboxy — <code>.mnu</code>)</h1>
+        <p>Vizuální editor klikacích oblastí herního menu (např. <code>options.mnu</code>) — posun a volná transformace tlačítek, vazba na herní logiku, mřížka s pravítky a oprava originální chyby tlačítka „ABC“</p>
+        <div class="badge-row">
+            <span class="badge blue">40 Hitbox slotů (800 × 600)</span>
+            <span class="badge green">Free Transform (8 úchytů)</span>
+            <span class="badge amber">Vazba herní logiky &amp; Oprava „ABC“</span>
+            <span class="badge purple">Záložka Nástroje + Vlastnosti</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava, Free Transform &amp; Oprava „ABC“</a>
+        <a href="#tools-properties">Záložka Nástroje, Vlastnosti &amp; Obsah GFX</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.mnu)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.mnu</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.mnu</code> definuje <strong>interaktivní klikací oblasti (hitboxy)</strong> herního menu — typicky obrazovky
+            <strong>Nastavení (<code>options.mnu</code>)</strong> s posuvníky hlasitosti hudby, zvuků a dabingu a tlačítky
+            <em>Potvrdit (Y)</em> / <em>Zavřít (X)</em>. Na rozdíl od grafických souborů neobsahuje obrázky přímo, ale odkazuje se
+            na zdrojový soubor <code>.gfx</code>, z něhož editor automaticky vykreslí pozadí doprostřed virtuální obrazovky
+            <strong><code>800 × 600 px</code></strong>.
+        </p>
+        <p>
+            Horní a levý okraj plátna je vybaven <strong>dynamickými pixelovými pravítky</strong>, která se přizpůsobují aktuálnímu přiblížení.
+            Mimo režim úprav je plátno uzamčeno proti nechtěnému posunutí tlačítek — editaci odemknete klávesou <kbd>Ctrl+E</kbd> (Výběr)
+            nebo <kbd>Ctrl+N</kbd> (Kreslení nového hitboxu).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mnu_main.png" alt="Hlavní okno MNU Editoru s pozadím menu, pravítky a barevnými hitboxy tlačítek">
+            <figcaption>Obr. 1 — MNU Editor: náhled obrazovky nastavení z .gfx, pixelová pravítka a zobrazené hitboxy známých i vlastních ovládacích prvků</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda hitboxů na plátně</strong><span>Barvy a stavy</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(200,50,200,0.35);border:1px solid #c832c8;"></span><strong>Fialový obdélník</strong></td>
+                <td><strong>Známý ovládací prvek (<code>Group 1</code>)</strong> — jedno z 11 pevně napojených tlačítek/posuvníků nastavení (offsety <code>0x268 – 0x308</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(0,255,100,0.18);border:1px dotted #00ff64;"></span><strong>Zelený tečkovaný obdélník</strong></td>
+                <td><strong>Vlastní nebo Raw Scan hitbox (<code>Group 2 / 3</code>)</strong> — nově nakreslený hitbox nebo další platný slot v rozsahu <code>0x318 – 0x4E8</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(255,200,0,0.35);border:2px solid #ffc800;"></span><strong>Žluté zvýraznění</strong></td>
+                <td>Hitbox aktuálně pod kurzorem myši (v režimu úprav).</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(0,200,255,0.35);border:2px solid #00c8ff;"></span><strong>Tyrkysový obdélník (+ 8 úchytů)</strong></td>
+                <td><strong>Vybraný hitbox</strong>. Při aktivní <em>Volné transformaci</em> (<kbd>Ctrl+T</kbd>) se na rozích a středech stran zobrazí 8 čtvercových úchytů.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MNU Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/mnu_toolbar.png" alt="Nástrojová lišta MNU Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta MNU Editoru (režim úprav/výběr, nakreslit hitbox, Free Transform, mřížka, přichytávání, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav (Výběr)</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav v nástroji <em>Výběr a posun</em> (a přepne pravý panel na záložku <strong>Nástroje</strong>). Další stisk režim úprav vypne.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Nakreslit nový hitbox</strong></td><td><kbd>Ctrl+N</kbd></td><td>Zapne režim úprav přímo v nástroji <em>Kreslení nového hitboxu</em> — tažením myší vytvoříte nový obdélník.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/free_transform.svg" alt=""></td><td><strong>Volná transformace</strong></td><td><kbd>Ctrl+T</kbd></td><td><em>(Pouze v Edit Módu)</em> Zobrazí 8 transformačních úchytů kolem vybraného hitboxu pro přesnou změnu velikosti myší.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Pouze v Edit Módu)</em> Zapne / vypne pomocnou mřížku přes celou plochu <code>800 × 600 px</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Pouze v Edit Módu)</em> Zapne přichytávání při kreslení, posunu i změně velikosti (podle rozteče mřížky v panelu Nástroje).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.mnu</code> z <code>Edit/Edited/</code> a obnoví originál (zachová pozici a zoom kamery).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje změny do <code>Edit/Edited/</code> (včetně přiřazení volných slotů novým hitboxům) a uloží stav do databáze.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.mnu</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA, FREE TRANSFORM & OPRAVA ABC ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava hitboxů, Free Transform &amp; Oprava chyby tlačítka „ABC“</h2>
+
+        <div class="ed-head green"><strong>1. Výběr, přesun a Volná transformace (<kbd>Ctrl+E</kbd> / <kbd>Ctrl+T</kbd>)</strong><span>Přesnost na 1 pixel</span></div>
+        <ul>
+            <li><strong>Posun myší nebo šipkami:</strong> Klikněte na libovolný hitbox a přetáhněte jej. Pro jemné doladění použijte šipky (<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> = <code>1 px</code>, se <kbd>Shift</kbd> = <code>10 px</code>; při zapnutém <em>Snap</em> posouvá o velikost mřížky, podržení <kbd>Alt</kbd> přichytávání dočasně vypne).</li>
+            <li><strong>Rychlá změna velikosti klávesnicí:</strong> Stiskem <strong><kbd>Ctrl</kbd> + šipky</strong> přímo posouváte pravý/spodní okraj (<code>X2 / Y2</code>) vybraného hitboxu.</li>
+            <li>
+                <strong>Free Transform (<kbd>Ctrl+T</kbd>):</strong> Zobrazí 8 úchytů po obvodu vybraného hitboxu:
+                <ul>
+                    <li>Tažením libovolného rohu nebo hrany měníte rozměry.</li>
+                    <li>Podržením <strong><kbd>Shift</kbd></strong> zachováte původní poměr stran.</li>
+                    <li>Podržením <strong><kbd>Alt</kbd></strong> měníte velikost symetricky od středu.</li>
+                    <li>Klávesou <strong><kbd>Esc</kbd></strong> režim Free Transform okamžitě vypnete.</li>
+                </ul>
+            </li>
+            <li><strong>Smazání hitboxu (<kbd>Del</kbd>):</strong> Vybraný hitbox deaktivuje a při uložení vynuluje jeho 16bajtový slot v souboru, čímž uvolní místo pro nový prvek.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mnu_free_transform.png" alt="Režim Volné transformace (Free Transform) v MNU Editoru s 8 úchyty a zobrazenou mřížkou">
+            <figcaption>Obr. 3 — Režim Volné transformace (Ctrl+T) se zapnutou mřížkou: 8 tyrkysových úchytů umožňuje přesnou změnu velikosti vybraného hitboxu</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>2. Přidání nového hitboxu (<kbd>Ctrl+N</kbd>) &amp; Oprava originální chyby „ABC“ ve hře!</strong><span>Jediný editor, kde přidání boxu opraví chybu v originální hře</span></div>
+        <p>
+            V režimu kreslení (<kbd>Ctrl+N</kbd> nebo přepnutím klávesou <kbd>Tab</kbd>) táhněte levým tlačítkem myši a nakreslete nový obdélník
+            (minimální rozměr <code>4 × 4 px</code>). Po puštění tlačítka se hitbox okamžitě vytvoří jako <strong>Nový Hitbox</strong>
+            a editor se sám přepne zpět do režimu výběru, abyste jej mohli doladit nebo mu přiřadit vazbu na herní logiku.
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">Zajímavost &amp; Skutečná oprava chyby hry: Nakreslení boxu přes text „ABC“!</div>
+            MNU Editor je jediným místem v celém enginu, kde <strong>přidání vlastního nového hitboxu přímo opraví chybu v originální hře</strong>:
+            <ul>
+                <li>V originální obrazovce nastavení (<code>options.mnu</code>) je viditelný text/přepínač <strong>„ABC“</strong> (titulky), ale v původním souboru nad ním <strong>chybí funkční hitbox</strong> na prvním volném slotu (offset <code>0x318</code>).</li>
+                <li>Jakmile v MNU Editoru stisknete <kbd>Ctrl+N</kbd> a <strong>nakreslíte nový hitbox přes text „ABC“</strong> (nebo technicky vzato kamkoliv na obrazovku), <code>MnuEncoder</code> jej při uložení zapíše přesně do prvního volného slotu od offsetu <strong><code>0x318</code></strong>.</li>
+                <li>Po zabalení hry (<kbd>F4</kbd> / <kbd>F5</kbd>) se při kliknutí do této nakreslené oblasti <strong>skutečně zobrazí / přepne křížek „X“</strong>, který v originální hře vůbec nešel vyvolat!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mnu_abc_fix.png" alt="Nový hitbox nakreslený přes text ABC v options.mnu pro opravu zobrazování křížku X ve hře">
+            <figcaption>Obr. 4 — Nový hitbox nakreslený přes text „ABC“: enkodér jej přiřadí do prvního volného slotu (0x318) a ve hře tím zprovozní klikací křížek „X“</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZÁLOŽKA NÁSTROJE, VLASTNOSTI & OBSAH GFX ===================== -->
+    <section id="tools-properties" data-sec>
+        <h2>Záložka Nástroje, Panel Vlastnosti &amp; Content Browser</h2>
+
+        <div class="ed-head blue"><strong>Záložka Nástroje (P_MnuToolsPanel)</strong><span>Automaticky se otevře v Edit Módu</span></div>
+        <p>
+            Při zapnutí režimu úprav (<kbd>Ctrl+E</kbd> / <kbd>Ctrl+N</kbd>) se pravý panel automaticky přepne na záložku
+            <strong>Nástroje</strong> (mimo režim úprav jsou všechny prvky v ní uzamčené).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mnu_tools.png" alt="Záložka Nástroje v MNU Editoru s výběrem nástroje, mřížkou a vazbou na herní logiku">
+            <figcaption>Obr. 5 — Záložka Nástroje: přepínač Výběr / Kreslení, nastavení velikosti mřížky (4–50 px), Vazba na herní logiku a tlačítko pro odebrání hitboxu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Sekce / Prvek</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>Aktivní nástroj</strong></td>
+                <td>Přepínač mezi <strong>Výběr a posun hitboxů</strong> a <strong>Vytvoření nového hitboxu myší</strong> (totéž co klávesa <kbd>Tab</kbd>).</td>
+            </tr>
+            <tr>
+                <td><strong>Mřížka</strong></td>
+                <td>Zaškrtávátka <strong>Zobrazit mřížku</strong>, <strong>Přichytávat k mřížce</strong> a posuvník <strong>Velikost mřížky (px)</strong> v rozsahu <code>4 – 50 px</code> (výchozí <code>10 px</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Vazba na herní logiku</strong></td>
+                <td>
+                    Aktivní při výběru hitboxu. Umožňuje jakýkoliv hitbox (včetně nově nakresleného) přemapovat na jednu z <strong>11 pevných herních funkcí</strong>:
+                    <em>Hudba [- / + / Posuvník]</em>, <em>Zvuk [- / + / Posuvník]</em>, <em>Dabing [- / + / Posuvník]</em>,
+                    <em>Potvrdit (Y)</em>, <em>Zavřít (X)</em> — nebo jej ponechat jako <strong>Vlastní hitbox / Žádná (Custom)</strong> (slot od <code>0x318</code>).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Odebrat vybraný hitbox</strong></td>
+                <td>Smaže aktuálně vybraný hitbox (aktivní v režimu výběru; totéž co <kbd>Del</kbd>).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid) &amp; Obsah GFX</strong><span>Přesné souřadnice a viditelnost vrstev</span></div>
+        <p>
+            Panel <strong>Vlastnosti</strong> přehledně dělí všechny aktivní hitboxy do tří kategorií:
+            <strong>Známé Prvky (Options)</strong>, <strong>Vlastní Prvky</strong> a <strong>Neznámé Prvky (Raw Scan)</strong>
+            (ty jsou ve výchozím stavu skryté, aby nezacláněly — zobrazíte je zaškrtnutím <em>Zobrazit hitbox</em>).
+            U každého hitboxu lze přímo přepsat <strong>Název / Typ</strong>, přesné souřadnice <strong><code>X1, Y1, X2, Y2</code></strong>
+            i jeho viditelnost na plátně. Spodní lišta <strong>Obsah gfx</strong> zobrazuje náhledy všech snímků ze zdrojového <code>.gfx</code> menu.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mnu_properties.png" alt="Panel Vlastnosti v MNU Editoru s rozdělením prvků a souřadnicemi X1, Y1, X2, Y2">
+            <figcaption>Obr. 6 — Panel Vlastnosti: počet slotů v souboru, kategorie Známé / Vlastní / Neznámé prvky a přímá editace souřadnic X1–Y2 a viditelnosti</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav (nástroj Výběr a posun)</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Zapnout režim kreslení nového hitboxu (další stisk režim úprav vypne)</td></tr>
+            <tr><td><kbd>Tab</kbd> <em>(v Edit Módu)</em></td><td>Rychlé přepínání mezi nástrojem <strong>Výběr</strong> a <strong>Kreslení nového hitboxu</strong></td></tr>
+            <tr><td><kbd>Ctrl+T</kbd> / <kbd>Esc</kbd></td><td><em>(V Edit Módu)</em> Zapnout / vypnout <strong>Volnou transformaci (Free Transform)</strong></td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td><em>(V Edit Módu)</em> Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> <em>(vybraný hitbox)</em></td><td>Posun o <code>1 px</code> (se <kbd>Shift</kbd> o <code>10 px</code>; při <em>Snap</em> o krok mřížky; <kbd>Alt</kbd> vypne <em>Snap</em>)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>Přímá změna šířky / výšky (<code>X2 / Y2</code>) vybraného hitboxu</td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td>Smazat vybraný hitbox (uvolní jeho slot při uložení)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat <code>.mnu</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.mnu</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery na plátně (Pan)</td></tr>
+            <tr><td><strong>Free Transform úchyt + <kbd>Shift</kbd> / <kbd>Alt</kbd></strong></td><td><kbd>Shift</kbd> = zachovat poměr stran; <kbd>Alt</kbd> = symetrické škálování od středu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.MNU) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.mnu</code></h2>
+        <p>
+            <code>MnuEncoder</code> pracuje nedestruktivně na kopii původního souboru (zachovává přesnou velikost i okolní řídicí data):
+            nejprve vynuluje (<code>0x00</code>) všechny smazané sloty, poté zapíše souřadnice všech aktivních hitboxů a nově nakresleným
+            hitboxům (dočasné ID <code>&gt;= 9000</code>) automaticky přidělí první prázdný 16bajtový slot v oficiální oblasti
+            <strong><code>0x318 – 0x4E8</code></strong>. Vše se uloží do <code>Edit/Edited/...</code> a do databázové tabulky <code>MnuModifications</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x00 .. 0x0D</code></td><td>14 B</td><td><code>char[14]</code></td><td>Signatura hlavičky souboru <code>.mnu</code>.</td></tr>
+            <tr><td><code>0x0E .. 0x4D</code></td><td>64 B</td><td><code>char[64]</code></td><td>Relativní cesta ke zdrojovému grafickému souboru <code>.gfx</code> pozadí menu.</td></tr>
+            <tr><td><code>0x4E .. 0x8D</code></td><td>64 B</td><td><code>char[64]</code></td><td>Název souvisejícího archivu <code>.res</code>.</td></tr>
+            <tr>
+                <td><strong>Známé sloty (Options)</strong><br><small><code>0x268 .. 0x317</code></small></td>
+                <td><strong>11 × 16 B</strong></td>
+                <td><code>int32[4]</code> / slot</td>
+                <td>
+                    Pevná pozice jednotlivých prvků nastavení (<code>X1, Y1, X2, Y2</code>):<br>
+                    <code>0x268</code> Hudba [-], <code>0x278</code> Hudba [+], <code>0x288</code> Hudba (Posuvník),
+                    <code>0x298</code> Zvuk [-], <code>0x2A8</code> Zvuk [+], <code>0x2B8</code> Zvuk (Posuvník),
+                    <code>0x2C8</code> Dabing [-], <code>0x2D8</code> Dabing [+], <code>0x2E8</code> Dabing (Posuvník),
+                    <code>0x2F8</code> Potvrdit (Y), <code>0x308</code> Zavřít (X).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Volné / Vlastní sloty</strong><br><small><code>0x318 .. 0x4E7</code></small></td>
+                <td><strong>29 × 16 B</strong></td>
+                <td><code>int32[4]</code> / slot</td>
+                <td>
+                    Další sloty v 40slotové tabulce (<code>X1, Y1, X2, Y2</code>). Dekodér automaticky filtruje neplatný paměťový odpad mimo <code>800 × 600 px</code>.
+                    První volný slot <code>0x318</code> ve hře aktivuje přepínač/křížek „X“ (oprava tlačítka „ABC“).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) reaguje herní menu přesně podle upravených hitboxů:
+            můžete přemístit nebo zvětšit posuvníky hlasitosti a tlačítka po vlastní úpravě grafiky <code>.gfx</code>,
+            prohodit jejich funkce pomocí <em>Vazby na herní logiku</em>, případně nakreslením nového hitboxu přes text
+            <strong>„ABC“</strong> zprovoznit chybějící klikací přepínač křížku „X“ v originálním nastavení hry.
+        </p>
+    </section>
+
+</body>
+</html>

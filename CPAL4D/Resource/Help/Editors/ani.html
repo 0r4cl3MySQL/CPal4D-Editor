@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - ANI Editor (Animace)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .dot-sample {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>ANI Editor (Sekvenční animace — <code>.ani</code>)</h1>
+        <p>Přehrávač a editor snímkových animací — časová osa klíčových snímků, úprava jednotlivých i všech kroků najednou (Single &amp; Bulk Edit), časování a Z-Order</p>
+        <div class="badge-row">
+            <span class="badge blue">Časová osa &amp; Přehrávání</span>
+            <span class="badge green">Single &amp; Bulk Edit dialog</span>
+            <span class="badge amber">Content Browser (.gfx)</span>
+            <span class="badge purple">CHNK binární bloky</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Časová osa</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava snímků (Single &amp; Bulk)</a>
+        <a href="#cb-properties">Content Browser &amp; Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.ani)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ČASOVÁ OSA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.ani</code> &amp; Jak funguje plátno a časová osa</h2>
+        <p>
+            Soubor <code>.ani</code> (<em>CP Anim 2.1</em>) definuje <strong>sekvenční 2D animaci</strong> složenou ze snímků načtených
+            ze zdrojového grafického balíku <code>.gfx</code>. Pro každý krok animace určuje, <strong>který snímek z <code>.gfx</code></strong>
+            se zobrazí, <strong>jak dlouho potrvá</strong> (v milisekundách), <strong>na jakém pivotu <code>[X, Y]</code></strong> se vykreslí
+            a jakou má hloubkovou prioritu (<strong><code>Z-Order</code></strong>). Soubor může obsahovat také odkaz na doprovodný zvukový efekt.
+        </p>
+        <p>
+            Plátno zobrazuje hranice místnosti, aktuální vykreslený snímek (včetně jeho interního <code>OffsetX / OffsetY</code> z <code>.gfx</code>)
+            a ve spodní části obsahuje <strong>interaktivní časovou osu klíčových snímků</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ani_main.png" alt="Hlavní okno ANI Editoru s náhledem snímku, červeným pivotem a spodní časovou osou">
+            <figcaption>Obr. 1 — ANI Editor: vykreslený snímek s červeným pivotem, spodní časová osa s klíčovými body, ukazatelem přehrávání a živým stavovým řádkem</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda plátna &amp; časové osy</strong><span>Orientace v animaci</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně / ose</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #ff3232;"></span><strong>Červený přerušovaný rámeček</strong></td>
+                <td>Hranice scény (výchozí <code>800 × 600 px</code>, automaticky se rozšíří podle rozměrů a pozic snímků).</td>
+            </tr>
+            <tr>
+                <td><span class="dot-sample" style="background:#ff3232;"></span><strong>Červený bod na plátně</strong></td>
+                <td>Kotevní bod (<strong>Pivot <code>[X, Y]</code></strong>) aktuálního kroku. Výsledná pozice obrázku je <code>[X + OffsetX, Y + OffsetY]</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="dot-sample" style="background:#32c864;"></span><strong>Zelené body na časové ose</strong></td>
+                <td>Jednotlivé kroky (klíčové snímky) animace. Kliknutím nebo tažením po časové ose na jakýkoliv krok okamžitě přeskočíte (přehrávání se samo pozastaví).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #00c8ff;"></span><strong>Tyrkysový rámeček na ose</strong></td>
+                <td>Aktuálně <strong>vybraný krok</strong> připravený k úpravě (Single Edit, Property Grid) nebo smazání (<kbd>Del</kbd>).</td>
+            </tr>
+            <tr>
+                <td><span class="dot-sample" style="background:#ffc800;"></span><strong>Žlutá tečka pod krokem</strong></td>
+                <td>Označuje snímek, který byl v aktuální relaci <strong>upraven nebo nově přidán</strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px solid #ffffff;"></span><strong>Bílá svislá čára (Playhead)</strong></td>
+                <td>Aktuální přehrávaný krok animace. Nad osou se zobrazuje živý popis: <code>Krok | GFX Snímek | Pivot + Offset → Vykresleno | Z | ms</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta ANI Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/ani_toolbar.png" alt="Nástrojová lišta ANI Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta ANI Editoru (přehrát, pauza, přidat/smazat snímek, Single Edit, Bulk Edit, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <div class="callout file">
+            <div class="callout-title">Uzamčení úprav během přehrávání</div>
+            Zatímco animace běží (<strong>Přehrát</strong>), jsou všechna editační tlačítka, mazání, obnova i ukládání dočasně zašedlá.
+            Jakmile přehrávání pozastavíte (<kbd>Mezerník</kbd> nebo <strong>Pauza</strong>), všechny nástroje se okamžitě odemknou.
+        </div>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát animaci</strong></td><td><kbd>Mezerník</kbd></td><td>Spustí smyčkové přehrávání animace podle časování jednotlivých kroků (nebo podle globálního přepisu v Property Gridu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pause.svg" alt=""></td><td><strong>Pozastavit animaci</strong></td><td><kbd>Mezerník</kbd></td><td>Pozastaví přehrávání na aktuálním kroku a vybere jej na časové ose pro další úpravy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_frame.svg" alt=""></td><td><strong>Přidat snímek</strong></td><td><kbd>Ctrl+N</kbd></td><td>Vloží nový krok hned za aktuálně vybraný snímek (zkopíruje jeho GFX index, pozici, Z-Order i trvání) a vybere jej.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/remove_frame.svg" alt=""></td><td><strong>Smazat snímek</strong></td><td><kbd>Del</kbd></td><td>Odstraní aktuálně vybraný krok z časové osy (poslední zbývající snímek v animaci nelze smazat).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit_frames.svg" alt=""></td><td><strong>Úprava snímku (Single Edit)</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře dialog pro přesnou úpravu <strong>jediného vybraného snímku</strong> (absolutní hodnoty).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/bulk_edit_frames.svg" alt=""></td><td><strong>Hromadné úpravy (Bulk Edit)</strong></td><td><kbd>Ctrl+Shift+E</kbd></td><td>Otevře dialog pro hromadnou úpravu <strong>všech snímků v animaci najednou</strong> (relativní posuny i absolutní přepis).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.ani</code> z <code>Edit/Edited/</code> a vyčistí záznam v databázi.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přepočítá počet <code>CHNK</code> bloků a zapíše výsledný <code>.ani</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.ani</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA SNÍMKŮ (SINGLE & BULK EDIT) ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava jednoho snímku (Single Edit) &amp; Hromadné úpravy (Bulk Edit)</h2>
+        <p>
+            Kromě rychlých úprav přímo v panelu <strong>Vlastnosti</strong> nabízí ANI Editor dva specializované režimy
+            stejného dialogového okna — <strong>Úprava snímku</strong> (<kbd>Ctrl+E</kbd>) a <strong>Hromadné úpravy</strong> (<kbd>Ctrl+Shift+E</kbd>).
+            Každou změnu potvrzenou tlačítkem <strong>Upravit</strong> lze kdykoliv vrátit přes globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <div class="ed-head green"><strong>1. Úprava jednoho snímku — Single Edit (<kbd>Ctrl+E</kbd>)</strong><span>Absolutní hodnoty vybraného kroku</span></div>
+        <p>
+            Nejprve pozastavte přehrávání a kliknutím na časovou osu (nebo šipkami <kbd>←</kbd> / <kbd>→</kbd>) vyberte konkrétní krok.
+            Po stisku <kbd>Ctrl+E</kbd> se otevře dialog předvyplněný přesnými hodnotami tohoto snímku se všemi 5 poli zaškrtnutými.
+            Upravíte libovolné parametry (např. přiřadíte jiný obrázek z <code>.gfx</code>, prodloužíte pauzu na daném kroku nebo doladíte pivot <code>X / Y</code>)
+            a potvrdíte tlačítkem <strong>Upravit</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ani_single_edit.png" alt="Dialog Úprava snímku (Single Edit) v ANI Editoru">
+            <figcaption>Obr. 3 — Dialog Single Edit (Ctrl+E): přímá úprava absolutních hodnot (GFX index, trvání v ms, pozice X/Y a Z-Order) pro jeden vybraný krok</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>2. Hromadné úpravy všech snímků — Bulk Edit (<kbd>Ctrl+Shift+E</kbd>)</strong><span>Posuny i hromadný přepis celé sekvence</span></div>
+        <p>
+            Pokud potřebujete <strong>posunout celou animaci o 20 pixelů doprava</strong>, zrychlit všechny snímky najednou na <code>60 ms</code>
+            nebo změnit Z-Order celé sekvence, stiskněte <kbd>Ctrl+Shift+E</kbd>. V hromadném režimu jsou všechna zaškrtávátka
+            <strong>ve výchozím stavu vypnutá</strong> — zaškrtněte pouze ty parametry, které skutečně chcete hromadně změnit!
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ani_bulk_edit.png" alt="Dialog Hromadné úpravy všech snímků (Bulk Edit) v ANI Editoru">
+            <figcaption>Obr. 4 — Dialog Bulk Edit (Ctrl+Shift+E): zaškrtávátka určují, které parametry se aplikují na všechny snímky v animaci najednou</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">Rozdíl mezi relativním posunem a absolutním přepisem v Bulk Editu!</div>
+            V režimu <strong>Hromadné úpravy</strong> se 3 pole chovají jako <strong>relativní posun (přičtení/odečtení)</strong> a 2 pole jako <strong>absolutní přepis</strong>:
+        </div>
+
+        <table>
+            <tr>
+                <th style="width:26%;">Pole v dialogu</th>
+                <th style="width:20%;">Rozsah</th>
+                <th style="width:27%;">Chování v Single Edit (<kbd>Ctrl+E</kbd>)</th>
+                <th style="width:27%;">Chování v Bulk Edit (<kbd>Ctrl+Shift+E</kbd>)</th>
+            </tr>
+            <tr>
+                <td><strong>GFX Index</strong></td>
+                <td><code>-1000 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví přesný index obrázku z <code>.gfx</code> (min. <code>0</code>).</td>
+                <td><strong>Relativní (<code>Posunout GFX ID o</code>):</strong> Přičte nebo odečte hodnotu od indexu každého snímku (oříznuto na <code>&gt;= 0</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Délka sekvence (ms)</strong></td>
+                <td><code>1 .. 60000 ms</code></td>
+                <td><strong>Absolutní:</strong> Nastaví délku zobrazení vybraného kroku.</td>
+                <td><strong>Absolutní:</strong> Nastaví stejné trvání (ms) všem snímkům v celé animaci.</td>
+            </tr>
+            <tr>
+                <td><strong>Pozice (X)</strong></td>
+                <td><code>-9999 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví přesnou X souřadnici pivotu.</td>
+                <td><strong>Relativní (<code>Posunout X o</code>):</strong> Posune všechny snímky vodorovně o zadaný počet pixelů.</td>
+            </tr>
+            <tr>
+                <td><strong>Pozice (Y)</strong></td>
+                <td><code>-9999 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví přesnou Y souřadnici pivotu.</td>
+                <td><strong>Relativní (<code>Posunout Y o</code>):</strong> Posune všechny snímky svisle o zadaný počet pixelů.</td>
+            </tr>
+            <tr>
+                <td><strong>Z-Order snímku</strong></td>
+                <td><code>-1000 .. 9999</code></td>
+                <td><strong>Absolutní:</strong> Nastaví Z-Order vybraného kroku.</td>
+                <td><strong>Absolutní:</strong> Nastaví stejný Z-Order všem snímkům v celé animaci.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CONTENT BROWSER & VLASTNOSTI ===================== -->
+    <section id="cb-properties" data-sec>
+        <h2>Content Browser (Obsah GFX) &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head blue"><strong>Content Browser (Obsah GFX)</strong><span>Náhledy 128 × 128 px ze zdrojového .gfx</span></div>
+        <p>
+            Spodní lišta <strong>Obsah gfx</strong> automaticky načte všechny dostupné obrázky ze zdrojového souboru <code>.gfx</code>
+            uvedeného v <code>CHNK 0</code>. Každá miniatura zobrazuje svůj index a interní offset ve formátu
+            <code>Snímek [N] (+OffsetX,+OffsetY)</code>.
+            <strong>Kliknutím na miniaturu</strong> v Content Browseru se animace pozastaví a časová osa okamžitě skočí na první krok,
+            který tento GFX obrázek používá.
+        </p>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Živá synchronizace &amp; přímá editace</span></div>
+        <p>
+            ANI Editor nepoužívá samostatnou záložku Nástroje — všechny metadata, živý stav aktuálního kroku i přímá editace
+            jednotlivých parametrů jsou přehledně soustředěny v pravém panelu <strong>Vlastnosti</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/ani_properties.png" alt="Panel Vlastnosti v ANI Editoru s globálním přepisem rychlosti a vlastnostmi aktivního snímku">
+            <figcaption>Obr. 5 — Panel Vlastnosti: hlavička a závislosti .ani, dočasný globální přepis rychlosti přehrávání a editovatelné parametry aktivního snímku</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti Animace (.ani)</strong></td>
+                <td>Pouze pro čtení: název souboru, hlavička (<code>CP anim 2.1</code>), celkový počet <code>CHNK</code> bloků, cesta ke zdrojovému <code>.gfx</code> a archivu, doprovodný zvukový efekt (<code>CHNK 4</code>), počet kroků (<code>CHNK 2</code>) a původní délka kroku (<code>CHNK 7</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Přehrávání (Globální Override) → Aktivní délka přehrávání (ms)</strong></td>
+                <td><strong>Pouze pro náhled v editoru!</strong> Dočasně přepíše rychlost přehrávání všech kroků (např. pro zpomalenou kontrolu animace) <strong>bez zásahu do uložených dat</strong>. Pro trvalou změnu rychlosti ve hře použijte <strong>Bulk Edit</strong> (<kbd>Ctrl+Shift+E</kbd>) nebo pole <em>Trvání snímku CHNK 7</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>Vlastnosti aktivního snímku (Live / Edit)</strong></td>
+                <td>Během přehrávání se živě aktualizuje; při úpravě lze přímo měnit <strong>Obrázek (GFX Snímek)</strong>, <strong>Trvání snímku CHNK 7 (ms)</strong>, <strong>Pivot X (+0x04)</strong>, <strong>Pivot Y (+0x08)</strong> a <strong>Z-Order (+0x0C)</strong>. Spodní řádky (<em>Krok sekvence</em>, <em>GFX Offset</em> a finální <em>Vykresleno [X, Y]</em>) jsou informativní.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Spustit / pozastavit přehrávání animace (Play / Pause)</td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td><em>(Při pauze)</em> Krokování animace o 1 snímek zpět / vpřed</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td><em>(Při pauze)</em> Přidat (duplikovat) nový snímek za aktuálně vybraný krok</td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td><em>(Při pauze)</em> Smazat vybraný snímek z časové osy</td></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td><em>(Při pauze)</em> Otevřít dialog <strong>Úprava snímku (Single Edit)</strong></td></tr>
+            <tr><td><kbd>Ctrl+Shift+E</kbd></td><td><em>(Při pauze)</em> Otevřít dialog <strong>Hromadné úpravy (Bulk Edit)</strong></td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td><em>(Při pauze)</em> Uložit a zakódovat <code>.ani</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td><em>(Při pauze)</em> Obnovit originální <code>.ani</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun pohledu na plátně (Pan)</td></tr>
+            <tr><td><strong>Levý klik / Tažení na časové ose</strong></td><td>Okamžitý přesun (Scrubbing) na konkrétní krok animace (automaticky pozastaví přehrávání)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.ANI) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.ani</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zachová <code>AniEncoder</code> beze změny všechny původní zdrojové bloky
+            (<code>CHNK 0</code> s cestou ke grafice, <code>CHNK 4</code> se zvukem i další neznámé bloky),
+            dynamicky vloží časovací bloky <code>CHNK 7</code> vždy při změně délky kroku, zapíše všechny snímky <code>CHNK 2</code>
+            a aktualizuje celkový počet bloků v hlavičce. Výsledný soubor se uloží do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Část / Chunk</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Hlavička souboru</strong><br><small><code>0x00 .. 0x17</code></small></td><td>24 B</td><td><code>char[16]</code> + <code>int32[2]</code></td><td>Signatura <code>"CP anim 2.1\n\n\0\0\0"</code> (16 B), celkový počet <code>CHNK</code> bloků (<code>+0x10</code>) a <code>headerFlags</code> (<code>+0x14</code>).</td></tr>
+            <tr>
+                <td><strong><code>CHNK 0</code></strong><br><small>Zdroj grafiky</small></td>
+                <td>8 B + <strong>132 B</strong> (<code>0x84</code>)</td>
+                <td><code>char[64] × 2</code> + <code>int32</code></td>
+                <td>Interní cesta ke zdrojovému <code>.gfx</code> (64 B), název archivu (64 B, např. <code>cdromek.res</code>) a příznaky <code>gfxFlags</code> (4 B). Zachovává se 1:1.</td>
+            </tr>
+            <tr>
+                <td><strong><code>CHNK 4</code></strong><br><small>Zvukový efekt</small></td>
+                <td>8 B + <strong>148 B</strong> (<code>0x94</code>)</td>
+                <td><code>char[64] × 2</code> + 20 B</td>
+                <td>Volitelná cesta ke zvukovému efektu (64 B), název zvukového archivu (64 B) a doplňkové parametry (20 B). Zachovává se 1:1.</td>
+            </tr>
+            <tr>
+                <td><strong><code>CHNK 7</code></strong> <em>(nebo <code>1</code>)</em><br><small>Časování</small></td>
+                <td>8 B + <strong>4 B</strong></td>
+                <td><code>int32</code></td>
+                <td>Aktivní délka zobrazení následujících snímků v milisekundách (výchozí <code>40 ms</code>). Enkodér jej zapisuje vždy, když se délka kroku liší od předchozího.</td>
+            </tr>
+            <tr>
+                <td><strong><code>CHNK 2</code></strong><br><small>Snímek animace</small></td>
+                <td>8 B + <strong>16 B</strong> (<code>0x10</code>)</td>
+                <td><code>int32[4]</code></td>
+                <td>
+                    <code>+0x00</code> <code>frameIndex</code> (index obrázku v <code>.gfx</code>);<br>
+                    <code>+0x04</code> <code>x</code> (X souřadnice pivotu);<br>
+                    <code>+0x08</code> <code>y</code> (Y souřadnice pivotu);<br>
+                    <code>+0x0C</code> <code>zOrder</code> (hloubková priorita vykreslení, typicky <code>10</code>).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) přehrává hra novou sekvenci přímo ve scéně:
+            můžete zrychlit nebo zpomalit průběh animace, přidat či odebrat snímky, přeuspořádat pořadí obrázků z <code>.gfx</code>,
+            posunout celou animaci na jinou pozici v místnosti nebo změnit její překryv s postavami pomocí <code>Z-Order</code>.
+        </p>
+    </section>
+
+</body>
+</html>

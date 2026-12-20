@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Historie úprav (Undo / Redo)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Historie úprav — Undo / Redo &amp; Cestování časem</h1>
+        <p>Globální zásobník historie (<code>GlobalHistory</code>) v pravém panelu <strong>Historie</strong> — zaznamenává každý krok provedený v editorech formátů i miniher, umožňuje okamžitě skákat na libovolný stav dvojklikem (včetně <code>[ Počáteční stav ]</code>) a filtrovat záznamy podle aktivního modulu</p>
+        <div class="badge-row">
+            <span class="badge blue">Přepnutí záložky: F11</span>
+            <span class="badge green">Krok zpět / vpřed: Ctrl+Z / Ctrl+Y</span>
+            <span class="badge amber">Dvojklik = okamžitý skok v čase</span>
+            <span class="badge purple">Automatický filtr podle modulu</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Jak Historie funguje &amp; Kdy se maže</a>
+        <a href="#columns-states">Sloupce tabulky &amp; Barevné stavy</a>
+        <a href="#time-travel">Cestování časem &amp; Větvení historie</a>
+        <a href="#module-filter">Filtr historie podle modulu</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+    </div>
+
+    <!-- ===================== JAK HISTORIE FUNGUJE ===================== -->
+    <section id="overview" data-sec>
+        <h2>Jak Historie funguje &amp; Co všechno sleduje</h2>
+        <p>
+            Záložka <strong>Historie</strong> v pravém panelu (zobrazuje se po otevření projektu) sleduje
+            <strong>každý váš krok a úpravu v aktivním editoru</strong> — od malování pixelů v GFX, posunu vrstvy
+            v SPR/LAY, editace polygonů v PTH/CBX/FLT až po změny levelů, textů, medailí či ikon v editorech miniher.
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">Důležité: Historie je pouze v operační paměti (RAM)!</div>
+            <ul>
+                <li><strong>Životnost záznamů:</strong> Historie sleduje všechny kroky v editoru pouze po dobu práce na aktuálním souboru — <strong>při přepnutí na jiný soubor, při obnovení originálu (<em>Revert</em>) nebo po zavření aplikace se historie vymaže</strong>.</li>
+                <li><strong>Uložení (<kbd>Ctrl+S</kbd>) historii nemaže:</strong> Soubor můžete kdykoliv průběžně uložit a stále se vracet zpět před uložení.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/history_panel.png" alt="Pravý panel Historie v CPal4D Editoru se sloupci Stav, Modul, Akce a spodním filtrem historie">
+            <figcaption>Obr. 1 — Záložka Historie: přehled kroků včetně [ Počáteční stav ], aktivního řádku (-&gt;), vrácených kroků (X) a spodního filtru modulů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SLOUPCE & STAVY ===================== -->
+    <section id="columns-states" data-sec>
+        <h2>Sloupce tabulky &amp; Význam barevného označení</h2>
+        <p>
+            Seznam <strong>Historie</strong> je rozdělen do 3 sloupců (<strong>Stav</strong>, <strong>Modul</strong>,
+            <strong>Akce</strong>) a na prvním řádku vždy obsahuje virtuální položku <strong><code>[ Počáteční stav ]</code></strong>,
+            která představuje stav souboru před první úpravou:
+        </p>
+
+        <table>
+            <tr><th style="width:18%;">Stav</th><th style="width:22%;">Barva &amp; Písmo</th><th>Význam</th></tr>
+            <tr><td><strong><code>-&gt;</code></strong></td><td><strong>Zelená (tučně)</strong></td><td><strong>Aktuální stav</strong> — přesně tento stav je právě zobrazen na plátně editoru. Seznam se na něj automaticky posouvá.</td></tr>
+            <tr><td><em>(prázdné)</em></td><td>Světle šedá</td><td><strong>Minulost (provedené kroky)</strong> — kroky před aktuálním stavem, na které se můžete vrátit (Undo).</td></tr>
+            <tr><td><strong><code>X</code></strong></td><td>Tmavě šedá</td><td><strong>Budoucnost (vrácené kroky)</strong> — kroky vrácené pomocí <kbd>Ctrl+Z</kbd>, které lze znovu obnovit pomocí <kbd>Ctrl+Y</kbd> nebo dvojklikem.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CESTOVÁNÍ ČASEM & VĚTVENÍ ===================== -->
+    <section id="time-travel" data-sec>
+        <h2>Cestování časem (Dvojklik) &amp; Větvení historie</h2>
+        <ul>
+            <li><strong>Okamžitý skok na libovolný krok:</strong> <strong>Dvojklikem</strong> na jakýkoliv řádek v seznamu (do minulosti i do budoucnosti) skočí editor rovnou na vybraný stav bez nutnosti opakovaně mačkat <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>.</li>
+            <li><strong>Návrat úplně na začátek:</strong> Dvojklikem na <strong><code>[ Počáteční stav ]</code></strong> vrátíte všechny provedené kroky jedním kliknutím.</li>
+            <li><strong>Přepsání budoucnosti (Větvení):</strong> Pokud se vrátíte o několik kroků zpět (kroky pod vámi jsou označeny <code>X</code>) a provedete <strong>novou úpravu</strong>, všechny zašedlé budoucí kroky (<code>X</code>) se zahodí a od aktuálního místa začíná nová větev historie.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== FILTR HISTORIE ===================== -->
+    <section id="module-filter" data-sec>
+        <h2>Filtr historie podle modulu</h2>
+        <p>
+            Ve spodní části panelu se nachází rozbalovací seznam <strong>Filtr historie</strong>:
+        </p>
+        <ul>
+            <li><strong>Automatické přepínání:</strong> Jakmile ve stromu projektu otevřete soubor (např. <code>.gfx</code> nebo <code>.rom</code>), filtr se automaticky nastaví na odpovídající modul (např. <code>GFX Editor</code>, <code>ROM Editor</code>).</li>
+            <li><strong>Všechny moduly:</strong> Výběrem položky <strong><code>Všechny moduly</code></strong> zobrazíte kompletní chronologický přehled všech kroků napříč všemi použitými editory.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Ovládání</th><th>Akce</th></tr>
+            <tr><td><kbd>F11</kbd></td><td>Rychlé přepnutí na záložku <strong>Historie</strong> (druhý stisk vrátí zpět na předchozí záložku <em>Vlastnosti</em> / <em>Nástroje</em>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <img class="tb-icon" src="../../icons/undo.svg" alt=""></td><td><strong>Krok zpět (Undo)</strong> — vrátí poslední provedenou akci</td></tr>
+            <tr><td><kbd>Ctrl+Y</kbd> / <img class="tb-icon" src="../../icons/redo.svg" alt=""></td><td><strong>Krok vpřed (Redo)</strong> — znovu provede vrácenou akci (<code>X</code>)</td></tr>
+            <tr><td><strong>Dvojklik na řádek</strong></td><td>Okamžitý skok na vybraný bod v historii (včetně <code>[ Počáteční stav ]</code>)</td></tr>
+        </table>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - DEF Editor (Lip-Sync &amp; Animace úst)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .node-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>DEF Editor (Animace úst &amp; Lip-Sync — <code>.def</code>)</h1>
+        <p>Vizuální Blueprint editor mluvení postav (<code>CP mouthfile 1.0</code>) — mapování 5 emocí a 7 hlásek (<code>P M B A E I O</code>) na konkrétní snímky animací <code>.pa</code> / <code>.ani</code> s živým náhledem grafiky</p>
+        <div class="badge-row">
+            <span class="badge blue">Blueprint Node Graph</span>
+            <span class="badge green">5 Emoce × 7 Hlásek (PMBAEIO)</span>
+            <span class="badge amber">Dialog Přidat / Upravit + Náhled GFX</span>
+            <span class="badge purple">208-Byte záznam postavy</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Blueprint graf</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#dialog">Dialog Přidat / Upravit záznam</a>
+        <a href="#phonemes">Hlásky (PMBAEIO) &amp; Náhledy</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.def)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & BLUEPRINT GRAF ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.def</code> &amp; Jak funguje Blueprint graf</h2>
+        <p>
+            Soubor <code>.def</code> (<em>CP Mouthfile 1.0</em>) řídí <strong>synchronizaci pohybu úst s dabingem (Lip-Sync)</strong>.
+            Pro každou postavu nebo mluvící animaci propojuje zdrojový soubor animace (<code>.pa</code> nebo <code>.ani</code>)
+            s maticí <strong>5 emocí × 7 základních hlásek (<code>P, M, B, A, E, I, O</code>)</strong>.
+            Když postava ve hře mluví, engine analyzuje zvuk a podle tabulky v <code>.def</code> přepíná jednotlivé snímky úst.
+        </p>
+        <p>
+            Okno editoru je rozděleno na <strong>levý seznam definic</strong> (cesty ke všem animacím v souboru) a
+            <strong>pravý Blueprint Node Graph</strong>, který vizuálně rozkreslí všechny emoce a hlásky vybrané postavy.
+            U jakéhokoliv uzlu hlásky můžete kliknout na šipku v pravém horním rohu (<code>▸ / ▾</code>) a <strong>rozbalit jej</strong> —
+            editor automaticky načte odpovídající <code>.pa</code> / <code>.ani</code> i jeho <code>.gfx</code> a vykreslí skutečný obrázek snímku přímo uvnitř uzlu.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/def_main.png" alt="Hlavní okno DEF Editoru se seznamem postav vlevo a Blueprint grafem emocí a hlásek vpravo">
+            <figcaption>Obr. 1 — DEF Editor: levý seznam animací a pravý Blueprint Node Graph propojující Postavu → 5 Emoce → 7 Hlásek (s možností rozbalit náhled GFX) → Výstupní soubor</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda uzlů v Blueprint grafu</strong><span>Struktura zleva doprava</span></div>
+        <table>
+            <tr><th style="width:28%;">Typ uzlu</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="node-badge" style="background:#2864c8;"></span><strong>POSTAVA (Modrý)</strong></td>
+                <td>Kořenový uzel vybraného záznamu — zobrazuje relativní cestu k cílovému souboru animace (<code>.pa</code> nebo <code>.ani</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#c86400;"></span><strong>Emoce (Oranžový)</strong></td>
+                <td>5 pevných kategorií výrazu tváře: <strong>Normální (0)</strong>, <strong>Veselý (1)</strong>, <strong>Naštvaný (2)</strong>, <strong>Překvapený (3)</strong> a <strong>Smutný (4)</strong>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#009650;"></span><strong>Hláska P / M / B / A / E / I / O (Zelený)</strong></td>
+                <td>Konkrétní pozice úst pro danou emoci. Zobrazuje index snímku (<code>Snímek: N</code> nebo <code>Žádný (255)</code>) a tlačítkem <code>▸ / ▾</code> rozbalí živý náhled grafiky z <code>.gfx</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#962828;"></span><strong>VÝSTUPNÍ SOUBOR (Červený)</strong></td>
+                <td>Koncový uzel zobrazující typ navázané animace (<code>.PA (2D Sprite)</code> nebo <code>.ANI (3D Animace)</code>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta DEF Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/def_toolbar.png" alt="Nástrojová lišta DEF Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta DEF Editoru (upravit záznam, přidat záznam, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Upravit DEF záznam</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře editační dialog pro vybranou postavu ze seznamu (pokud je v grafu vybrán konkrétní uzel emoce či hlásky, dialog skočí rovnou na něj).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_def.svg" alt=""></td><td><strong>Přidat nový DEF záznam</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vytvoření zcela nového lip-sync záznamu postavy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže všechny úpravy z databáze i upravený <code>.def</code> z <code>Edit/Edited/</code> a načte originální soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží všechny záznamy do SQLite databáze a zakóduje fyzický <code>.def</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.def</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DIALOG PŘIDAT / UPRAVIT ZÁZNAM ===================== -->
+    <section id="dialog" data-sec>
+        <h2>Dialog Přidat / Upravit záznam v <code>.def</code> (<kbd>Ctrl+N</kbd> / <kbd>Ctrl+E</kbd>)</h2>
+        <p>
+            Hlavní pracovní dialog slouží jak pro <strong>úpravu existující postavy</strong> (<kbd>Ctrl+E</kbd>), tak pro
+            <strong>přidání zcela nové definice</strong> (<kbd>Ctrl+N</kbd>). Je rozdělen do tří logických sekcí:
+            <strong>Soubor</strong>, <strong>Emoce (5 záložek × 7 hlásek)</strong> a <strong>Ostatní (pomocné nástroje)</strong>.
+            Každou potvrzenou úpravu lze kdykoliv vrátit přes globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Chytré přednastavení při úpravě z grafu (<kbd>Ctrl+E</kbd>)</div>
+            Pokud v Blueprint grafu nejprve kliknete na konkrétní uzel <strong>Emoce</strong> nebo <strong>Hlásky</strong>
+            a pak stisknete <kbd>Ctrl+E</kbd>, dialog se automaticky otevře přímo na odpovídající záložce emoce
+            a rovnou označí číselné pole dané hlásky pro okamžité přepsání.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/def_dialog_main.png" alt="Dialog Přidat / Upravit záznam v DEF Editoru se sekcemi Soubor, Emoce a Ostatní">
+            <figcaption>Obr. 3 — Dialog Upravit / Přidat záznam v .def: nastavení zdrojové animace s ověřením, 5 záložek emocí se 7 hláskami a pomocná tlačítka Vyplnit / Kopírovat</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>1. Sekce „Soubor“ — Výběr animace &amp; Ověření GFX</strong><span>První krok při přidávání nebo změně cesty</span></div>
+        <table>
+            <tr><th style="width:28%;">Ovládací prvek</th><th>Přesná funkce</th></tr>
+            <tr>
+                <td><strong>Cesta k souboru</strong></td>
+                <td>Textové pole pro ruční zadání relativní cesty k souboru animace (např. <code>postavy\bobik\mluv.pa</code>). Aktivní, když je vypnuté zaškrtávátko <em>Použít existující</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>Použít existující + Seznam</strong></td>
+                <td>Po zaškrtnutí zamkne textové pole a odemkne rozbalovací seznam animací, které se v <code>.def</code> už vyskytují (nejprve vyfiltrované podle zvoleného typu souboru, pod čarou <code>--- VŠECHNY SOUBORY ---</code> pak kompletní seznam).</td>
+            </tr>
+            <tr>
+                <td><strong>Typ souboru</strong></td>
+                <td>Přepíná mezi <strong><code>.pa (2D Sprite)</code></strong> (hodnota <code>0</code>) a <strong><code>.ani (3D Animace)</code></strong> (hodnota <code>1</code>). Změna zároveň přefiltruje seznam existujících souborů.</td>
+            </tr>
+            <tr>
+                <td><strong>Tlačítko <code>Načíst/Ověřit</code></strong></td>
+                <td>
+                    <strong>Klíčový krok před nastavováním hlásek!</strong> Editor vyhledá zadaný <code>.pa</code> nebo <code>.ani</code> soubor
+                    (přednostně v <code>Edit/Edited/</code>, poté v <code>Exported-cdromek.res/</code>), dekóduje z něj seznam snímků a načte
+                    navázaný <code>.gfx</code> balík do paměti. Tím:
+                    <ul>
+                        <li>automaticky nastaví přesný maximální rozsah (<code>0 .. maxFrames</code>) u všech 35 číselníků hlásek;</li>
+                        <li>zpřístupní funkční tlačítka <strong>Náhled „X“ GFX</strong> pro každou hlásku;</li>
+                        <li>pokud soubor nebo jeho <code>.gfx</code> neexistuje, zobrazí přesnou chybovou hlášku s hledanou cestou.</li>
+                    </ul>
+                    <em>(Při úpravě existujícího záznamu přes <kbd>Ctrl+E</kbd> se cache načte z plátna automaticky; tlačítko použijte hlavně při přidání nové postavy nebo po změně cesty.)</em>
+                </td>
+            </tr>
+        </table>
+
+        <div class="ed-head green"><strong>2. Sekce „Emoce“ — Záložky &amp; Přepínač <code>Žádná emoce</code></strong><span>5 výrazů tváře</span></div>
+        <p>
+            Sekce obsahuje 5 samostatných záložek: <strong>Normální</strong>, <strong>Veselý</strong>, <strong>Naštvaný</strong>,
+            <strong>Překvapený</strong> a <strong>Smutný</strong>. V pravém horním rohu každé záložky se nachází zaškrtávátko
+            <strong><code>Žádná emoce</code></strong>:
+        </p>
+        <ul>
+            <li><strong>Zaškrtnuto (výchozí u nových / nepoužitých emocí):</strong> Všech 7 číselníků i tlačítek náhledu na dané záložce je uzamčeno a do souboru <code>.def</code> se pro všech 7 hlásek této emoce zapíše hodnota <strong><code>255</code> (<code>0xFF</code> = prázdná / nepoužitá emoce)</strong>.</li>
+            <li><strong>Odškrtnuto:</strong> Odemkne všech 7 řádků hlásek, abyste pro každou z nich mohli nastavit konkrétní index snímku a zkontrolovat jej tlačítkem náhledu.</li>
+        </ul>
+
+        <div class="ed-head amber"><strong>3. Sekce „Ostatní“ — Rychlé pomocné nástroje</strong><span>Úspora času při vyplňování</span></div>
+        <table>
+            <tr><th style="width:32%;">Tlačítko</th><th>Co přesně udělá</th></tr>
+            <tr>
+                <td><strong>Vyplnit postupně (1, 2, 3...) → <code>Vyplnit</code></strong></td>
+                <td>Na <strong>aktuálně otevřené záložce emoce</strong> automaticky odškrtne <em>Žádná emoce</em>, odemkne všech 7 řádků a vyplní je postupnou řadou indexů <strong><code>0, 1, 2, 3, 4, 5, 6</code></strong> (od hlásky P po O). Ideální, pokud má animace ústa seřazená přesně v pořadí <code>PMBAEIO</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Kopírovat z Normální emoce → <code>Kopírovat</code></strong></td>
+                <td>Zkopíruje stav <em>Žádná emoce</em> i všech 7 nastavených indexů snímků z <strong>první záložky (Normální)</strong> do <strong>aktuálně otevřené záložky</strong> (Veselý / Naštvaný / Překvapený / Smutný). Na první záložce zobrazí informační upozornění.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== HLÁSKY & NÁHLEDY ===================== -->
+    <section id="phonemes" data-sec>
+        <h2>Hlásky (<code>PMBAEIO</code>) &amp; Náhled snímků z <code>.gfx</code></h2>
+        <p>
+            Každá aktivní emoce definuje přesně <strong>7 tvarů úst</strong> v pevném pořadí hlavičky <code>PMBAEIO</code>.
+            Číslo v poli vedle hlásky je <strong>index snímku uvnitř cílového <code>.pa</code> / <code>.ani</code></strong>
+            (editor jej automaticky přemapuje na příslušný obrázek v <code>.gfx</code>):
+        </p>
+
+        <table>
+            <tr><th style="width:12%;">Index</th><th style="width:28%;">Hláska v dialogu</th><th>Typický tvar úst</th></tr>
+            <tr><td><strong><code>0</code></strong></td><td><strong>Hláska P (zavřený)</strong></td><td>Ústa zavřená (klidový stav, hlásky P, B, M v sevření).</td></tr>
+            <tr><td><strong><code>1</code></strong></td><td><strong>Hláska M (lehce otevřený)</strong></td><td>Mírně pootevřená ústa pro přechody a jemné souhlásky.</td></tr>
+            <tr><td><strong><code>2</code></strong></td><td><strong>Hláska B (středně otevřený)</strong></td><td>Střední otevření úst při běžné artikulaci.</td></tr>
+            <tr><td><strong><code>3</code></strong></td><td><strong>Hláska A (otevřený)</strong></td><td>Široce otevřená ústa (samohláska A).</td></tr>
+            <tr><td><strong><code>4</code></strong></td><td><strong>Hláska E (široký)</strong></td><td>Roztažené koutky úst do šířky (samohláska E).</td></tr>
+            <tr><td><strong><code>5</code></strong></td><td><strong>Hláska I (úzký)</strong></td><td>Úzká štěrbina / úsměvná artikulace (samohláska I).</td></tr>
+            <tr><td><strong><code>6</code></strong></td><td><strong>Hláska O (kulatý)</strong></td><td>Zaoblená ústa do kroužku (samohlásky O, U).</td></tr>
+        </table>
+
+        <p>
+            Vedle každé hlásky je tlačítko <strong><code>Náhled "X" GFX</code></strong>. Po kliknutí se otevře samostatné náhledové okno
+            (zvětšené <code>2×</code> bez rozmazání, max. <code>600 × 600 px</code>), jehož titulek přesně ukazuje mapování
+            <strong><code>PA/ANI Snímek: X → GFX Snímek: Y</code></strong> — okamžitě tak ověříte, že jste přiřadili správný obrázek úst.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/def_dialog_preview.png" alt="Okno náhledu snímku GFX spuštěné z dialogu DEF Editoru">
+            <figcaption>Obr. 4 — Okno náhledu GFX (tlačítko Náhled „X“ GFX): zvětšený 2× náhled vybraného snímku s přesným mapováním PA/ANI → GFX</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            DEF Editor nepoužívá samostatnou záložku Nástroje — kromě editačního dialogu (<kbd>Ctrl+E</kbd>) můžete základní údaje
+            postavy i index vybrané hlásky rychle upravovat přímo v pravém panelu <strong>Vlastnosti</strong> (včetně podpory Undo/Redo).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/def_properties.png" alt="Panel Vlastnosti v DEF Editoru s cestou k animaci, typem souboru a vybranou hláskou">
+            <figcaption>Obr. 5 — Panel Vlastnosti: souhrn souboru, editovatelná cesta a typ animace a (při kliknutí na zelený uzel) přímý index snímku vybrané hlásky</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti DEF</strong></td>
+                <td>Zdrojový soubor a celkový počet definic postav v souboru (pouze pro čtení).</td>
+            </tr>
+            <tr>
+                <td><strong>Základní nastavení postavy</strong></td>
+                <td>Přímo editovatelná <strong>Cesta k animaci</strong> a <strong>Typ souboru</strong> (<code>.pa</code> / <code>.ani</code>) pro aktuálně vybranou postavu v levém seznamu.</td>
+            </tr>
+            <tr>
+                <td><strong>Vybraná Hláska [X] - Emoce: Y</strong></td>
+                <td>Zobrazí se automaticky, když v Blueprint grafu kliknete na libovolný zelený uzel hlásky. Umožňuje okamžitě přepsat <strong>Index snímku (<code>0–255</code>)</strong> bez nutnosti otevírat celý dialog (<code>255</code> = prázdný snímek).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít dialog <strong>Upravit DEF záznam</strong> pro vybranou postavu (skočí na vybranou emoci/hlásku)</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Přidat nový záznam do .def</strong></td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> <em>(v grafu)</em></td><td>Posun vybraného uzlu v Blueprint grafu o <code>5 px</code> (se <kbd>Shift</kbd> o <code>20 px</code>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) — podporuje úpravy v dialogu, Property Gridu i posuny uzlů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit všechny definice do DB a zakódovat <code>.def</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.def</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong> <em>(v grafu)</em></td><td>Přiblížení / oddálení Blueprint grafu (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery v grafu (Pan)</td></tr>
+            <tr><td><strong>Levý klik na šipku <code>▸ / ▾</code> na uzlu hlásky</strong></td><td>Rozbalit / sbalit živý náhled <code>.gfx</code> obrázku přímo v uzlu</td></tr>
+            <tr><td><strong>Levý klik + Tažení na uzlu</strong></td><td>Přesun vybraného uzlu v grafu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.DEF) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.def</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor kompletní sadu záznamů do projektové databáze (tabulka <code>DefModifications</code>
+            včetně binárního BLOBu matice <code>5 × 7</code>) a <code>DefEncoder</code> vygeneruje výsledný binární soubor
+            do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset / Část</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Hlavička souboru</strong><br><small><code>0x00 .. 0x2F</code></small></td>
+                <td><strong>48 B</strong></td>
+                <td><code>char[48]</code></td>
+                <td>
+                    <code>0x00 .. 0x12</code> (19 B): signatura <code>"CP mouthfile 1.0\n\n\0"</code>;<br>
+                    <code>0x13 .. 0x1A</code> (8 B): mapa hlásek <code>"PMBAEIO\0"</code>;<br>
+                    <code>0x1B .. 0x2F</code> (21 B): nulový padding hlavičky.
+                </td>
+            </tr>
+            <tr><td><code>0x30 .. 0x33</code></td><td>4 B</td><td><code>uint32</code></td><td>Celkový počet definic postav (<code>entryCount</code>).</td></tr>
+            <tr>
+                <td><strong>Záznam postavy</strong> (<code>× N</code>)<br><small>od offsetu <code>0x34</code></small></td>
+                <td><strong>208 B</strong> / postavu</td>
+                <td><code>struct</code></td>
+                <td>
+                    <code>+0x00</code> (4 B, <code>uint32</code>) <code>fileType</code> (<code>0</code> = <code>.pa</code>, <code>1</code> = <code>.ani</code>);<br>
+                    <code>+0x04</code> (64 B, <code>char[64]</code>) <code>filename</code> (relativní cesta k animaci, zakončena <code>\0</code>);<br>
+                    <code>+0x44</code> (<strong>140 B</strong> = <code>5 × 28 B</code>) matice emocí: 5 bloků (<em>Normální, Veselý, Naštvaný, Překvapený, Smutný</em>), kde každý blok tvoří <strong>7 bajtů</strong> indexů snímků pro <code>P, M, B, A, E, I, O</code> (<code>0xFF</code> = prázdný) + <strong>21 bajtů</strong> paddingu <code>0xFF</code>.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravené mapování hlásek a emocí při mluvení postav:
+            můžete opravit nesedící pohyby úst, zapojit vlastní nové emoce, přesměrovat postavu na jinou mluvící animaci
+            <code>.pa</code> / <code>.ani</code> nebo do hry zaregistrovat lip-sync pro zcela nově přidanou postavu.
+        </p>
+    </section>
+
+</body>
+</html>

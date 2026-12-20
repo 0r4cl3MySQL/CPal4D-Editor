@@ -1,0 +1,27 @@
+# CPal4D Game List (.cp4gl)
+# Format: [GAME_ROOT] followed by ISSUE=game1,game2,...
+
+[CDROMEK]
+6=blud
+14=family,flappy,gg,global,gratulace,mpexeso_normal,mpexeso_small,pexeso_normal,pexeso_small,puzzle,troom,troom_ex,xichty
+15=barvy,flappy,galao,kapky,mpexeso_normal,mpexeso_small,pex4l_normal,pex4l_small,puzzle,quixy,xichty,zoo,zoo_ex
+16=body,flappy,ksichty2,loco,math,omal,puzzle,school,school_ex
+17=adventure,astro,atomix_test,flappy,fruitveg,fruitveg_ex,pexeso3,pexeso3_o,pexeso3_o_small,pexeso3_small,props,puzzle
+18=adventure,flappy,ksichty3,omal,platfus,puzzle,quixy2,traffic,traffic_ex,verbs,xixit
+19=adventure,blud,flappy,house,pexeso5,pexeso5_small,poems,puzzle,table,table_ex,ugh
+20=adventure,astro,atomix,atomix_test,barvy,blud,body,bomber,family,flappy,fruitveg,fruitveg_ex,galao,galao2,house,kal,kapky,ksichty,ksichty2,ksichty3,laser,loco,math,mem01,mpexeso_normal,mpexeso_small,omal,pex4l_normal,pex4l_small,pexeso3,pexeso3_o,pexeso3_o_small,pexeso3_small,pexeso5,pexeso5_small,pexeso_normal,pexeso_small,platfus,poems,prof,props,puzzle,quixy,quixy2,school,school_ex,table,table_ex,traffic,traffic_ex,troom,troom_ex,ugh,verbs,xixit,zoo,zoo_ex
+21=adventure,astro,atomix,atomix_test,banditti,barvy,blud,body,bomber,bonus,books,books_ex,family,flappy,flappy1,flappy2,flappy3,fruitveg,fruitveg_ex,galao,galao2,house,kal,kapky,ksichty,ksichty2,ksichty3,laser,loco,math,mem01,mpexeso_normal,mpexeso_small,omal,pex4l_normal,pex4l_small,pexeso3,pexeso3_o,pexeso3_o_small,pexeso3_small,pexeso5,pexeso5_small,pexeso_normal,pexeso_small,pisar,platfus,poems,points,prof,props,puzzle,quixy,quixy2,school,school_ex,sokoban,table,table_ex,traffic,traffic_ex,troom,troom_ex,ugh,verbs,wear,wear_ex,xixit,zoo,zoo_ex
+22=adventure,astro,atomix,atomix_test,banditti,barvy,blud,body,bomber,books,books_ex,family,flappy,flappy1,flappy2,flappy3,fruitveg,fruitveg_ex,galao,galao2,house,kal,kapky,ksichty,ksichty2,ksichty3,laser,loco,math,mem01,months,months_ex,mpexeso_normal,mpexeso_small,omal,omal1,omal2,omal3,omal4,omal5,omal6,pacman,pex4l_normal,pex4l_small,pexeso3,pexeso3_o,pexeso3_o_small,pexeso3_small,pexeso5,pexeso5_small,pexeso_normal,pexeso_small,pisar,platfus,poems,prof,props,puzzle,quixy,quixy2,school,school_ex,sokoban,table,table_ex,traffic,traffic_ex,troom,troom_ex,ugh,verbs,verbs2,wear,wear_ex,xixit,zoo,zoo_ex
+24=adventure,animals,animals_ex,astro,banditti,barvy,blud,body,bomber,books,books_ex,domino,domino_ex,family,flappy,fruitveg,fruitveg_ex,galao,galao2,house,kal,kapky,ksichty,ksichty2,ksichty3,laser,loco,math,mem01,mpexeso_normal,mpexeso_small,omal,pex4l_normal,pex4l_small,pexeso3,pexeso3_o,pexeso3_o_small,pexeso3_small,pexeso5,pexeso5_small,pexeso6,pexeso6_small,pexeso_normal,pexeso_small,pisar,platfus,platfus2,poems,prof,props,puzzle,puzzle_2,quixy,quixy2,school,school_ex,sokoban,table,table_ex,traffic,traffic_ex,troom,troom_ex,ugh,verbs,wear,wear_ex,worm,xixit,zoo,zoo_ex
+26=adventure,flappy,pisk,pocasi,predlozky,puzzle,puzzle_2,puzzle_3d,spinda_2,xixit
+28=adventure,ark,atomix2,bomber2,flappy,hours,opposite,opposite_ex,pexeso7,pexeso7_o,pexeso7_o_small,pexeso7_small,poems2,puzzle,puzzle_2
+30=adventure,ark,atomix2,bomber2,flappy,hours,laser2,omal,opposite,opposite_ex,pexeso7,pexeso7_o,pexeso7_o_small,pexeso7_small,pisar2,poems2,puzzle,puzzle_2,quixy3,shops,shops_ex,town,xquest
+32=adventure,ark,atomix2,banditti,bomber2,bonus,calendar,flappy,food,food_ex,galao3,hours,mem02,opposite,opposite_ex,pexeso7,pexeso7_o,pexeso7_o_small,pexeso7_small,poems2,puzzle,puzzle_2,sokoban2,zemepis
+34=adventure,ark,astro,atomica,atomix2,bomber2,crafts,flappy,hours,ksichty4,opposite,opposite_ex,pacman2,pexeso7,pexeso7_o,pexeso7_o_small,pexeso7_small,pexeso8,pexeso8_small,pisk,platfus3,poems2,puzzle,puzzle_2,robots,robots_ex,zemepis2
+36=adventure,atomix3,kitchen,loco3,math2,puzzle,puzzle_2,puzzle_3d_2,sitter,sitter_ex,tapper,ugh3,xixit3
+38=adventure,ark2,dama2,laser3,nature1,nature1_ex,nature2,nature2_ex,pexeso9,poems3,puzzle,puzzle_2,worm2
+40=adventure,atomica2,bomber3,boulder,pisar3,puzzle,puzzle_2,sail1,sail2,sail2_ex,xquest2,zemepis3
+42=adventure,do1,do2,flappy,krizovka,ksichty5,omal,puzzle,puzzle_2,sokoban3,spinda_3
+
+[MINI4L]
+1=adv1,adv2,adv3,omal,pexeso,puzzle

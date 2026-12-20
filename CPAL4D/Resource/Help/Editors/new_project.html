@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Nový projekt &amp; Struktura složek</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .folder-tree {
+            font-family: "Consolas", monospace;
+            font-size: 12.5px;
+            line-height: 1.6;
+            background: #161616;
+            border: 1px solid var(--border);
+            border-left: 3px solid #d7ba7d;
+            border-radius: 3px;
+            padding: 12px 16px;
+            margin: 12px 0 16px;
+            white-space: pre;
+            overflow-x: auto;
+            color: #d4d4d4;
+        }
+
+            .folder-tree .dir {
+                color: #4ea1f3;
+                font-weight: 600;
+            }
+
+            .folder-tree .db {
+                color: #c586c0;
+                font-weight: 600;
+            }
+
+            .folder-tree .res {
+                color: #d7ba7d;
+            }
+
+            .folder-tree .note {
+                color: #8a8a8e;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Nový projekt &amp; Struktura složek</h1>
+        <p>Vytvoření projektu, automatická detekce hry, význam jednotlivých složek, databáze <code>.cp4db</code> a vazba na Nastavení</p>
+        <div class="badge-row">
+            <span class="badge blue">Nedestruktivní úpravy</span>
+            <span class="badge green">CD-Romek &amp; Strašidelný Hrad</span>
+            <span class="badge amber">SQLite databáze (.cp4db)</span>
+            <span class="badge purple">Automatické zálohy</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#dialog">Dialog Nový projekt</a>
+        <a href="#folders">Struktura složek</a>
+        <a href="#workflow">Rozbalení, Úpravy &amp; Balení</a>
+        <a href="#loading">Otevření &amp; Kontrola integrity</a>
+        <a href="#settings-link">Vazba na Nastavení</a>
+    </div>
+
+    <!-- ===================== DIALOG NOVÝ PROJEKT ===================== -->
+    <section id="dialog" data-sec>
+        <h2>Dialog Nový projekt (<kbd>Ctrl+N</kbd>)</h2>
+        <p>
+            Nový projekt vytvoříte přes menu <strong>Soubor → Nový projekt</strong>, tlačítkem na <a href="welcome.html">úvodní obrazovce</a>
+            nebo zkratkou <kbd>Ctrl+N</kbd>. Editor připraví izolované pracovní prostředí, takže originální instalace hry zůstane v bezpečí.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/new_project_dialog.png" alt="Dialog Nový projekt">
+            <figcaption>Obr. 1 — Dialog pro vytvoření nového projektu</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Pole v dialogu Nový projekt</strong><span>Konfigurace projektu</span></div>
+        <table>
+            <tr><th style="width:28%;">Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Název projektu</strong></td>
+                <td>Název podsložky a databázového souboru (<code>&lt;Název&gt;.cp4db</code>), který se vytvoří uvnitř zvolené složky projektu.</td>
+            </tr>
+            <tr>
+                <td><strong>Složka projektu</strong></td>
+                <td>Cílový adresář na disku, ve kterém editor vytvoří složku nového projektu (musí již existovat).</td>
+            </tr>
+            <tr>
+                <td><strong>Složka hry</strong></td>
+                <td>Složka s nainstalovanou hrou obsahující <code>cdromek.res</code> (nebo <code>mini4l.res</code>), <code>speech.res</code> a případné <code>patch*.res</code> a <code>videos/</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Číslo CD-Romku</strong></td>
+                <td>Identifikátor vydání (např. <code>22</code>, <code>42</code>). Ovlivňuje kompatibilitu při dekódování některých formátů (např. <code>.txf</code>) a při zpětném balení archivů.</td>
+            </tr>
+            <tr>
+                <td><strong>Rumunská distribuce</strong></td>
+                <td>Zaškrtněte pouze při úpravě rumunské verze hry (ukládá příznak distribuce RO/CZ do databáze projektu).</td>
+            </tr>
+        </table>
+
+        <div class="callout game">
+            <div class="callout-title">Automatická detekce hry a patchů</div>
+            Editor při vytváření projektu sám rozpozná typ hry podle přítomných archivů:
+            <ul style="margin-bottom:0;">
+                <li><strong>CD-Romek:</strong> <code>cdromek.res</code> + <code>cdromek.exe</code></li>
+                <li><strong>Strašidelný Hrad (Mini4L):</strong> <code>mini4l.res</code> + <code>mini4l.exe</code></li>
+                <li><strong>Patche &amp; Videa:</strong> Automaticky vyhledá a zkopíruje všechny soubory <code>patch*.res</code> (např. <code>patch01.res</code>) i celou složku <code>videos/</code>.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== STRUKTURA SLOŽEK ===================== -->
+    <section id="folders" data-sec>
+        <h2>Struktura složek projektu</h2>
+        <p>
+            Po kliknutí na <strong>Vytvořit</strong> založí CPal4D Editor následující adresářovou strukturu uvnitř <code>&lt;Složka projektu&gt;/&lt;Název projektu&gt;/</code>:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/new_project_folders.png" alt="Kořenová struktura složek projektu">
+            <figcaption>Obr. 2 — Složky vytvořené v adresáři projektu</figcaption>
+        </figure>
+
+        <div class="folder-tree">
+            <span class="dir">&lt;Název projektu&gt;/</span>
+            ├── <span class="db">&lt;Název projektu&gt;.cp4db</span>          <span class="note">← SQLite databáze projektu (nastavení, metadata, rozvržení grafů)</span>
+            ├── <span class="dir">BackUp/</span>                          <span class="note">← Čistá nedotčená záloha originálních souborů hry</span>
+            │   ├── <span class="res">cdromek.res</span> (nebo mini4l.res)
+            │   ├── <span class="res">speech.res</span>
+            │   ├── <span class="res">patch*.res</span>                   <span class="note">← Pokud hra obsahuje patch archivy</span>
+            │   └── <span class="dir">videos/</span>                      <span class="note">← Záloha originálních videí</span>
+            ├── <span class="dir">Edit/</span>                            <span class="note">← Aktivní pracovní složka editoru</span>
+            │   ├── <span class="res">cdromek.res</span> / <span class="res">speech.res</span> / <span class="res">patch*.res</span>
+            │   ├── <span class="dir">Exported-cdromek.res/</span>        <span class="note">← Rozbalený originální herní archiv (NEMĚNÍ SE)</span>
+            │   ├── <span class="dir">Exported-speech.res/</span>         <span class="note">← Rozbalený originální zvukový archiv (NEMĚNÍ SE)</span>
+            │   ├── <span class="dir">Exported-patch*.res/</span>         <span class="note">← Rozbalené patch archivy (NEMĚNÍ SE)</span>
+            │   ├── <span class="dir">Videos/</span>                      <span class="note">← Pracovní kopie herních videí</span>
+            │   └── <span class="dir">Edited/</span>                      <span class="note">← VEŠKERÉ vaše uložené úpravy a naimportované soubory</span>
+            └── <span class="dir">Final/</span>                           <span class="note">← Výstupní složka pro zabalené .res archivy</span>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/new_project_edit_tree.png" alt="Obsah složky Edit">
+            <figcaption>Obr. 3 — Rozdělení složky Edit na neměnné originály (Exported-*) a vaše změny (Edited)</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Význam jednotlivých složek a databáze</strong><span>Detailní popis</span></div>
+        <table>
+            <tr><th style="width:26%;">Položka</th><th>Co obsahuje a k čemu slouží</th></tr>
+            <tr>
+                <td><code>*.cp4db</code></td>
+                <td>
+                    <strong>SQLite databáze projektu.</strong> Uchovává konfiguraci projektu, seznam rozbalených souborů pro kontrolu integrity,
+                    naposledy otevřený soubor, vybraná pozadí v ROM, vlastní názvy spritů, rozvržení uzlů v TLK, uložené úpravy všech editorů
+                    a binární zálohy nově naimportovaných zvuků (aby na nich fungoval <em>Revert</em>).
+                </td>
+            </tr>
+            <tr>
+                <td><code>BackUp/</code></td>
+                <td>
+                    Bezpečnostní kopie původních archivů a videí z okamžiku vytvoření projektu. Editor do této složky po vytvoření projektu již nezapisuje.
+                </td>
+            </tr>
+            <tr>
+                <td><code>Edit/Exported-*/</code></td>
+                <td>
+                    Rozbalená originální data z příslušných <code>.res</code> archivů. Slouží jako neměnná reference — při úpravách se nikdy nepřepisují.
+                </td>
+            </tr>
+            <tr>
+                <td><code>Edit/Edited/</code></td>
+                <td>
+                    <strong>Vrstva vašich změn.</strong> Při každém uložení (<kbd>Ctrl+S</kbd>) se upravený soubor zapíše sem při zachování relativní cesty
+                    (bez prefixu <code>Exported-*.res</code>). Sem se ukládají i nově naimportované zvuky a upravená videa (<code>Edit/Edited/videos/</code>).
+                </td>
+            </tr>
+            <tr>
+                <td><code>Final/</code></td>
+                <td>
+                    Výsledné zabalené <code>.res</code> soubory připravené k nasazení do hry nebo k distribuci vašeho modu.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ROZBALENÍ, ÚPRAVY & BALENÍ ===================== -->
+    <section id="workflow" data-sec>
+        <h2>Co se děje při rozbalení, úpravách a balení</h2>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <strong>Rozbalení archivů (<kbd>Ctrl+Shift+O</kbd> / <kbd>Ctrl+Alt+O</kbd> / <kbd>Ctrl+Alt+Shift+O</kbd>)</strong>
+                    Obsah vybraného <code>.res</code> se extrahuje do odpovídající složky <code>Edit/Exported-*.res/</code> a každý soubor se zapíše do tabulky
+                    <code>ExportedFiles</code> v databázi <code>.cp4db</code>. Poté se okamžitě obnoví strom projektu vlevo.
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <strong>Uložení úprav (<kbd>Ctrl+S</kbd>) &amp; Obnova (<kbd>Ctrl+Alt+R</kbd>)</strong>
+                    Uložení zapíše upravený soubor do <code>Edit/Edited/</code> a synchronizuje metadata do <code>.cp4db</code>.
+                    <strong>Revert</strong> (<kbd>Ctrl+Alt+R</kbd>) vymaže záznam z databáze a vrátí čistý originál ze složky <code>Exported-*</code> (u importovaného audia z BLOB zálohy v DB).
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    <strong>Zabalení do <code>Final/</code> (<kbd>Ctrl+Shift+E</kbd> / <kbd>Ctrl+Alt+E</kbd> / <kbd>Ctrl+Alt+Shift+E</kbd>)</strong>
+                    Balící nástroj (<code>ResPacker</code>) vezme originální archiv z <code>Edit/</code>, přepíše v něm pouze soubory přítomné v <code>Edit/Edited/</code>
+                    a výsledek uloží do <code>Final/</code>.
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                    <strong>Zabalit, nakopírovat a spustit hru (<kbd>F4</kbd> / <kbd>F5</kbd>)</strong>
+                    Zabalí všechny archivy do <code>Final/</code>, v adresáři hry vytvoří zálohu <code>.bak</code> (pokud ještě neexistuje),
+                    zkopíruje zabalené <code>.res</code> i upravená videa z <code>Edit/Edited/videos/</code> do složky hry a při <kbd>F5</kbd> hru spustí.
+                </div>
+            </div>
+        </div>
+
+        <div class="ed-head cyan"><strong>Priorita načítání souborů v editoru</strong><span>ResolveGameFile</span></div>
+        <p style="margin-top:6px;">
+            Když editor nebo hra hledá soubor (např. <code>minihry/minihry.ini</code>), kontroluje složky přesně v tomto pořadí:
+        </p>
+        <ol>
+            <li><code>Edit/Edited/</code> — <strong>nejvyšší priorita</strong> (vaše uložené změny).</li>
+            <li><code>Edit/Exported-patch*.res/</code> — patch archivy od nejvyššího čísla dolů (např. <code>patch02.res</code> má přednost před <code>patch01.res</code>).</li>
+            <li><code>Edit/Exported-cdromek.res/</code> (nebo <code>Exported-mini4l.res/</code>) — hlavní herní archiv.</li>
+            <li><code>Edit/Exported-speech.res/</code> — zvukový archiv (záložní fallback).</li>
+        </ol>
+
+        <div class="callout file">
+            <div class="callout-title">Upozornění na přepsání souboru v patchi</div>
+            Pokud ve stromu kliknete na soubor v hlavním archivu, který má novější verzi v <code>patch*.res</code>, editor vás na to sám upozorní
+            a nabídne okamžité přepnutí na verzi z patche.
+        </div>
+    </section>
+
+    <!-- ===================== OTEVŘENÍ & KONTROLA INTEGRITY ===================== -->
+    <section id="loading" data-sec>
+        <h2>Otevření projektu, kontrola integrity &amp; starší projekty</h2>
+        <div class="grid-2">
+            <div class="card stripe-blue">
+                <h2 style="margin-top:0;">Ověření integrity při načtení</h2>
+                <p style="margin:0;">
+                    Při každém otevření projektu (<kbd>Ctrl+O</kbd> nebo z <a href="welcome.html#recents">Posledních projektů</a>)
+                    editor zkontroluje všechny záznamy v <code>ExportedFiles</code>. Pokud některý rozbalený soubor na disku chybí,
+                    zobrazí varování s přesným počtem chybějících souborů.
+                </p>
+            </div>
+            <div class="card stripe-green">
+                <h2 style="margin-top:0;">Automatická migrace &amp; poslední soubor</h2>
+                <p style="margin:0;">
+                    Starším projektům bez uložené cesty ke hře, čísla CD-Romku nebo složky <code>Videos/</code> nabídne editor automatické doplnění.
+                    Po načtení se editor rovnou vrátí na <strong>naposledy otevřený soubor</strong> ve stromu projektu.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== VAZBA NA NASTAVENÍ ===================== -->
+    <section id="settings-link" data-sec>
+        <h2>Vazba na Nastavení editoru (<kbd>Ctrl+,</kbd>)</h2>
+        <p>
+            Chování projektů při vytváření, spouštění aplikace i při balení archivů přímo ovlivňují tři záložky v dialogu
+            <a href="settings.html"><strong>Nastavení aplikace</strong></a>:
+        </p>
+
+        <div class="ed-head"><strong>1. Obecné — Poslední projekt &amp; Auto-vyplnění čísla CD-Romku</strong><a href="settings.html#obecne">Nastavení → Obecné →</a></div>
+        <figure class="figure">
+            <img src="../Img/new_project_settings_1.png" alt="Nastavení — Obecné (Chování)">
+            <figcaption>Obr. 4 — Záložka Obecné: automatické otevření posledního projektu a rozpoznání čísla CD-Romku</figcaption>
+        </figure>
+        <table>
+            <tr><th style="width:36%;">Volba v Nastavení</th><th>Vliv na projekt</th></tr>
+            <tr>
+                <td><strong>Zapamatovat poslední otevřený projekt</strong></td>
+                <td>Při zapnutí editor po startu automaticky otevře naposledy načtený projekt místo úvodní obrazovky.</td>
+            </tr>
+            <tr>
+                <td><strong>Automaticky vyplnit číslo CD-Romku</strong></td>
+                <td>Při výběru složky hry v dialogu <em>Nový projekt</em> automaticky přečte číslo z názvu složky (např. <code>CDROMEK22</code> → <code>22</code>) a při zaškrtnutí rumunské distribuce jej přepočítá na RO vydání.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head green"><strong>2. Ukládání — Auto-Save před balením</strong><a href="settings.html#ukladani">Nastavení → Ukládání →</a></div>
+        <figure class="figure">
+            <img src="../Img/new_project_settings_2.png" alt="Nastavení — Ukládání (Auto-Save)">
+            <figcaption>Obr. 5 — Záložka Ukládání: automatické uložení rozpracovaných změn při F4 a F5</figcaption>
+        </figure>
+        <table>
+            <tr><th style="width:36%;">Volba v Nastavení</th><th>Vliv na projekt</th></tr>
+            <tr>
+                <td><strong>Automaticky uložit a zkopírovat (<kbd>F4</kbd>)</strong></td>
+                <td>Před zabalením a kopírováním archivů do složky hry tiše uloží všechny neuložené změny v aktivním editoru.</td>
+            </tr>
+            <tr>
+                <td><strong>Automaticky uložit, zkopírovat a spustit (<kbd>F5</kbd>)</strong></td>
+                <td>Před zabalením, kopírováním a spuštěním hry automaticky uloží aktivní editor, aby se úpravy vždy projevily ve hře.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head amber"><strong>3. Cesty — Výchozí složky pro Nový projekt</strong><a href="settings.html#cesty">Nastavení → Cesty →</a></div>
+        <figure class="figure">
+            <img src="../Img/new_project_settings_3.png" alt="Nastavení — Cesty (Výchozí složky)">
+            <figcaption>Obr. 6 — Záložka Cesty: předvyplnění složky projektů a složky her v dialogu Nový projekt</figcaption>
+        </figure>
+        <table>
+            <tr><th style="width:36%;">Volba v Nastavení</th><th>Vliv na projekt</th></tr>
+            <tr>
+                <td><strong>Výchozí složka projektů</strong></td>
+                <td>Automaticky se předvyplní do pole <em>Složka projektu</em> při vytváření nového projektu (pokud je prázdná, použije se naposledy zvolená složka).</td>
+            </tr>
+            <tr>
+                <td><strong>Výchozí složka her</strong></td>
+                <td>Automaticky se předvyplní do pole <em>Složka hry</em> (a při zapnutém auto-vyplnění rovnou rozpozná číslo CD-Romku).</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+</html>

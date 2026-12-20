@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - GFX Editor (Grafika &amp; Sprity)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>GFX Editor (Rastrová grafika &amp; Snímky — <code>.gfx</code>)</h1>
+        <p>Plnohodnotný vrstvový grafický editor (mini-Photoshop) pro prohlížení, kreslení, retušování, transformaci a rekompilaci grafických archivů <code>.gfx</code></p>
+        <div class="badge-row">
+            <span class="badge blue">10 grafických nástrojů</span>
+            <span class="badge green">Vrstvy &amp; Masky výběru</span>
+            <span class="badge amber">Zlib/Deflate rekompilace</span>
+            <span class="badge purple">Import / Export PNG</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#layers">Vrstvy, Paleta &amp; Mřížka</a>
+        <a href="#tools">Nástroje &amp; Panel nastavení</a>
+        <a href="#cb">Content Browser &amp; PNG</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.gfx)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.gfx</code> &amp; Plátno GFX Editoru</h2>
+        <p>
+            Soubor <code>.gfx</code> (<em>Graphics Data</em>) je kontejnerový grafický archiv enginu CPal2D.
+            Obsahuje jeden nebo více rastrových snímků (<em>framů</em>), přičemž každý snímek má vlastní rozměry, barevnou hloubku
+            (16-bit RGB555, 24-bit RGB888 nebo 32-bit RGBA8888), volitelnou alfa masku průhlednosti a kotevní posun
+            <code>OffsetX / OffsetY</code> (pivot bod pro zarovnání v animacích a scénách).
+        </p>
+        <p>
+            Plátno GFX Editoru zobrazuje vybraný snímek nad šachovnicí průhlednosti s dynamickými pravítky v pixelech,
+            volitelnou pixelovou i běžnou mřížkou a spodním stavovým pruhem s živými informacemi o rozměru, offsetu,
+            aktuální lupě (10 % – 3200 %) a přesných <code>RGBA</code> hodnotách pixelu pod kurzorem.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/gfx_main.png" alt="Hlavní okno GFX Editoru s vrstvami, pravítky a nástroji">
+            <figcaption>Obr. 1 — GFX Editor: pracovní plátno s pravítky, vrstvami, paletou barev a spodním Content Browserem</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta GFX Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/gfx_toolbar.png" alt="Nástrojová lišta GFX Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta GFX Editoru (režim úprav, vrstvy, výběry, kreslení, retuše, mřížky a uložení)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav GFX — odemkne všechny nástroje na liště, panel <strong>Nástroje</strong> a vrstvy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr / Posun (Select)</strong></td><td><kbd>V</kbd></td><td>Posouvá aktivní vrstvu, automaticky vybírá vrstvu kliknutím a s klávesou <kbd>Alt</kbd> posouvá kotevní Offset snímku.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Nové plátno (Snímek)</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog rozměrů a přidá na konec <code>.gfx</code> archivu nový prázdný průhledný snímek.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/new_layer.svg" alt=""></td><td><strong>Nová vrstva</strong></td><td><kbd>Ctrl+Shift+N</kbd></td><td>Vytvoří novou průhlednou vrstvu nad aktuálně vybranou vrstvou.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete_layer.svg" alt=""></td><td><strong>Smazat vrstvu</strong></td><td><kbd>Del</kbd></td><td>Smaže vybranou vrstvu (pokud není uzamčená nebo poslední na plátně; při aktivním výběru klávesa <kbd>Del</kbd> maže vybrané pixely).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélníkový / Elipsový výběr</strong></td><td><kbd>M</kbd></td><td>Vytváří masku výběru (<em>Marching Ants</em>) pro ořez kreslení, mazání nebo kopírování (<kbd>Ctrl+C</kbd>/<kbd>Ctrl+V</kbd>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/free_transform.svg" alt=""></td><td><strong>Volná transformace</strong></td><td><kbd>Ctrl+T</kbd></td><td>Škálování, rotace, zkosení (<em>Skew</em>) a posun aktivní vrstvy s živým náhledem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/magic_wand.svg" alt=""></td><td><strong>Kouzelná hůlka</strong></td><td><kbd>W</kbd></td><td>Vybere oblast podobných barev podle nastavené tolerance (sousedící pixely nebo celá vrstva).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec (Brush)</strong></td><td><kbd>B</kbd></td><td>Kreslení primární barvou s volbou tvaru, velikosti, tvrdosti (<em>feathering</em>) a krytí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma (Eraser)</strong></td><td><kbd>E</kbd></td><td>Plynulé nebo tvrdé gumování alfa kanálu do průhlednosti.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/healing_brush.svg" alt=""></td><td><strong>Retušovací štětec</strong></td><td><kbd>J</kbd></td><td>Bodová retuš (<em>Spot Healing</em>) nebo retuš se zdrojovým bodem (<kbd>Alt+Klik</kbd>) s barevným splynutím okrajů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/clone_stamp.svg" alt=""></td><td><strong>Klonovací razítko</strong></td><td><kbd>S</kbd></td><td>Přesné kopírování textury z vybraného zdrojového bodu (<kbd>Alt+Klik</kbd>) na jiné místo vrstvy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko (EyeDropper)</strong></td><td><kbd>I</kbd></td><td>Nabere barvu ze všech viditelných vrstev (bod 1×1, průměr 3×3 nebo 5×5) a zobrazí porovnávací prstenec.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Flood Fill)</strong></td><td><kbd>G</kbd></td><td>Vyplní souvislou oblast nebo všechny podobné pixely primární barvou podle tolerance.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pixel_grid.svg" alt=""></td><td><strong>Pixelová mřížka</strong></td><td><kbd>Ctrl+Alt+G</kbd></td><td>Zobrazí jemnou mřížku jednotlivých pixelů (viditelná při přiblížení 400 % a více).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rulers.svg" alt=""></td><td><strong>Pravítka</strong></td><td><kbd>Ctrl+R</kbd></td><td>Zobrazí / skryje horní a levé pravítko v pixelech s linkou pozice kurzoru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zobrazí / skryje běžnou konstrukční mřížku (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání posunu vrstev k násobkům velikosti mřížky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.gfx</code> z <code>Edit/Edited/</code> a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Sloučí vrstvy aktivního snímku a překompiluje celý <code>.gfx</code> archiv do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.gfx</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+
+        <div class="ed-head blue"><strong>Dialog „Nové plátno“ (<kbd>Ctrl+N</kbd>)</strong><span>Přidání prázdného snímku</span></div>
+        <p>
+            Kliknutím na tlačítko <strong>Nové plátno</strong> (nebo zkratkou <kbd>Ctrl+N</kbd> v režimu úprav) se otevře dialog
+            pro zadání <strong>Šířky (px)</strong> a <strong>Výšky (px)</strong> v rozsahu <code>1 – 8192 px</code>.
+            Hodnoty jsou předvyplněny podle rozměru aktuálně zobrazeného snímku (případně <code>800×600</code>).
+            Po kliknutí na <strong>Vytvořit</strong> editor přidá na konec <code>.gfx</code> archivu nový zcela průhledný snímek
+            (<code>Offset 0, 0</code>, 24-bit + alfa maska), přepne na něj a zaznamená krok do historie (<kbd>Ctrl+Z</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/gfx_new_file.png" alt="Dialog Nové plátno pro přidání nového snímku do GFX">
+            <figcaption>Obr. 3 — Dialog Nové plátno (Ctrl+N): zadání rozměrů nového průhledného snímku v pixelech</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVY, PALETA & MŘÍŽKA ===================== -->
+    <section id="layers" data-sec>
+        <h2>Správa vrstev, Barevná paleta &amp; Mřížka</h2>
+        <p>
+            Pravý panel <strong>Nástroje</strong> je rozdělen do čtyř stálých sekcí: <strong>Vrstvy</strong>, dynamické
+            <strong>Nastavení nástroje</strong>, <strong>Barevná paleta</strong> a <strong>Mřížka</strong>.
+            Při otevření snímku se jeho původní obsah automaticky načte jako spodní vrstva <strong>Pozadí</strong> (ve výchozím stavu
+            uzamčená, proti nechtěnému posunu). Při přepnutí na jiný snímek nebo při uložení (<kbd>Ctrl+S</kbd>) editor všechny viditelné
+            vrstvy sloučí zpět do finálního snímku.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/gfx_layers_color.png" alt="Panel Vrstvy, Barevná paleta a Mřížka v GFX Editoru">
+            <figcaption>Obr. 4 — Pravý panel Nástroje: seznam vrstev, dynamické nastavení nástroje, RGB/HEX paleta barev a mřížka</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Ovládání panelu Vrstvy</strong><span>Plná podpora historie</span></div>
+        <ul>
+            <li><strong>Viditelnost (Checkbox):</strong> Zaškrtnutím / odškrtnutím u vrstvy ji okamžitě zobrazíte nebo skryjete.</li>
+            <li><strong>Zámek vrstvy (Dvojklik):</strong> Dvojklikem na název vrstvy ji zamknete nebo odemknete. Zamčenou vrstvu nelze posouvat, mazat, slučovat ani na ni kreslit.</li>
+            <li><strong>Změna pořadí:</strong> Tlačítky <strong>Posun: ▲ / ▼</strong> nebo přímým <strong>tažením myší (Drag &amp; Drop)</strong> v seznamu vrstev s modrou vodicí linkou.</li>
+            <li><strong>Duplikovat vrstvu (<kbd>Ctrl+J</kbd>):</strong> Vytvoří odemčenou kopii vybrané vrstvy (nebo více vybraných vrstev).</li>
+            <li><strong>Sloučit (<kbd>Ctrl+Shift+E</kbd>):</strong> Vyberte 2 a více odemčených vrstev (<kbd>Ctrl</kbd> nebo <kbd>Shift</kbd> + klik) a klikněte na <strong>Sloučit</strong> — sloučí je do jedné vrstvy.</li>
+            <li><strong>Přidat / Smazat:</strong> Přidá novou prázdnou průhlednou vrstvu (<kbd>Ctrl+Shift+N</kbd>) nebo smaže vybrané vrstvy.</li>
+        </ul>
+
+        <div class="callout file">
+            <div class="callout-title">Proč vyskakuje okno „Uzamčená vrstva“ a jak se ho zbavit?</div>
+            Při každém otevření snímku je základní vrstva <strong>Pozadí</strong> automaticky <strong>uzamčena</strong>,
+            aby se předešlo nechtěnému zničení nebo posunutí originální grafiky (stejně jako ve Photoshopu).
+            Pokud se pokusíte na zamčenou vrstvu kreslit, gumovat, vybrat ji nástrojem nebo ji transformovat, editor zobrazí varování
+            <em>„Vybraná vrstva je uzamčena, nástroj nelze použít!“</em> a přepne zpět na nástroj Výběr.
+            <br><br>
+            <strong>Jak to vyřešit:</strong>
+            <ul>
+                <li><strong>Odemknout vrstvu:</strong> Proveďte <strong>dvojklik myší</strong> na řádek <code>Pozadí</code> v seznamu vrstev — ikona zámku zmizí a vrstvu lze plně upravovat.</li>
+                <li><strong>Nebo kreslit nad ni:</strong> Vytvořte novou průhlednou vrstvu tlačítkem <strong>Přidat</strong> (nebo <kbd>Ctrl+Shift+N</kbd>) a kreslete nedestruktivně na ni.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/gfx_locked.png" alt="Varovné okno Uzamčená vrstva v GFX Editoru">
+            <figcaption>Obr. 5 — Varování „Uzamčená vrstva“: zobrazí se při pokusu upravit vrstvu označenou ikonou zámku</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Barevná paleta (Custom Color Picker) &amp; Mřížka</strong><span>RGB / HEX</span></div>
+        <ul>
+            <li><strong>Náhled barvy (Klik):</strong> Kliknutí na velký barevný obdélník otevře nativní systémový výběr barev.</li>
+            <li><strong>RGB posuvníky &amp; HEX pole:</strong> Přímé míchání složek <code>R</code>, <code>G</code>, <code>B</code> (0–255) nebo zadání 6místného HEX kódu (např. <code>FF8800</code>).</li>
+            <li><strong>Mřížka:</strong> Checkboxy <strong>Zobrazit mřížku</strong>, <strong>Přichytávat k mřížce</strong> a posuvník <strong>Velikost mřížky</strong> (4–50 px).</li>
+        </ul>
+    </section>
+
+    <!-- ===================== DETAILNÍ POPIS NÁSTROJŮ ===================== -->
+    <section id="tools" data-sec>
+        <h2>Nástroje &amp; Dynamický panel „Nastavení nástroje“</h2>
+        <p>
+            Sekce <strong>Nastavení nástroje</strong> v pravém panelu je plně kontextová — <strong>automaticky mění své ovládací prvky</strong>
+            podle toho, jaký nástroj máte zrovna vybraný (při vypnutém režimu úprav zobrazí zprávu <em>„Tento nástroj nemá žádná další nastavení.“</em>).
+            Každý z 10 nástrojů má vlastní podpanel:
+        </p>
+
+        <!-- 1. SELECT -->
+        <div class="ed-head"><strong>1. Výběr / Posun — Select (<kbd>V</kbd>)</strong><span>Posun vrstvy, Offset &amp; Zarovnání</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_select.png" alt="Nástroj Výběr / Posun a jeho panel nastavení">
+            <figcaption>Obr. 6 — Nástroj Výběr / Posun (V): přesun vrstvy, posun Offsetu (Alt) a panel s X/Y offsetem a 7 tlačítky zarovnání</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Posun vrstvy:</strong> Klikněte na libovolný neprůhledný pixel — <em>Auto-Select</em> automaticky přepne na danou vrstvu (pokud není zamčená) a tažením ji posune. Při zapnutém <em>Přichytávání</em> se posun zarovnává k mřížce.</li>
+            <li><strong>Posun Offsetu snímku (<kbd>Alt</kbd> + Tažení):</strong> Držením <kbd>Alt</kbd> a tažením myší měníte kotevní bod <code>OffsetX / OffsetY</code> celého snímku (červený křížek/čára na plátně).</li>
+            <li><strong>Panel nastavení nástroje:</strong> Číselná pole <strong>X offset</strong> a <strong>Y offset</strong>, tlačítko <strong>Resetovat</strong> (vrátí na <code>0, 0</code>) a 7 tlačítek <strong>Zarovnání</strong> (vlevo, na střed X, vpravo, na střed celého plátna, nahoru, na střed Y, dolů) podle skutečného obsahu vrstvy.</li>
+        </ul>
+
+        <!-- 2. FREE TRANSFORM -->
+        <div class="ed-head amber"><strong>2. Volná transformace — Free Transform (<kbd>Ctrl+T</kbd>)</strong><span>Škálování, Rotace &amp; Zkosení</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_free_transform.png" alt="Nástroj Volná transformace a jeho panel nastavení">
+            <figcaption>Obr. 7 — Volná transformace (Ctrl+T): úchyty škálování, rotace, zkosení a přesné číselné ovládání v panelu</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Posun:</strong> Tažení uvnitř rámečku posouvá vrstvu.</li>
+            <li><strong>Škálování:</strong> Tažení za 4 rohové nebo 4 boční úchyty. Držením <kbd>Shift</kbd> uzamknete poměr stran; držením <kbd>Alt</kbd> škálujete symetricky ze středu.</li>
+            <li><strong>Rotace:</strong> Najeďte kurzorem těsně vně rohového úchytu (kurzor se změní na kříž) a otáčejte. Držením <kbd>Shift</kbd> přichytáváte rotaci po krocích <strong>5°</strong>.</li>
+            <li><strong>Zkosení (Skew):</strong> Držte <kbd>Ctrl</kbd> a táhněte za horní/dolní (horizontální zkosení) nebo levý/pravý úchyt (vertikální zkosení). S <kbd>Ctrl + Shift</kbd> po krocích <strong>5°</strong>.</li>
+            <li><strong>Potvrzení / Zrušení:</strong> <kbd>Enter</kbd> (nebo tlačítko <strong>Potvrdit</strong>) zapeče transformaci do vrstvy bez oříznutí vyčnívajících částí; <kbd>Esc</kbd> (nebo <strong>Zrušit</strong>) vše vrátí zpět.</li>
+            <li><strong>Panel nastavení nástroje:</strong> <strong>Střed X / Y (px)</strong> + <strong>Resetovat</strong>, <strong>Šířka / Výška (%)</strong> + <strong>Zachovat poměr stran</strong>, <strong>Úhel rotace (°)</strong>, <strong>Horizontální / Vertikální zkosení (°)</strong>, <strong>Vykreslovací mód</strong> (<em>Nejbližší soused</em> / <em>Bilineární</em> / <em>Bikubická</em>) a tlačítka <strong>Potvrdit / Zrušit</strong>.</li>
+        </ul>
+
+        <!-- 3. MARQUEE -->
+        <div class="ed-head cyan"><strong>3. Obdélníkový / Elipsový výběr — Marquee (<kbd>M</kbd>)</strong><span>Maska &amp; Kopírování</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_marquee.png" alt="Nástroj Marquee výběr a jeho panel nastavení">
+            <figcaption>Obr. 8 — Obdélníkový / Elipsový výběr (M): animovaná maska (Marching Ants) a volba režimu výběru v panelu</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Tvorba výběru:</strong> Tažením myší vytvoříte animovaný výběr (<em>Marching Ants</em>). Držením <kbd>Shift</kbd> uzamknete poměr 1:1 (přesný čtverec nebo kruh).</li>
+            <li><strong>Práce s výběrem:</strong> Aktivní výběr automaticky funguje jako <strong>maska</strong> pro Štětec, Gumu, Retuš, Razítko i Plechovku (kreslí se pouze uvnitř výběru). Zkratkou <kbd>Ctrl+C</kbd> zkopírujete vybrané pixely do interní schránky, <kbd>Ctrl+V</kbd> je vloží jako novou vrstvu, <kbd>Del</kbd> vymaže pixely uvnitř výběru a <kbd>Ctrl+D</kbd> výběr zruší.</li>
+            <li><strong>Panel nastavení nástroje:</strong> Roletka <strong>Režim výběru</strong> přepíná mezi <em>Obdélník (Shift = Čtverec)</em> a <em>Elipsa (Shift = Kruh)</em>.</li>
+        </ul>
+
+        <!-- 4. MAGIC WAND -->
+        <div class="ed-head cyan"><strong>4. Kouzelná hůlka — Magic Wand (<kbd>W</kbd>)</strong><span>Výběr podle barvy</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_magic_wand.png" alt="Nástroj Kouzelná hůlka a jeho panel nastavení">
+            <figcaption>Obr. 9 — Kouzelná hůlka (W): modrá maska výběru podobných barev a nastavení tolerance v panelu</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Funkce:</strong> Kliknutím na pixel vybere všechny barevně podobné pixely v aktivní vrstvě a zobrazí je jako poloprůhlednou modrou masku. Funguje plně jako maska pro kreslení, mazání (<kbd>Del</kbd>) i kopírování (<kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd>).</li>
+            <li><strong>Panel nastavení nástroje:</strong> <strong>Tolerance</strong> (0–255, výchozí 30) určuje povolenou odchylku RGBA; checkbox <strong>Pouze sousedící pixely</strong> (<em>Contiguous</em>) omezí výběr na souvislou plochu (vypnuto = vybere stejnou barvu po celé vrstvě).</li>
+        </ul>
+
+        <!-- 5. BRUSH -->
+        <div class="ed-head green"><strong>5. Štětec — Brush (<kbd>B</kbd>)</strong><span>Kreslení &amp; Photoshop zkratky</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_brush.png" alt="Nástroj Štětec a jeho panel nastavení">
+            <figcaption>Obr. 10 — Štětec (B): tvar, velikost, tvrdost, krytí, živá změna velikosti (Alt + Pravé tlačítko) a rychlé kapátko (Alt + Levý klik)</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Živá změna velikosti a tvrdosti:</strong> Držte <kbd>Alt + Pravé tlačítko myši</kbd> a táhněte <strong>vodorovně</strong> (změna velikosti) nebo <strong>svisle</strong> (změna tvrdosti). Se <kbd>Shift + Alt + Pravé tlačítko</kbd> svisle měníte <strong>krytí</strong>.</li>
+            <li><strong>Rychlé kapátko:</strong> <kbd>Alt + Levý klik</kbd> přímo při kreslení štětcem nabere barvu z plátna s porovnávacím prstencem.</li>
+            <li><strong>Rovné čáry a osy:</strong> <kbd>Shift + Klik</kbd> spojí poslední bod tahu s novým bodem rovnou čarou; držení <kbd>Shift</kbd> během tažení uzamkne tah na vodorovnou nebo svislou osu. Při tažení ke kraji okna se plátno automaticky posouvá (<em>Auto-Scroll</em>).</li>
+            <li><strong>Panel nastavení nástroje:</strong> <strong>Tvar štětce</strong> (Kruh, Čtverec, Obdélník, Trojúhelník), <strong>Velikost štětce (px)</strong> (1–100), <strong>Tvrdost (%)</strong> (1–100; při 100 % nebo velikosti 1 px kreslí ostrý pixel-art bez vyhlazování) a <strong>Krytí (%)</strong> (1–100).</li>
+        </ul>
+
+        <!-- 6. ERASER -->
+        <div class="ed-head green"><strong>6. Guma — Eraser (<kbd>E</kbd>)</strong><span>Odečítání alfa kanálu</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_eraser.png" alt="Nástroj Guma a jeho panel nastavení">
+            <figcaption>Obr. 11 — Guma (E): červený náhled mazané oblasti při tahu a nastavení tvaru, velikosti, tvrdosti a krytí v panelu</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Funkce:</strong> Maže pixely aktivní vrstvy do průhlednosti (odečítá alfa kanál). Během tahu zobrazuje červený poloprůhledný náhled mazané oblasti.</li>
+            <li><strong>Panel nastavení nástroje:</strong> Stejné ovládací prvky jako Štětec — <strong>Tvar štětce</strong>, <strong>Velikost (1–100 px)</strong>, <strong>Tvrdost (1–100 %)</strong> a <strong>Krytí (1–100 %)</strong>, včetně <kbd>Alt + Pravé tlačítko</kbd> a <kbd>Shift</kbd> pro rovné čáry.</li>
+        </ul>
+
+        <!-- 7. HEALING BRUSH -->
+        <div class="ed-head purple"><strong>7. Retušovací štětec — Healing Brush (<kbd>J</kbd>)</strong><span>Bodová a zdrojová retuš</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_healing.png" alt="Nástroj Retušovací štětec a jeho panel nastavení">
+            <figcaption>Obr. 12 — Retušovací štětec (J): bodová nebo zdrojová retuš (Alt+Klik) s barevným splynutím a panel nastavení</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Bodový štětec (Spot Healing):</strong> Automaticky analyzuje okolní pixely kolem tahu a přirozeně zacelí vadu bez nutnosti vybírat zdroj.</li>
+            <li><strong>Retuše (Alt+Click):</strong> Nejprve vyberte zdrojovou texturu pomocí <kbd>Alt + Levý klik</kbd> (zobrazí se bílý zaměřovací křížek) a poté přetřete cílovou oblast. Algoritmus přenese texturu ze zdroje a automaticky přizpůsobí její barevný tón okrajům cílového místa.</li>
+            <li><strong>Panel nastavení nástroje:</strong> Roletka <strong>Typ retuše</strong> (<em>Bodový štětec</em> / <em>Retuše (Alt+Click)</em>), <strong>Tvar štětce</strong>, <strong>Velikost</strong>, <strong>Tvrdost</strong> a <strong>Krytí</strong> (včetně <kbd>Alt + Pravé tlačítko</kbd>).</li>
+        </ul>
+
+        <!-- 8. CLONE STAMP -->
+        <div class="ed-head purple"><strong>8. Klonovací razítko — Clone Stamp (<kbd>S</kbd>)</strong><span>Přesné kopírování textury</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_clone.png" alt="Nástroj Klonovací razítko a jeho panel nastavení">
+            <figcaption>Obr. 13 — Klonovací razítko (S): bílý zdrojový křížek (Alt+Klik), přesné kopírování 1:1 a panel nastavení</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Funkce:</strong> Nejprve nastavte zdrojový bod pomocí <kbd>Alt + Levý klik</kbd> a poté kreslete v cílové oblasti — na rozdíl od Retuše přenáší pixely ze zdroje <strong>1:1 bez barevného přepočtu</strong>.</li>
+            <li><strong>Panel nastavení nástroje:</strong> <strong>Tvar štětce</strong>, <strong>Velikost (1–100 px)</strong>, <strong>Tvrdost (1–100 %)</strong> a <strong>Krytí (1–100 %)</strong> (včetně <kbd>Alt + Pravé tlačítko</kbd> a <kbd>Shift</kbd> pro rovné tahy).</li>
+        </ul>
+
+        <!-- 9. EYEDROPPER -->
+        <div class="ed-head"><strong>9. Kapátko — EyeDropper (<kbd>I</kbd>)</strong><span>Vzorkování barvy</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_eyedropper.png" alt="Nástroj Kapátko a jeho panel nastavení">
+            <figcaption>Obr. 14 — Kapátko (I): porovnávací barevný prstenec na plátně a výběr velikosti vzorku (1×1, 3×3, 5×5) v panelu</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Funkce:</strong> Levým kliknutím (nebo tažením) nabere barvu z nejvyšší viditelné neprůhledné vrstvy pod kurzorem a nastaví ji jako primární barvu v paletě. Během držení zobrazuje porovnávací prstenec (horní polovina = nová barva, dolní = předchozí barva).</li>
+            <li><strong>Panel nastavení nástroje:</strong> Roletka <strong>Bodový vzorek</strong> přepíná mezi <em>Bodový 1×1</em> (přesný pixel), <em>Průměr 3×3</em> a <em>Průměr 5×5</em> okolních pixelů.</li>
+        </ul>
+
+        <!-- 10. FLOOD FILL -->
+        <div class="ed-head"><strong>10. Plechovka — Flood Fill (<kbd>G</kbd>)</strong><span>Výplň plochy</span></div>
+        <figure class="figure">
+            <img src="../Img/gfx_tool_floodfill.png" alt="Nástroj Plechovka a jeho panel nastavení">
+            <figcaption>Obr. 15 — Plechovka (G): vyplnění plochy primární barvou a nastavení tolerance v panelu</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Funkce:</strong> Kliknutím vyplní oblast aktivní vrstvy aktuální primární barvou (plně respektuje aktivní výběr Marquee / Kouzelné hůlky).</li>
+            <li><strong>Panel nastavení nástroje:</strong> Posuvník <strong>Tolerance</strong> (0–255) pro rozsah podobných barev a checkbox <strong>Pouze sousedící pixely</strong> (vypnuto = přebarví všechny podobné pixely na celé vrstvě).</li>
+        </ul>
+    </section>
+
+    <!-- ===================== CONTENT BROWSER & PNG ===================== -->
+    <section id="cb" data-sec>
+        <h2>Spodní Content Browser &amp; Import / Export PNG</h2>
+        <p>
+            Spodní <strong>Content Browser</strong> zobrazuje náhledy všech snímků uvnitř <code>.gfx</code> archivu s popiskem
+            <code>Snímek &lt;index&gt; (Š×V | OffsetX,OffsetY)</code>. Kliknutím přepnete aktivní snímek na plátně.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/gfx_cb.png" alt="Content Browser a jeho nástrojová lišta v GFX Editoru">
+            <figcaption>Obr. 16 — Content Browser: lišta pro import/export PNG, mazání snímků a seznam snímků v .gfx archivu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:18%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/import_img_gfx.svg" alt=""></td><td><strong>Importovat PNG</strong></td><td><kbd>Ctrl+Shift+I</kbd></td><td>Načte externí <code>.png</code> obrázek (včetně průhlednosti) a přidá jej jako nový snímek na konec <code>.gfx</code> archivu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/export_img_gfx.svg" alt=""></td><td><strong>Exportovat vybraný PNG</strong></td><td><kbd>Ctrl+Shift+T</kbd></td><td>Uloží aktuálně vybraný snímek jako <code>&lt;nazev&gt;_frame_&lt;id&gt;.png</code> na disk.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/export_all_img_gfx.svg" alt=""></td><td><strong>Exportovat všechny PNG</strong></td><td><kbd>Ctrl+Alt+T</kbd></td><td>Hromadně vyexportuje všechny snímky archivu do zvolené složky jako <code>&lt;nazev&gt;_00.png</code>, <code>_01.png</code>…</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat vybraný snímek</strong></td><td><kbd>Shift+Del</kbd></td><td>Trvale odstraní vybraný snímek z archivu (pozor: posune indexy následujících snímků!).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+
+        <figure class="figure">
+            <img src="../Img/gfx_properties.png" alt="Panel Vlastnosti v GFX Editoru">
+            <figcaption>Obr. 17 — Panel Vlastnosti: metadata GFX archivu, 80B binární záznam vybraného snímku a přepínače zobrazení plátna</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Kategorie</th><th>Co zobrazuje / umožňuje měnit</th></tr>
+            <tr>
+                <td><strong>Vlastnosti GFX Archivu</strong></td>
+                <td>Název, relativní cesta, binární hlavička (<code>+0x00</code>, např. <code>CP gfxdata 2.3</code>), počet snímků (<code>+0x14</code>), příznaky archivu (<code>+0x18</code>) a velikost souboru.</td>
+            </tr>
+            <tr>
+                <td><strong>Snímek [N] — Binární záznam (80 B)</strong></td>
+                <td>Index, rozměry (<code>biWidth × biHeight</code>), barevná hloubka (BPP), <strong>editovatelný Offset X / Y</strong> (<code>+0x44 / +0x48</code>), přítomnost alfa masky, metoda komprese (<code>0x006B Zlib/Deflate</code>), offset dat, velikost komprimovaných pixelů i masky, kompresní poměr a ColorKey.</td>
+            </tr>
+            <tr>
+                <td><strong>Zobrazení plátna</strong></td>
+                <td>Přepínače pro pravítka, šachovnici průhlednosti, kotevní bod Offsetu, pixelovou mřížku, běžnou mřížku a <strong>Vyhlazování při přiblížení (HQ)</strong>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav GFX</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj: Výběr / Posun (Select)</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Nástroj: Obdélníkový / Elipsový výběr (Marquee)</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Nástroj: Kouzelná hůlka (Magic Wand)</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Nástroj: Štětec (Brush)</td></tr>
+            <tr><td><kbd>E</kbd></td><td>Nástroj: Guma (Eraser)</td></tr>
+            <tr><td><kbd>J</kbd></td><td>Nástroj: Retušovací štětec (Healing Brush)</td></tr>
+            <tr><td><kbd>S</kbd></td><td>Nástroj: Klonovací razítko (Clone Stamp)</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Nástroj: Kapátko (EyeDropper)</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Nástroj: Plechovka (Flood Fill)</td></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td>Nástroj: Volná transformace (Free Transform)</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Potvrdit Volnou transformaci</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Zrušit Volnou transformaci</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Přidat nové plátno (prázdný snímek)</td></tr>
+            <tr><td><kbd>Ctrl+Shift+N</kbd></td><td>Přidat novou průhlednou vrstvu</td></tr>
+            <tr><td><kbd>Ctrl+J</kbd></td><td>Duplikovat vybranou vrstvu</td></tr>
+            <tr><td><kbd>Ctrl+Shift+E</kbd></td><td>Sloučit vybrané vrstvy</td></tr>
+            <tr><td><kbd>Ctrl+C</kbd></td><td>Kopírovat vybranou oblast (Marquee / Kouzelná hůlka)</td></tr>
+            <tr><td><kbd>Ctrl+V</kbd></td><td>Vložit zkopírovanou oblast jako novou vrstvu</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Zrušit aktivní výběr</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat pixely uvnitř výběru (jinak smaže vybranou vrstvu)</td></tr>
+            <tr><td><kbd>Shift+Del</kbd></td><td>Smazat vybraný snímek z Content Browseru</td></tr>
+            <tr><td><kbd>Ctrl+Shift+I</kbd></td><td>Importovat PNG jako nový snímek</td></tr>
+            <tr><td><kbd>Ctrl+Shift+T</kbd></td><td>Exportovat vybraný snímek do PNG</td></tr>
+            <tr><td><kbd>Ctrl+Alt+T</kbd></td><td>Exportovat všechny snímky do PNG</td></tr>
+            <tr><td><kbd>1</kbd></td><td>Lupa 100 % (zobrazení 1:1)</td></tr>
+            <tr><td><kbd>0</kbd></td><td>Přizpůsobit snímek oknu (AutoFit)</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd></td><td>Zobrazit / skrýt pravítka (px)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt běžnou mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Alt+G</kbd></td><td>Zobrazit / skrýt pixelovou mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd></td><td>Krok zpět (Undo)</td></tr>
+            <tr><td><kbd>Ctrl+Y</kbd></td><td>Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a překompilovat <code>.gfx</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.gfx</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (10 % – 3200 % ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední tlačítko + Tažení</strong></td><td>Volný posun pohledu plátna (Pan)</td></tr>
+            <tr><td><kbd>Mezerník</kbd> + <strong>Levé tlačítko + Tažení</strong></td><td>Volný posun pohledu plátna (Pan)</td></tr>
+            <tr><td><kbd>Alt</kbd> + <strong>Pravé tlačítko + Tažení</strong></td><td><em>(Štětec, Guma, Retuš, Razítko)</em> Vodorovně = Velikost, Svisle = Tvrdost (se <kbd>Shift</kbd> = Krytí)</td></tr>
+            <tr><td><kbd>Alt</kbd> + <strong>Levý klik</strong></td><td>Rychlé kapátko (Štětec) / Výběr zdroje (Retuš, Razítko) / Posun Offsetu (Select)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.GFX) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.gfx</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) editor sloučí vrstvy aktivního snímku a <code>GfxEncoder</code> překompiluje celý archiv
+            do <code>Edit/Edited/...</code> (včetně záznamu v DB projektu). Neupravené snímky si zachovávají původní parametry,
+            zatímco upravené nebo nově přidané snímky se komprimují metodou <strong>Zlib/Deflate</strong> (<code>0x006B</code>)
+            včetně oddělené komprimované alfa masky.
+        </p>
+
+        <table>
+            <tr><th style="width:18%;">Část / Offset</th><th style="width:16%;">Velikost</th><th>Význam</th></tr>
+            <tr><td><strong>Hlavička archivu</strong> (<code>+0x00</code>)</td><td>28 B</td><td>Signatura (např. <code>"CP gfxdata 2.3"</code>), počet snímků (<code>+0x14</code>) a příznaky archivu (<code>+0x18</code>).</td></tr>
+            <tr><td><strong>Tabulka snímků</strong></td><td><code>N × 80 B</code></td><td>Pro každý snímek 80bajtová hlavička: metoda komprese (<code>+0x00</code>), velikost komprimovaných pixelů (<code>+0x02</code>) a masky (<code>+0x06</code>), offset dat (<code>+0x0A</code>), rozměry <code>biWidth/biHeight</code> (<code>+0x14/+0x18</code>), <code>BPP</code> (<code>+0x1E</code>), ColorKey (<code>+0x40</code>), <code>OffsetX/OffsetY</code> (<code>+0x44/+0x48</code>) a příznak masky (<code>+0x4C</code>).</td></tr>
+            <tr><td><strong>Datová sekce</strong></td><td>Proměnná</td><td>Zlib-komprimované bloky obrazových dat a 8bitových alfa masek pro jednotlivé snímky.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravené snímky přímo ve všech místnostech
+            (<a href="rom.html"><code>.rom</code></a> / <a href="spr.html"><code>.spr</code></a>), animacích
+            (<a href="ani.html"><code>.ani</code></a> / <a href="pa.html"><code>.pa</code></a>), inventáři i minihrách.
+            Změna <code>OffsetX / OffsetY</code> posune zarovnání spritu vůči jeho kotevnímu bodu bez nutnosti měnit souřadnice ve scéně.
+        </p>
+    </section>
+
+</body>
+</html>

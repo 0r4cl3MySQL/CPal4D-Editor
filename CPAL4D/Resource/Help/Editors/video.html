@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Video Editor (NLE Střih, Efekty &amp; Export)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Video Editor (NLE Střih, Barvení, Efekty &amp; Render — <code>.avi</code>, <code>.mp4</code>, <code>.smk</code>)</h1>
+        <p>Plnohodnotný nelineární (NLE) vícestopý video editor poháněný FFmpeg — náhledový a editační režim, časová osa s Video / Audio / FX stopami, Žiletka, Trim &amp; RollCut, živé barvení (Color Grading), Media Pool s hover-scrubbingem a render do AVI / MP4</p>
+        <div class="badge-row">
+            <span class="badge blue">NLE Timeline (V / A / FX)</span>
+            <span class="badge green">Žiletka, Trim, RollCut &amp; Fade</span>
+            <span class="badge amber">Živé barvení &amp; 8 FX efektů</span>
+            <span class="badge purple">FFmpeg Render (MJPEG / MPEG4 / H.264)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, Režimy &amp; Limity zobrazení</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#timeline">Časová osa: Střih, Trim, RollCut, Fade &amp; In/Out</a>
+        <a href="#media-pool">Media Pool (Hover-Scrub &amp; Drag-and-Drop)</a>
+        <a href="#tools-panel">Záložka Nástroje (Všech 7 sekcí &amp; Zámky)</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#export-save">Ukládání, Export &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE, REŽIMY & LIMITY ZOBRAZENÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Video Editor, Preview vs. Edit Mód &amp; Limity zobrazení stop</h2>
+        <p>
+            Video Editor je kompletní <strong>nelineární střižna (NLE)</strong> vestavěná přímo do CPal4D Editoru.
+            Umožňuje prohlížet, stříhat, vrstvit, barvit a znovu vyrenderovat herní cutscény a intra (<code>.avi</code>, <code>.mp4</code>, <code>.smk</code>)
+            ze složky <code>videos/</code>, aniž byste museli opouštět projekt.
+        </p>
+        <ul>
+            <li><strong>Náhledový režim (<code>[PREVIEW]</code> — výchozí):</strong> Časová osa (Timeline) je <strong>zcela skrytá</strong> a celé plátno slouží k nerušenému přehrávání videa s HUD informacemi vlevo dole (časový kód, rozlišení, FPS, zoom). Všechny editační nástroje na liště i v pravé záložce <em>Nástroje</em> jsou uzamčeny.</li>
+            <li><strong>Editační režim (<code>[EDIT]</code> — <kbd>Ctrl+E</kbd>):</strong> Ve spodní části plátna se rozbalí <strong>vícestopá časová osa</strong>, odemknou se všechny střihové nástroje a pravý panel se automaticky přepne na záložku <strong>Nástroje</strong>.</li>
+            <li><strong>Zámek během přehrávání:</strong> Jakmile video <strong>hraje</strong>, všechny editační a střihové prvky na liště (včetně přepínače Edit Módu) se automaticky zašednou — při kliknutí do časové osy se přehrávání samo pozastaví.</li>
+        </ul>
+
+        <div class="callout file">
+            <div class="callout-title">Limity zobrazení stop na časové ose (Scrollování a výška)</div>
+            Časová osa je navržena tak, aby nikdy nepohltila celý náhled videa:
+            <ul>
+                <li><strong>Viditelných 2 až 4 stopy najednou:</strong> Výška panelu časové osy se automaticky přizpůsobuje počtu stop v rozmezí <strong><code>2 – 4</code> viditelné řádky</strong> (s horním limitem <strong><code>360 px</code></strong>).</li>
+                <li><strong>Více než 4 stopy (Vertikální posuvník):</strong> Jakmile přidáte 5. a další stopu, na pravém okraji časové osy se automaticky objeví <strong>svislý posuvník</strong> a kolečko myši nad časovou osou plynule posouvá seznam stop nahoru a dolů (výšku řádků lze měnit přes <kbd>Shift</kbd> + Kolečko v rozsahu <code>28 – 110 px</code>).</li>
+                <li><strong>Priorita vrstvení:</strong> Nové <strong>FX stopy</strong> se vkládají úplně nahoru, nové <strong>Video stopy</strong> hned pod FX (vyšší video stopa překrývá nižší) a <strong>Audio stopy</strong> dolů.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/video_main.png" alt="Hlavní okno Video Editoru v režimu úprav s náhledem videa, HUD, vícestopou časovou osou a Media Poolem">
+            <figcaption>Obr. 1 — Video Editor v Edit Módu: horní náhled videa s HUD, spodní vícestopá časová osa (FX / Video / Audio) s pravítkem a dole Media Pool</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Video Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/video_toolbar.png" alt="Nástrojová lišta Video Editoru se všemi 24 tlačítky">
+            <figcaption>Obr. 2 — Nástrojová lišta Video Editoru (Edit Mód, transport, Výběr/Žiletka, In/Out, správa stop, Snap, Link/Unlink, Efekty, Fade In/Out, Export/Import, Obnova a Uložení)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce (a kdy je aktivní)</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td><em>(Když video nehraje)</em> Zobrazí/skryje časovou osu a odemkne panel <strong>Nástroje</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát</strong></td><td><kbd>Mezerník</kbd></td><td>Spustí přehrávání videa i synchronizovaného audia (v rozsahu In/Out přehrává ve smyčce).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pause.svg" alt=""></td><td><strong>Pauza</strong></td><td><kbd>Mezerník</kbd></td><td><em>(Pouze za běhu)</em> Pozastaví přehrávání na aktuálním snímku.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/stop.svg" alt=""></td><td><strong>Zastavit (Stop)</strong></td><td>—</td><td>Zastaví přehrávání a vrátí přehrávací hlavu na <code>0.0 s</code> (nebo na značku <em>Mark In</em>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rewind.svg" alt=""></td><td><strong>Skok zpět</strong></td><td><kbd>←</kbd> (1 snímek)</td><td>Tlačítko skočí zpět o <code>1 sekundu</code>; šipka <kbd>←</kbd> krokuje přesně po <strong>1 snímku</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/forward.svg" alt=""></td><td><strong>Skok vpřed</strong></td><td><kbd>→</kbd> (1 snímek)</td><td>Tlačítko skočí vpřed o <code>1 sekundu</code>; šipka <kbd>→</kbd> krokuje přesně po <strong>1 snímku</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr / Posun</strong></td><td><kbd>V</kbd></td><td><em>(Edit Mód)</em> Výběr, přesun, ořez (Trim), RollCut, Fade úchyty a duplikace klipů (<kbd>Alt</kbd>+tažení).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/razor.svg" alt=""></td><td><strong>Žiletka (Střih)</strong></td><td><kbd>C</kbd> / <kbd>B</kbd></td><td><em>(Edit Mód)</em> Kliknutím na klip jej rozřízne na dvě části (včetně propojeného audia). Klávesa <kbd>B</kbd> okamžitě střihne všechny klipy v pozici přehrávací hlavy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/mark_in.svg" alt=""></td><td><strong>Mark In</strong></td><td><kbd>I</kbd></td><td><em>(Edit Mód)</em> Nastaví počáteční bod smyčky přehrávání a rozsahu renderu na pozici přehrávací hlavy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/mark_out.svg" alt=""></td><td><strong>Mark Out</strong></td><td><kbd>O</kbd></td><td><em>(Edit Mód)</em> Nastaví koncový bod smyčky přehrávání a rozsahu renderu (modrá lišta na pravítku).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_video.svg" alt=""></td><td><strong>Přidat Video stopu</strong></td><td>—</td><td><em>(Edit Mód)</em> Přidá novou Video stopu (<code>V2, V3…</code>) nad stávající video stopy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_audio.svg" alt=""></td><td><strong>Přidat Audio stopu</strong></td><td>—</td><td><em>(Edit Mód)</em> Přidá novou Audio stopu (<code>A2, A3…</code>) na konec seznamu stop.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/remove_track.svg" alt=""></td><td><strong>Smazat stopu</strong></td><td>—</td><td><em>(Edit Mód)</em> Odstraní aktuálně vybranou stopu včetně jejích klipů (alespoň 1 stopa musí zůstat).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete_clip.svg" alt=""></td><td><strong>Smazat klip</strong></td><td><kbd>Del</kbd></td><td><em>(Edit Mód)</em> Odstraní vybraný klip (včetně jeho propojené audio/video dvojice).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávání (Snap)</strong></td><td><kbd>N</kbd></td><td><em>(Edit Mód)</em> Zapne/vypne magnetické přichytávání k přehrávací hlavě, značkám In/Out a okrajům ostatních klipů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/link.svg" alt=""></td><td><strong>Propojit klipy</strong></td><td><kbd>L</kbd></td><td><em>(Edit Mód)</em> Propojí video a audio klip na stejném čase (označeno štítkem <code>[L]</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/unlink.svg" alt=""></td><td><strong>Rozpojit klipy</strong></td><td><kbd>L</kbd></td><td><em>(Edit Mód)</em> Rozpojí propojené video a audio, abyste je mohli posouvat nebo mazat nezávisle.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/effect.svg" alt=""></td><td><strong>Nový efekt / FX</strong></td><td>—</td><td><em>(Edit Mód)</em> Otevře výběr z 8 efektů (Grayscale, Sepia, Vignette, Scanlines…) nebo přidá prázdnou FX stopu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/fade_in_sound.svg" alt=""></td><td><strong>Rychlý Fade In</strong></td><td>—</td><td><em>(Edit Mód)</em> Přepne rychlý <code>0.5 s</code> náběh na začátku vybraného klipu (i jeho propojené stopy).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/fade_out_sound.svg" alt=""></td><td><strong>Rychlý Fade Out</strong></td><td>—</td><td><em>(Edit Mód)</em> Přepne rychlé <code>0.5 s</code> doznění na konci vybraného klipu (i jeho propojené stopy).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/export.svg" alt=""></td><td><strong>Exportovat video</strong></td><td>—</td><td>Vyrenderuje časovou osu do externího <code>.avi</code> nebo <code>.mp4</code> souboru mimo projekt.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/import.svg" alt=""></td><td><strong>Importovat klip</strong></td><td>—</td><td>Vloží externí video (<code>.avi / .mp4 / .mkv / .mov</code>) na vybranou stopu na pozici přehrávací hlavy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže uloženou timeline z databáze i vyrenderované video z <code>Edit/Edited/</code> a načte originál.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Vyrenderuje video do <code>Edit/Edited/</code> a uloží kompletní rozpracovanou timeline do SQLite databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ČASOVÁ OSA ===================== -->
+    <section id="timeline" data-sec>
+        <h2>Časová osa: Střih, Trim, RollCut, Fade úchyty &amp; In / Out</h2>
+        <p>
+            Časová osa podporuje moderní NLE ovládání přímo myší (vše s plným <strong>Undo/Redo</strong> přes <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>):
+        </p>
+
+        <ul>
+            <li><strong>Hlavičky stop vlevo (<code>M</code> / <code>H</code>):</strong> Video stopy (modré) a FX stopy (fialové) mají tlačítko <strong><code>H</code> (Hide)</strong> pro skrytí; Audio stopy (zelené s vykresleným průběhem vlny) mají tlačítko <strong><code>M</code> (Mute)</strong> pro ztlumení.</li>
+            <li><strong>Ořez okrajů (Trim <code>[ ]</code>):</strong> Najeďte myší na levý nebo pravý okraj klipu — zobrazí se zelená závorka <code>[</code> nebo <code>]</code> a tažením klip nedestruktivně zkrátíte či prodloužíte.</li>
+            <li><strong>Posun střihu (RollCut <code>][</code>):</strong> Pokud se dva klipy na stejné stopě dotýkají a najedete přesně na šev mezi nimi, objeví se dvojitá závorka <strong><code>][</code></strong> — tažením současně prodlužujete jeden klip a zkracujete druhý beze vzniku mezery.</li>
+            <li><strong>Tažitelné Fade úchyty (bílé tečky v rozích):</strong> V horních rozích každého klipu sedí bílé kulaté úchyty — jejich tažením dovnitř přímo na časové ose nastavíte délku <strong>Fade In</strong> / <strong>Fade Out</strong> (vykreslí se žlutý průsvitný trojúhelník).</li>
+            <li><strong>Přechody na střihu (oranžový křížový blok):</strong> Při výběru dvou dotýkajících se klipů (<kbd>Ctrl</kbd>+klik) a volbě přechodu v panelu <em>Efekty</em> se přechod vloží přesně přes šev střihu a jeho pravou hranu lze myší roztahovat.</li>
+            <li><strong>Duplikace klipu (<kbd>Alt</kbd> + Tažení):</strong> Podržením <kbd>Alt</kbd> při tažení klipu vytvoříte jeho okamžitou kopii (včetně propojeného audia).</li>
+            <li><strong>Mark In / Out (<kbd>I</kbd> / <kbd>O</kbd>):</strong> Na spodní hraně pravítka se vykreslí tenká <strong>modrá linka</strong> — během přehrávání se video přehrává v této smyčce a při uložení/exportu se <strong>vyrenderuje pouze vyznačený úsek In → Out</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/video_timeline_editing.png" alt="Detail časové osy Video Editoru se žlutými Fade rampami, oranžovým přechodem, modrou In/Out linkou a FX stopou">
+            <figcaption>Obr. 3 — Detail časové osy: modrá lišta Mark In/Out na pravítku, FX stopa, propojené [L] Video + Audio klipy se žlutými Fade rampami, bílými úchyty a přechodem na střihu</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== MEDIA POOL ===================== -->
+    <section id="media-pool" data-sec>
+        <h2>Spodní panel Media Pool (Hover-Scrub &amp; Drag-and-Drop)</h2>
+        <p>
+            Při otevření Video Editoru se spodní lišta automaticky přepne na <strong>Media Pool</strong>, který načte všechny
+            video a audio soubory (<code>.avi</code>, <code>.mp4</code>, <code>.wav</code>, <code>.mp3</code>) ze složky projektu <code>Edit/Videos/</code>:
+        </p>
+        <ul>
+            <li><strong>Živý Hover-Scrubbing:</strong> Stačí přejet myší zleva doprava přes libovolnou miniaturu videa v Media Poolu — editor vyextrahuje 24náhledový pás snímků a za pohybu myši živě promítá obsah videa s červenou čarou průběhu!</li>
+            <li><strong>Drag-and-Drop na časovou osu:</strong> Libovolný klip z Media Poolu můžete chytit myší a <strong>přetáhnout přímo na konkrétní stopu a čas</strong> na časové ose (u videa se automaticky spáruje i jeho audio stopa).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/video_media_pool.png" alt="Media Pool ve spodní části Video Editoru s miniaturami videí a červenou čarou Hover-Scrubbingu">
+            <figcaption>Obr. 4 — Media Pool: miniatury všech médií v projektu, živý Hover-Scrubbing přejetím myši a přímé přetažení (Drag-and-Drop) na časovou osu</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZÁLOŽKA NÁSTROJE ===================== -->
+    <section id="tools-panel" data-sec>
+        <h2>Záložka Nástroje (<code>P_VideoToolsPanel</code>) — Všech 7 sekcí &amp; Chytré zámky</h2>
+        <p>
+            V Edit Módu (<kbd>Ctrl+E</kbd>) nabízí pravá záložka <strong>Nástroje</strong> 7 kompletních sekcí.
+            Editor přitom automaticky hlídá typ vybrané stopy/klipu:
+        </p>
+        <ul>
+            <li><strong>Sekce <em>Barvení (Color Grading)</em></strong> je aktivní <strong>pouze pro Video klipy a FX / Adjustment klipy</strong> (na Audio stopě se automaticky zamkne).</li>
+            <li><strong>Sekce <em>Zvuk (Hlasitost, Vyvážení, Ztlumit stopu)</em></strong> je aktivní <strong>pouze při výběru Audio stopy</strong> (u Video stopy se zamkne, aby nedošlo k omylu).</li>
+            <li><strong>Dvojklik na libovolný posuvník</strong> v Transformacích, Barvení či Zvuku jej okamžitě <strong>resetuje na výchozí hodnotu</strong>!</li>
+        </ul>
+
+        <div class="ed-head blue"><strong>Část 1: Stopy a klipy, Vlastnosti klipu &amp; Transformace</strong><span>Struktura stop, rychlost, Blend Mode a geometrie</span></div>
+        <figure class="figure">
+            <img src="../Img/video_tools_top.png" alt="Horní část záložky Nástroje ve Video Editoru: Stopy a klipy, Vlastnosti klipu a Transformace">
+            <figcaption>Obr. 5 — Záložka Nástroje (horní část): Stopy a klipy, Vlastnosti klipu (rychlost, pozpátku, Blend Mode) a Transformace</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:26%;">Sekce</th><th>Ovládací prvky a funkce</th></tr>
+            <tr>
+                <td><strong>1. Stopy a klipy</strong></td>
+                <td>Seznam všech stop (<code>Stopa / Typ / Stav</code>), tlačítka <strong>Přidat Video / Audio / Effekt</strong>, <strong>Smazat stopu</strong>, <strong>Posunout nahoru / dolů</strong> (mění prioritu překryvu) a <strong>Přidat klip do stopy</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>2. Vlastnosti klipu</strong></td>
+                <td>Název klipu, přesná <strong>Pozice na Timeline</strong> a <strong>Délka klipu</strong> (v sekundách), <strong>Rychlost přehrávání (<code>1 – 800 %</code>)</strong>, <strong>Přehrát pozpátku</strong> a <strong>Režim prolnutí (Blend Mode)</strong> (<em>Normal, Add, Multiply, Screen, Overlay…</em>).</td>
+            </tr>
+            <tr>
+                <td><strong>3. Transformace</strong></td>
+                <td>Posuvníky <strong>X / Y pozice</strong>, <strong>X / Y velikost</strong>, číselník <strong>Rotace (<code>-360° až 360°</code>)</strong>, zaškrtávátko <strong>Zachovat poměr stran</strong> a tlačítko <strong>Resetovat transformace</strong>.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head amber"><strong>Část 2: Barvení (Color Grading) &amp; Efekty / Přechody</strong><span>Živé LUT korekce, Fade a 8 FX filtrů</span></div>
+        <figure class="figure">
+            <img src="../Img/video_tools_middle.png" alt="Střední část záložky Nástroje ve Video Editoru: Barvení a Efekty">
+            <figcaption>Obr. 6 — Záložka Nástroje (střední část): živé Barvení (LUT posuvníky) a Efekty (Fade In/Out, Přechody, Nový efekt)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:26%;">Sekce</th><th>Ovládací prvky a funkce</th></tr>
+            <tr>
+                <td><strong>4. Barvení (Color Grading)</strong></td>
+                <td>Rychlá 256prvková LUT korekce v reálném čase: <strong>Expozice</strong> (<code>-100..100</code>), <strong>Kontrast</strong> (<code>0..200</code>), <strong>Saturace</strong> (<code>0..200</code>), <strong>Gamma</strong> (<code>10..300</code>), <strong>Teplota</strong> (<code>-100..100</code>), <strong>Odstín</strong> (<code>-100..100</code>) a <strong>Resetovat barvy</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>5. Efekty</strong></td>
+                <td>Číselníky <strong>FadeIn / FadeOut (<code>0 – 10 s</code>)</strong>, výběr <strong>Přechody</strong> (<em>Žádný, Cross Dissolve, Dip to Black, Dip to White</em>) a tlačítko <strong>Nový efekt</strong> (8 efektů: <em>Adjustment, Černobílý, Sépie, Inverze barev, Vinětace, CRT Řádkování, Pixelizace, Lineární prolnutí</em>).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head green"><strong>Část 3: Zvuk &amp; Export (FFmpeg)</strong><span>Mixáž audia a nastavení finálního renderu</span></div>
+        <figure class="figure">
+            <img src="../Img/video_tools_bottom.png" alt="Spodní část záložky Nástroje ve Video Editoru: Zvuk a Export">
+            <figcaption>Obr. 7 — Záložka Nástroje (spodní část): nastavení Zvuku (Hlasitost, Vyvážení, Ztlumit, Nahradit/Oddělit) a parametry FFmpeg Exportu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:26%;">Sekce</th><th>Ovládací prvky a funkce</th></tr>
+            <tr>
+                <td><strong>6. Zvuk</strong></td>
+                <td><strong>Hlasitost (<code>0 – 200 %</code>)</strong>, <strong>Vyvážení (<code>-100..100</code> L/R)</strong>, <strong>Ztlumit stopu</strong>, <strong>Nahradit zvuk</strong> (načte externí <code>.wav/.mp3/.ogg/.flac</code>) a <strong>Oddělit zvuk od videa</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>7. Export</strong></td>
+                <td>Nastavení pro Uložení (<kbd>Ctrl+S</kbd>) i Export: <strong>Rozlišení</strong> (<em>Původní, 800×600 CPal2D, 640×480 Legacy, 720p, 1080p, 4K</em>), <strong>FPS</strong> (<code>15 / 24 / 30 / 60</code>), <strong>Kodek</strong> (<em>AVI MJPEG Legacy, AVI MPEG4, MP4 H.264</em>), <strong>Kvalita (<code>0–100</code>)</strong> a tlačítko <strong>Exportovat</strong>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            Záložka <strong>Vlastnosti</strong> poskytuje přehledný technický souhrn otevřeného videa a aktuálního výběru (pouze pro čtení):
+            <strong>Soubor a formát</strong> (kontejner, velikost, bitrate), <strong>Video a Audio stopy</strong> (kodeky, rozlišení, FPS, vzorkování),
+            <strong>Timeline</strong> (celková délka, počet stop/klipů, rozsah <em>In / Out</em>) a detail <strong>Vybraný klip</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/video_properties.png" alt="Panel Vlastnosti ve Video Editoru s parametry souboru, kodeků, timeline a vybraného klipu">
+            <figcaption>Obr. 8 — Panel Vlastnosti: kompletní metadata kontejneru a kodeků, statistiky Timeline a přehled vybraného klipu</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout Režim úprav (zobrazí/skryje časovou osu a odemkne Nástroje)</td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát / Pozastavit přehrávání</td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Krokování přesně o <strong>1 snímek</strong> zpět / vpřed</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>C</kbd></td><td><em>(Edit Mód)</em> Nástroj <strong>Výběr</strong> / <strong>Žiletka (Razor)</strong></td></tr>
+            <tr><td><kbd>B</kbd></td><td><em>(Edit Mód)</em> Okamžitý střih všech klipů v pozici přehrávací hlavy</td></tr>
+            <tr><td><kbd>I</kbd> / <kbd>O</kbd></td><td><em>(Edit Mód)</em> Nastavit značku <strong>Mark In</strong> / <strong>Mark Out</strong> na přehrávací hlavě</td></tr>
+            <tr><td><kbd>N</kbd> / <kbd>L</kbd></td><td><em>(Edit Mód)</em> Přepnout <strong>Snap</strong> / Přepnout <strong>Link &amp; Unlink</strong> vybraného klipu</td></tr>
+            <tr><td><kbd>Del</kbd></td><td><em>(Edit Mód)</em> Smazat vybraný klip (včetně propojené stopy)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Vyrenderovat a uložit projekt videa / Obnovit originální video (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši nad videem</strong></td><td>Zoom náhledu videa (<code>25 % – 600 %</code>); <strong>Prostřední tlačítko + tažení</strong> = posun (Pan)</td></tr>
+            <tr><td><strong><kbd>Alt</kbd> + Kolečko nad Timeline</strong></td><td>Zoom časové osy ke kurzoru (<code>5 – 600 px/s</code>)</td></tr>
+            <tr><td><strong><kbd>Shift</kbd> + Kolečko nad Timeline</strong></td><td>Změna výšky řádků stop (<code>28 – 110 px</code>)</td></tr>
+            <tr><td><strong><kbd>Ctrl</kbd> + Kolečko</strong> / <strong>Kolečko nad Timeline</strong></td><td>Horizontální posun časem / Vertikální posun stop (pokud je více než 4 stopy)</td></tr>
+            <tr><td><strong><kbd>Alt</kbd> + Tažení klipu</strong> / <strong>Dvojklik na posuvník</strong></td><td>Duplikovat klip / Resetovat posuvník v panelu Nástroje na výchozí hodnotu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, EXPORT & CO MĚNÍ VE HŘE ===================== -->
+    <section id="export-save" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Export &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) provede Video Editor dvě věci najednou:
+        </p>
+        <ol>
+            <li><strong>Vyrenderuje finální video</strong> (včetně všech transformací, barvení, FX vrstev, přechodů a smíchaného audia) podle nastavení v sekci <em>Export</em> do složky <code>Edit/Edited/videos/...</code>.</li>
+            <li><strong>Uloží kompletní rozpracovanou timeline (<code>V2</code>)</strong> do SQLite databáze projektu — při příštím otevření stejného souboru se tak vrátíte přesně ke všem svým stopám, střihům a efektům a můžete pokračovat v práci!</li>
+        </ol>
+        <p>
+            Při balení a kopírování do hry (<kbd>F4</kbd> / <kbd>F5</kbd>) CPal4D Editor automaticky zazálohuje původní herní video
+            (<code>.bak</code>) a nakopíruje vaše nové video do složky <code>videos/</code> ve hře. Pro maximální kompatibilitu
+            se starším enginem CPal2D doporučujeme u herních videí ponechat kodek <strong><code>AVI (MJPEG - Legacy)</code></strong>
+            a rozlišení <strong><code>Původní</code></strong> nebo <strong><code>800×600 (CPal2D)</code></strong>.
+        </p>
+    </section>
+
+</body>
+</html>

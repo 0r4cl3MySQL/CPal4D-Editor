@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CPAL4D/CPAL4D.vcxproj" Id="645f1217-2b70-4201-866b-b6e8a8c9f1d3">
+    <BuildDependency Project="WebScoreProxy/WebScoreProxy.vcxproj" />
+  </Project>
+  <Project Path="WebScoreProxy/WebScoreProxy.vcxproj" Id="3e08bf3b-5b55-48fd-b6e2-d48deac3081e">
+    <Platform Project="Win32" />
+  </Project>
+</Solution>

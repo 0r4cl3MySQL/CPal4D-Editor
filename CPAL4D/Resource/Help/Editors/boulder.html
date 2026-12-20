@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Boulder / Bublanina</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Boulder — Editor minihry Bublanina (<code>boulder/boulder.rom</code>)</h1>
+        <p>Specializovaný editor kopací arkády <strong>Bublanina</strong> (inspirováno klasikou <em>Boulder Dash</em>, <code>boulder/boulder.rom</code> → <code>boulder/boulder.ini</code>) — scrollovací mřížka <code>32 × 24</code>, automatické střídání pozadí po 5 úrovních, automatické počítání diamantů (<code>ID 25 / 26</code>) a synchronizovaná pozice hrdiny (<code>ID 49</code>)</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v boulder/boulder.rom (Pouze CDR-40)</span>
+            <span class="badge green">Mřížka 32×24 &amp; 7 Nástrojů (V, B, E, G, M, I, P)</span>
+            <span class="badge amber">Auto-počet diamantů &amp; Hrdina (ID 49)</span>
+            <span class="badge purple">Scrollovací pozadí (mění se po 5 levelech)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Scrollovací pozadí</a>
+        <a href="#how-to-enter">Jak editor spustit (z boulder/boulder.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Levely &amp; Časový limit)</a>
+        <a href="#drawing-tiles">Kreslení, Dlaždice &amp; Auto-počítání diamantů</a>
+        <a href="#hero-entity">Inspektor entit: Hrdina (ID 49 &amp; hero=)</a>
+        <a href="#general-props">Parametry úrovně &amp; Sekce [general]</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & SCROLLOVACÍ POZADÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Boulder (Bublanina) &amp; Jak funguje scrollovací pozadí</h2>
+        <p>
+            <strong>Boulder (Bublanina)</strong> je arkádová minihra na principu klasického <em>Boulder Dashe</em> — hráč se prokopává
+            bublaninou, vyhýbá se padajícím objektům a sbírá cílové diamanty/třešně před vypršením časového limitu.
+            Minihra se vyskytuje <strong>pouze v jediném vydání — CD-Romek 40 (CDR-40)</strong>.
+        </p>
+        <ul>
+            <li><strong>Velká scrollovací mapa (<code>32 × 24</code> buněk):</strong> Na rozdíl od pevného plátna v <em>Loco</em> nebo <em>UGH</em> využívá Bublanina větší herní mřížku <strong><code>32 × 24</code> buněk</strong> (<code>line00</code> až <code>line23</code>) se <strong>scrollovacím pozadím</strong>, které se ve hře posouvá za hrdinou.</li>
+            <li><strong>Automatické střídání pozadí po 5 úrovních:</strong> Grafika pozadí se v enginu automaticky mění každých 5 úrovní podle vzorce <code>(level - 1) / 5</code> (úrovně 1–5 = <code>Frame 0</code>, úrovně 6–10 = <code>Frame 1</code>, úrovně 11–15 = <code>Frame 2</code> atd.). V pravém panelu <em>Parametry úrovně</em> si můžete náhled libovolného pozadí kdykoliv přepnout polem <strong>Náhled pozadí (Frame)</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/boulder_main.png" alt="Hlavní okno editoru Boulder (Bublanina) se scrollovací mapou 32x24, pozadím, horní lištou, pravým panelem Nástroje a paletou dlaždic dole">
+            <figcaption>Obr. 1 — Editor Boulder (Bublanina): herní mapa 32 × 24 se scrollovacím pozadím, horní Boulder Toolbar, pravý panel Nástroje a spodní Content Browser</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z BOULDER/BOULDER.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>boulder/boulder.rom</code>)</h2>
+        <p>
+            Bublanina má vlastní složku <strong><code>boulder</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>boulder/boulder.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>boulder</code></strong>, otevřete <strong><code>boulder.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>boulder</code>).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Boulder Editoru:</strong> Horní lišta se přepne na <strong>Boulder Toolbar</strong>, pravý panel načte nástroje pro <em>Bublaninu</em> a spodní <strong>Obsah gfx</strong> zobrazí kompletní paletu všech dlaždic (<code>ID 0..N</code>). <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/boulder_rom_select.png" alt="Otevřený soubor boulder/boulder.rom v ROM Editoru mimo režim úprav s vybranou variantou Boulder">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete boulder/boulder.rom a v rozbalovacím seznamu vyberte variantu minihry (boulder)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/boulder_rom_enter.png" alt="Otevřený soubor boulder/boulder.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Boulder Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Boulder (Bublanina)</h2>
+
+        <figure class="figure">
+            <img src="../Img/boulder_toolbar.png" alt="Nástrojová lišta Boulder se všemi 12 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Boulder: Ukončit, Výběr (V), Štětec (B), Guma (E), Plechovka (G), Obdélník (M), Kapátko (I), Hrdina (P), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Bublaniny a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>boulder.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Vybere buňku na mřížce <code>32 × 24</code>, zobrazí její <code>ID</code> v panelu a označí ji v Content Browseru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td>Kreslí vybranou dlaždici podle velikosti štětce (<code>1–10 × 1–10</code>) a automaticky přepočítává počet diamantů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Maže buňky na <strong><code>-1</code> (prázdný prostor / vzduch)</strong> a přepočítává diamanty.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td>Vyplní souvislou oblast stejného ID vybranou dlaždicí a přepočítá diamanty.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td>Tažením vyznačí obdélník a po puštění jej vyplní vybranou dlaždicí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td>Nabere <code>ID</code> dlaždice pod kurzorem, označí jej v Content Browseru a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Umístit hrdinu</strong></td><td><kbd>P</kbd></td><td>Přepne panel nástrojů na <strong>Inspektor entit (Hráč)</strong> — kliknutím nebo tažením přesune hrdinu (<code>ID 49</code> + <code>hero=</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk <code>32 × 24</code> (synchronizováno s políčkem v panelu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený <code>boulder.ini</code> do <code>Edit/Edited/</code> i projektové databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely &amp; Časový limit)</h2>
+        <p>
+            Horní sekce pravého panelu <strong>Nástroje</strong> řídí všechny úrovně v souboru <code>boulder.ini</code>
+            (všechny akce jsou plně vratné přes <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/boulder_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Boulder">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr levelu, Přidat/Duplikovat/Smazat úroveň, Časový limit a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level</strong></td>
+                <td>Výběr úrovně (<code>Úroveň 1, 2, 3…</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat úroveň</strong></td>
+                <td>Vytvoří novou čistou úroveň <code>32 × 24</code> (vše <code>-1</code>) s časem <code>300 000 ms</code> (5 minut), automaticky vypočteným pozadím <code>(id - 1) / 5</code> a hrdinou (<code>ID 49</code>) na souřadnici <code>[1, 1]</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Duplikovat / Smazat úroveň</strong></td>
+                <td><em>Duplikovat</em> vytvoří 1:1 kopii aktuálního levelu; <em>Smazat úroveň</em> jej odstraní a přečísluje zbývající od 1 (poslední úroveň smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Časový limit (<code>time</code>)</strong></td>
+                <td>Časový limit aktuální úrovně v <strong>milisekundách</strong> (<code>0 – 999 999 ms</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení vyčistí celou mřížku <code>32 × 24</code> na <code>-1</code>, <strong>ponechá na mapě hrdinu (<code>ID 49</code>)</strong> na jeho aktuální pozici a vynuluje počet diamantů.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== KRESLENÍ, DLAŽDICE & DIAMANTY ===================== -->
+    <section id="drawing-tiles" data-sec>
+        <h2>2. Sekce „Kreslení“, Content Browser &amp; Automatické počítání diamantů</h2>
+        <p>
+            V sekci <strong>Kreslení</strong> vidíte aktuálně vybranou dlaždici (<code>Dlaždice ID: N</code> nebo <code>Prázdno (-1)</code>),
+            nastavujete <strong>Velikost štětce</strong> (<code>1–10 × 1–10</code>) a ovládáte 3 přepínače viditelnosti:
+            <strong>Zobrazit pozadí</strong>, <strong>Zobrazit bublaninu</strong> (dlaždice mapy) a <strong>Zobrazit mřížku</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/boulder_panel_drawing.png" alt="Sekce Kreslení, Vlastnosti dlaždic a Soubory a vlastnosti v pravém panelu Boulder">
+            <figcaption>Obr. 6 — Sekce Kreslení, Vlastnosti dlaždic a spodní Property Grid (Parametry úrovně + Sekce [general])</figcaption>
+        </figure>
+
+        <div class="callout file">
+            <div class="callout-title">Automatické počítání diamantů (<code>ID 25</code> &amp; <code>ID 26</code> → <code>numdiamonds</code>)</div>
+            Po každém tahu štětcem, gumou, plechovkou, obdélníkem nebo smazání dlaždice (<kbd>Del</kbd>) editor automaticky projde celou
+            mřížku a spočítá všechny cílové sběratelné objekty s <strong><code>ID 25</code> nebo <code>ID 26</code></strong>.
+            Výsledek okamžitě zapíše do parametru <strong><code>Diamanty (numdiamonds)</code></strong> v dolním Property Gridu.
+            Pokud chcete, aby pro dokončení úrovně stačilo sebrat jen část diamantů na mapě, můžete hodnotu <code>numdiamonds</code>
+            po dokončení kreslení ručně snížit přímo v Property Gridu!
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/boulder_tiles_cb.png" alt="Spodní Content Browser v editoru Boulder zobrazující všechny dlaždice (ID 0..N)">
+            <figcaption>Obr. 7 — Content Browser v Boulder (Bublanina): přehled všech dlaždic bublaniny, kamenů, zdí a diamantů (ID 25 / 26)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== INSPEKTOR ENTIT: HRDINA ===================== -->
+    <section id="hero-entity" data-sec>
+        <h2>3. Inspektor entit: Hrdina (<code>ID 49</code> &amp; <code>hero=X,Y,dir</code>)</h2>
+        <p>
+            Stiskem <strong><kbd>P</kbd></strong> (tlačítko <em>Umístit hrdinu</em>) se pravý panel nástrojů přepne na
+            <strong>Inspektor a Vkládání entit</strong> s číselníky <strong>Pozice X (<code>0–31</code>)</strong> a
+            <strong>Pozice Y (<code>0–23</code>)</strong>.
+        </p>
+        <p>
+            Hrdinu můžete přesouvat buď číselníky, nebo <strong>kliknutím a tažením přímo po mapě</strong>.
+            Editor při každém přesunu automaticky zajistí dvojitou synchronizaci, kterou vyžaduje engine:
+            <strong>
+                odstraní starou značku hrdiny (<code>ID 49</code>) z mřížky <code>lineXX</code>, zapíše <code>49</code> na novou buňku
+                a zároveň aktualizuje klíč <code>hero=X,Y,dir</code>
+            </strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/boulder_panel_hero.png" alt="Inspektor entit v editoru Boulder (nástroj P) se souřadnicemi X a Y hráče">
+            <figcaption>Obr. 8 — Inspektor entit (nástroj P): přesné nastavení startovní pozice hrdiny (X: 0–31, Y: 0–23) synchronizované s dlaždicí ID 49</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== PARAMETRY ÚROVNĚ & SEKCE [GENERAL] ===================== -->
+    <section id="general-props" data-sec>
+        <h2>4. Sekce „Soubory a vlastnosti“ (Parametry úrovně &amp; <code>[general]</code>)</h2>
+        <p>
+            Spodní Property Grid obsahuje dvě skupiny:
+        </p>
+        <ul>
+            <li>
+                <strong>Parametry úrovně:</strong>
+                <ul>
+                    <li><strong><code>Diamanty (numdiamonds)</code>:</strong> Počet diamantů potřebných k dokončení úrovně (automaticky se přepočítává podle <code>ID 25 / 26</code>, lze jej ale i ručně přepsat).</li>
+                    <li><strong><code>Náhled pozadí (Frame)</code>:</strong> Přepíná snímek scrollovacího pozadí v editoru (výchozí hodnota je <code>(level - 1) / 5</code>).</li>
+                </ul>
+            </li>
+            <li><strong>Sekce <code>[general]</code>:</strong> <code>numlevels</code> (pouze pro čtení), editovatelný <strong><code>startlevel</code></strong> a cesta <code>levelini</code> (pouze pro čtení).</li>
+        </ul>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Boulder a vrátit se do ROM Editoru (<code>boulder.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma (<code>-1</code>) / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Přepnout na nástroj <strong>Umístit hrdinu</strong> (synchronizuje <code>ID 49</code> i <code>hero=</code>)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Vymazat vybranou dlaždici na <code>-1</code> (a přepočítat diamanty)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku <code>32 × 24</code> / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro mapu, úrovně, čas, diamanty i hrdinu</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru do <code>Edit/Edited/</code> / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr buňky</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>BoulderEncoder</code> kompletní soubor <code>boulder.ini</code>
+            (<code>[general]</code> + všechny úrovně <code>line00–line23</code>, <code>numdiamonds</code>, <code>time</code> a <code>hero</code>)
+            do <code>Edit/Edited/</code> i projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše upravené nebo zcela nové úrovně pro
+            <strong>Bublaninu (Boulder)</strong> včetně nového rozvržení bublaniny, kamenů, diamantů, pozice hrdiny a časových limitů.
+        </p>
+    </section>
+
+</body>
+</html>

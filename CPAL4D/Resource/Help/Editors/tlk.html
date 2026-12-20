@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - TLK Editor (Dialogy &amp; Cutscény)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .node-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 44px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>TLK Editor (Dialogové stromy &amp; Cutscény — <code>.tlk</code>)</h1>
+        <p>Vizuální uzlový editor herních rozhovorů a dialogových scén — větvení otázek a odpovědí, stavové bity, přehrávání dabingu přímo v uzlech a ukládání vlastního rozvržení</p>
+        <div class="badge-row">
+            <span class="badge blue">Node Graph (Typ B / C / A)</span>
+            <span class="badge green">Přehrávání dabingu (.txf / .gid)</span>
+            <span class="badge amber">Stavový Bitmask (1–64 / -1)</span>
+            <span class="badge purple">Ukládání rozvržení grafu</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Uzlový graf</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#dialog">Dialog Přidat / Upravit uzel</a>
+        <a href="#bitmask">Stavový Bitmask</a>
+        <a href="#audio-wires">Dabing, Graf &amp; Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.tlk)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & UZLOVÝ GRAF ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.tlk</code> &amp; Jak funguje uzlový graf</h2>
+        <p>
+            Soubor <code>.tlk</code> (<em>CP Talk 2.4</em>) řídí <strong>interaktivní dialogy a rozhovorové cutscény</strong> ve hře.
+            Sám o sobě neobsahuje texty ani zvukové soubory — místo toho funguje jako <strong>logický scénář (graf uzlů)</strong>,
+            který pomocí číselných ID odkazuje na repliky a dabing v souboru <code>texts.txf</code> (nebo stejnojmenném <code>.txf</code>)
+            a na přiřazení postav v <code>.gid</code>.
+        </p>
+        <p>
+            Editor automaticky sestaví přehledný <strong>Node Graph</strong> zleva doprava podle hloubky rozhovoru:
+            od vstupního uzlu <strong>Začátek</strong> přes jednotlivé dialogové uzly a rozcestníky až po <strong>Konec Scény</strong>.
+            Vaše vlastní rozvržení pozic uzlů se ukládá do projektové databáze, takže při příštím otevření zůstanou přesně tam, kde jste je nechali.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/tlk_main.png" alt="Hlavní okno TLK Editoru s dialogovým uzlovým grafem">
+            <figcaption>Obr. 1 — TLK Editor: uzlový graf dialogové scény od uzlu Začátek přes jednotlivé dialogové uzly až po Konec Scény</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda uzlů a propojovacích drátů</strong><span>Barvy a stavy v grafu</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek v grafu</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="node-badge" style="background:#0064c8;"></span><strong>Začátek (ID: X)</strong></td>
+                <td>Vstupní uzel scény (<code>Init</code>). Automaticky vede modré dráty na všechny uzly, na které neodkazuje žádný jiný uzel (vstupní body dialogu).</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#329650;"></span><strong>Uzel Typ B (Zelený)</strong></td>
+                <td><strong>Lineární dialogový uzel (36 B — nejpoužívanější)</strong> — obsahuje přesně <strong>1 volbu</strong> (jedna replika → jedna odpověď → pokračování na další uzel). Tvoří drtivou většinu všech dialogů ve hře.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#963c96;"></span><strong>Rozcestník Typ C (Fialový)</strong></td>
+                <td><strong>Speciální směrovací uzel (Maska <code>-1</code>)</strong> — neobsahuje texty, ale pole až <strong>15 cílových ID</strong> pro větvení scény. Nelze jej rozbalit.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#3264b4;"></span><strong>Uzel Typ A (Modrý)</strong></td>
+                <td><strong>Větvený dialogový uzel (72 B)</strong> — podporuje až <strong>3 samostatné volby</strong> (<em>Volba 1–3</em>), každou s vlastní replikou, odpovědí a cílovým uzlem. V originálních hrách se prakticky nepoužívá, ale engine i editor jej plně podporují.</td>
+            </tr>
+            <tr>
+                <td><span class="node-badge" style="background:#b43232;"></span><strong>Konec Scény (Červený)</strong></td>
+                <td>Ukončení dialogu a návrat do hry (interní ID <code>9999</code>). Vedou do něj <strong>červené dráty</strong> ze všech voleb, které mají <code>Cílový uzel &lt;= 0</code> (např. <code>-1</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #00b400;"></span><strong>Zelený okraj uzlu / Žlutý výběr</strong></td>
+                <td><strong>Zelený rámeček</strong> označuje uzel upravený v aktuálním projektu. <strong>Žlutá záře</strong> označuje aktuálně vybraný uzel.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta TLK Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/tlk_toolbar.png" alt="Nástrojová lišta TLK Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta TLK Editoru (upravit uzel, přidat uzel, smazat uzel, přehrát dabing, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Upravit vybraný uzel</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře editační dialog pro aktuálně vybraný uzel na plátně (tlačítko svítí modře po dobu otevření dialogu).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat nový uzel</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vytvoření nového uzlu s automaticky navrženým dalším volným <code>ID uzlu</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat vybraný uzel</strong></td><td><kbd>Del</kbd></td><td>Odstraní vybraný uzel z grafu (poslední zbývající uzel ve scéně nelze smazat; uzly <em>Začátek</em> a <em>Konec</em> smazat nelze).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát dabing</strong></td><td><kbd>Mezerník</kbd></td><td>Přehraje navázaný dabing aktuálně vybraného uzlu (zašedne po dobu přehrávání zvuku).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy v DB (včetně vlastního rozvržení uzlů), smaže upravený <code>.tlk</code> z <code>Edit/Edited/</code> a načte originál.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží úpravy uzlů i jejich rozvržení do DB a zakóduje fyzický <code>.tlk</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.tlk</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DIALOG PŘIDAT / UPRAVIT UZEL ===================== -->
+    <section id="dialog" data-sec>
+        <h2>Dialog Přidat / Upravit uzel (<kbd>Ctrl+N</kbd> / <kbd>Ctrl+E</kbd>)</h2>
+        <p>
+            Veškerá logika každého dialogového uzlu se nastavuje v dialogu <strong>Nový uzel / Úprava uzlu</strong>.
+            Dialog automaticky hlídá neuložené změny (při pokusu o zavření se zeptá) a při potvrzení zapíše změnu do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <div class="ed-head green"><strong>Typ B — Lineární dialogový uzel (1 volba)</strong><span>Nejpoužívanější typ v originálních hrách</span></div>
+        <p>
+            <strong>Typ B</strong> je základní a nejčastěji používaný uzel pro běžný plynulý rozhovor (výchozí volba při přidání nového uzlu).
+            Používá pouze záložku <strong>Volba 1</strong> (<em>Volba 2</em> a <em>Volba 3</em> jsou uzamčeny) a stavový Bitmask.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/tlk_dialog_type_b.png" alt="Dialog Úprava uzlu v TLK Editoru pro Typ B (1 volba)">
+            <figcaption>Obr. 3 — Dialog Úprava uzlu v režimu Typ B (1 volba): ID uzlu, výběr typu, stavový Bitmask a aktivní záložka Volba 1 s výběrem repliky, odpovědi a cílového uzlu</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Detailní popis všech polí v dialogu</strong><span>Co přesně každá volba dělá</span></div>
+        <table>
+            <tr><th style="width:28%;">Pole / Ovládací prvek</th><th>Přesný význam a funkce</th></tr>
+            <tr>
+                <td><strong>ID uzlu (<code>Question ID</code>)</strong></td>
+                <td>Unikátní číselný identifikátor uzlu v rámci souboru <code>.tlk</code>. Na toto číslo se odkazují ostatní uzly ve svém poli <em>Cílový uzel</em>. Při přidávání nového uzlu editor automaticky předvyplní další volné číslo.</td>
+            </tr>
+            <tr>
+                <td><strong>Typ uzlu</strong></td>
+                <td>
+                    Určuje binární strukturu a možnosti uzlu:
+                    <ul>
+                        <li><strong>Typ B (1 volba):</strong> Nejpoužívanější lineární uzel — odemkne pouze záložku <em>Volba 1</em> (<em>Volba 2</em> a <em>3</em> jsou zamčené) a stavové přepínače.</li>
+                        <li><strong>Typ C (Rozcestník):</strong> Zamkne záložky <em>Volba 1–3</em> i stavové přepínače (nastaví stav na <code>-1</code>) a odemkne spodní seznam <strong>Cílových uzlů</strong> (až 15 cílů).</li>
+                        <li><strong>Typ A (3 volby):</strong> Odemkne všechny 3 záložky <em>Volba 1</em>, <em>Volba 2</em>, <em>Volba 3</em> i stavové přepínače (v originálních hrách se nepoužívá, ale lze jej využít pro vlastní větvené mody).</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Záložky <code>Volba 1</code> / <code>Volba 2</code> / <code>Volba 3</code></strong></td>
+                <td>
+                    Každá volba představuje jednu větev rozhovoru (u Typu B je aktivní jen <em>Volba 1</em>, u Typu A všechny tři):
+                    <ul>
+                        <li><strong>Replika (<code>textIdAudio</code>):</strong> Text/dabing otázky nebo úvodní promluvy z <code>.txf</code> (v grafu označeno <code>R [ID]</code>). Hodnota <code>0</code> = bez textu.</li>
+                        <li><strong>Odpověď (<code>textIdSubtitle</code>):</strong> Text/dabing reakce na repliku z <code>.txf</code> (v grafu označeno <code>O [ID]</code>). Hodnota <code>0</code> = bez textu.</li>
+                        <li><strong>Cílový uzel (<code>nextNodeId</code>):</strong> ID uzlu, na který rozhovor po přehrání této volby plynule přejde. Hodnota <strong><code>-1</code> nebo <code>0</code></strong> ukončí dialog (drát vede do červeného uzlu <em>Konec Scény</em>).</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Seznam cílů (jen pro Typ C)</strong></td>
+                <td>Tlačítka <strong>Přidat</strong> a <strong>Odebrat</strong> spravují seznam až <strong>15 cílových ID</strong>, na které Rozcestník směruje rozhovor.</td>
+            </tr>
+        </table>
+
+        <div class="callout file">
+            <div class="callout-title">Chytré filtrování textů podle postav v místnosti (<code>.gid</code>)</div>
+            Rozbalovací seznamy <strong>Replika</strong> a <strong>Odpověď</strong> zobrazují formát <code>ID: [Postava X] Text...</code>.
+            Editor si při načtení scény zapamatuje všechny postavy, které v daném <code>.tlk</code> vystupují, a automaticky filtruje nabídku textů z <code>.txf</code>
+            právě na tyto postavy — nemusíte se tak probírat tisíci řádků z jiných částí hry. Zároveň podle vybraného textu v <em>Volbě 1</em>
+            automaticky aktualizuje <strong>ID Postavy (Actor)</strong> v hlavičce uzlu.
+        </div>
+
+        <div class="ed-head purple"><strong>Typ C — Rozcestník (Maska <code>-1</code>)</strong><span>Směrování na více cílových uzlů</span></div>
+        <p>
+            <strong>Typ C</strong> se v originálních hrách objevuje v několika vybraných scénách jako interní rozcestník.
+            Neobsahuje žádné texty ani stavové přepínače (stav je pevně nastaven na <code>-1</code>) — místo toho spravujete
+            pomocí tlačítek <strong>Přidat</strong> a <strong>Odebrat</strong> seznam až <strong>15 cílových ID</strong>, na která uzel odkazuje.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/tlk_dialog_type_c.png" alt="Dialog Úprava uzlu přepnutý na Typ C (Rozcestník) se seznamem cílových uzlů">
+            <figcaption>Obr. 4 — Dialog Úprava uzlu v režimu Typ C (Rozcestník): stavový Bitmask je pevně -1 a upravuje se pouze pole cílových ID (max. 15)</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Typ A — Větvený uzel (3 volby)</strong><span>Podporováno enginem pro vlastní mody</span></div>
+        <p>
+            <strong>Typ A</strong> je rozšířená 72bajtová varianta dialogového uzlu, která odemkne všechny tři záložky
+            (<strong>Volba 1</strong>, <strong>Volba 2</strong> i <strong>Volba 3</strong>) v jediném uzlu.
+            Ačkoliv se v žádném z originálních herních <code>.tlk</code> souborů nevyskytuje, formát i editor jej při přidávání nebo úpravě uzlu plně podporují.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/tlk_dialog_type_a.png" alt="Dialog Úprava uzlu přepnutý na Typ A (3 volby) se všemi aktivními záložkami">
+            <figcaption>Obr. 5 — Dialog Úprava uzlu v režimu Typ A (3 volby): všechny tři záložky Volba 1–3 jsou aktivní a každá má vlastní repliku, odpověď a cílový uzel</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Jak přidat nový uzel a zapojit ho do rozhovoru (<kbd>Ctrl+N</kbd>)</strong><span>Postup krok za krokem</span></div>
+        <p>
+            Propojovací dráty v TLK Editoru se netahají myší — graf je <strong>automaticky vykresluje podle čísel <code>ID uzlu</code> a <code>Cílový uzel</code></strong>.
+            Pokud chcete do rozhovoru vložit nový uzel (např. mezi uzel <code>5</code> a uzel <code>6</code>), postupujte takto:
+        </p>
+        <ol>
+            <li>Stiskněte <kbd>Ctrl+N</kbd> (nebo tlačítko <strong>Přidat nový uzel</strong> na liště). Editor automaticky navrhne další volné <strong>ID uzlu</strong> (např. <code>12</code>), výchozí <strong>Typ B (1 volba)</strong>, stav <strong>Aktivní (1)</strong> a cíl <code>-1</code>.</li>
+            <li>Zvolte <strong>Typ uzlu</strong> (B / C / A), vyberte <strong>Repliku</strong> a <strong>Odpověď</strong> ze seznamu textů <code>.txf</code> a nastavte <strong>Cílový uzel</strong> na navazující uzel (např. <code>6</code>, nebo <code>-1</code> pro ukončení scény).</li>
+            <li>Potvrďte tlačítkem <strong>Vytvořit</strong>. Nový uzel se objeví v grafu se <strong>zeleným okrajem</strong> (upravený).</li>
+            <li><strong>Zapojení do toku dialogu:</strong> Dokud na nový uzel <code>12</code> neukazuje žádný jiný uzel, napojí ho editor automaticky přímo na modrý uzel <strong>Začátek</strong> (jako nový vstupní bod scény). Aby navazoval za uzel <code>5</code>, vyberte uzel <code>5</code>, stiskněte <kbd>Ctrl+E</kbd> a změňte jeho <strong>Cílový uzel</strong> z <code>6</code> na <code>12</code>.</li>
+            <li>Graf okamžitě přepojí dráty na <code>5 → 12 → 6</code> a automatické napojení ze <em>Začátku</em> zmizí.</li>
+        </ol>
+
+        <div class="callout warn">
+            <div class="callout-title">Pozor na duplicitní ID a limit vstupních bodů</div>
+            <ul>
+                <li><strong>Stejné ID přepíše uzel:</strong> Pokud při vytváření nového uzlu zadáte <code>ID uzlu</code>, které už ve scéně existuje, editor existující uzel <strong>aktualizuje (přepíše)</strong> místo vytvoření nového.</li>
+                <li><strong>Maximálně 3 vstupní body:</strong> Binární hlavička souboru <code>.tlk</code> podporuje nejvýše <strong>3 ne-odkazované vstupní uzly</strong> (<em>Entry Points</em>). Každý nový uzel, který nemá být samostatným začátkem scény, proto vždy napojte z některého předchozího uzlu.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== STAVOVÝ BITMASK ===================== -->
+    <section id="bitmask" data-sec>
+        <h2>Stavový Bitmask (Příznaky uzlu)</h2>
+        <p>
+            U uzlů <strong>Typ B</strong> a <strong>Typ A</strong> určuje chování enginu v daném bodě rozhovoru číselná hodnota
+            <strong>Stavový Bitmask</strong> (<code>stateBitmask</code>). V dialogu ji nemusíte počítat z hlavy — stačí zaškrtnout
+            požadované kombinace příznaků a editor zobrazí výsledný součet:
+        </p>
+
+        <table>
+            <tr><th style="width:14%;">Hodnota</th><th style="width:28%;">Zaškrtávátko v dialogu</th><th>Co přesně dělá ve hře</th></tr>
+            <tr><td><strong><code>1</code></strong></td><td><strong>Aktivní</strong></td><td>Standardní zapnutý dialogový uzel (výchozí stav pro nové uzly). Pokud není nastaven, uzel je neaktivní / přeskočen.</td></tr>
+            <tr><td><strong><code>2</code></strong></td><td><strong>Ukončit</strong></td><td>Signalizuje enginu, že po dokončení tohoto uzlu se má dialogová scéna ukončit.</td></tr>
+            <tr><td><strong><code>16</code></strong></td><td><strong>Čekat na kliknutí</strong></td><td>Pozastaví postup scény a čeká na interakci / kliknutí hráče, než přejde dál.</td></tr>
+            <tr><td><strong><code>32</code></strong></td><td><strong>Filmová pauza</strong></td><td>Vloží filmovou (cutscénovou) pauzu v průběhu rozhovoru bez přerušení sekvence.</td></tr>
+            <tr><td><strong><code>64</code></strong></td><td><strong>Úkol (Quest)</strong></td><td>Označuje uzel svázaný s postupem úkolu / herním stavem.</td></tr>
+            <tr><td><strong><code>-1</code></strong></td><td><em>Automaticky (Typ C)</em></td><td>Vyhrazeno výhradně pro <strong>Rozcestník (Typ C)</strong> — engine pak nečte volby jako texty, ale jako pole až 15 cílových ID.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DABING, GRAF & VLASTNOSTI ===================== -->
+    <section id="audio-wires" data-sec>
+        <h2>Rozbalení uzlů, Dabing, Organizace grafu &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head green"><strong>Rozbalení uzlu &amp; Přímé přehrávání dabingu</strong><span>Tlačítko šipky (▸ / ▾) v rohu uzlu</span></div>
+        <p>
+            Kliknutím na tlačítko šipky v pravém horním rohu jakéhokoliv uzlu Typu B nebo A jej <strong>rozbalíte</strong>
+            (šířka vzroste z <code>260 px</code> na <code>380 px</code> a ostatní uzly napravo se automaticky odsunou, aby se nepřekrývaly).
+            Uvnitř rozbaleného uzlu vidíte kompletní zalomené texty <strong>Replik (R)</strong> i <strong>Odpovědí (O)</strong> z <code>.txf</code>
+            a barevná tlačítka pro okamžité přehrání dabingu:
+        </p>
+        <ul>
+            <li><strong>Zelená tlačítka <code>▶</code> / <code>▶▶</code>:</strong> Přehrají jednotlivé zvukové stopy <strong>Repliky (R)</strong>, případně všechny části za sebou (<code>▶▶</code> se zobrazí, pokud má replika více navazujících zvuků).</li>
+            <li><strong>Oranžová tlačítka <code>▶</code> / <code>▶▶</code>:</strong> Přehrají jednotlivé nebo všechny zvukové stopy <strong>Odpovědi (O)</strong>.</li>
+            <li><strong>Klávesa <kbd>Mezerník</kbd> (nebo tlačítko Přehrát na liště):</strong> Přehraje postupně kompletní frontu všech zvuků aktuálně vybraného uzlu.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/tlk_expanded_node.png" alt="Rozbalený uzel TLK s texty a tlačítky pro přehrání dabingu">
+            <figcaption>Obr. 6 — Rozbalený uzel s kompletním textem z .txf a barevnými tlačítky pro přehrání dabingu (zelená = Replika, oranžová = Odpověď)</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Organizace grafu</strong><span>Hromadný výběr &amp; ukládání pozic</span></div>
+        <ul>
+            <li><strong>Přesun uzlů:</strong> Libovolný uzel (včetně <em>Začátku</em> a <em>Konce Scény</em>) můžete tažením levým tlačítkem přesunout na přehlednější místo.</li>
+            <li><strong>Hromadný výběr a přesun:</strong> Tažením na prázdném místě (<em>Marquee</em>) nebo držením <kbd>Shift</kbd> / <kbd>Ctrl</kbd> vyberete více uzlů najednou a posunete je společně.</li>
+            <li><strong>Trvalé rozvržení:</strong> Při uložení (<kbd>Ctrl+S</kbd>) se souřadnice všech uzlů zapíší do projektové databáze.</li>
+        </ul>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Přehled scény &amp; seznam všech otázek</span></div>
+        <p>
+            Pravý panel <strong>Vlastnosti</strong> slouží jako přehledový rejstřík celé scény: zobrazuje globální <code>Scene ID</code>,
+            globální stav scény, 6 barevných RGB parametrů scény a seřazený seznam všech otázek (<code>Otázka [ID]</code>)
+            barevně odlišený podle typu (zelená = Typ B, fialová = Typ C, modrá = Typ A).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/tlk_properties.png" alt="Panel Vlastnosti v TLK Editoru s konfigurací scény a seznamem otázek">
+            <figcaption>Obr. 7 — Panel Vlastnosti: globální konfigurace scény (.tlk), RGB parametry a barevně odlišený seznam všech dialogových uzlů</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít dialog <strong>Úprava uzlu</strong> pro vybraný uzel</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Nový uzel</strong></td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td>Smazat vybraný uzel z grafu</td></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát dabing aktuálně vybraného uzlu</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) — podporuje úpravy, mazání i přesuny uzlů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit uzly i jejich rozvržení do DB a zakódovat <code>.tlk</code></td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.tlk</code> soubor a smazat vlastní rozvržení (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery v grafu (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong></td><td>Posun vybraných uzlů; na prázdném místě = obdélníkový výběr (<em>Marquee</em>)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.TLK) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.tlk</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) rozdělí <code>TlkEncoder</code> uzly na <strong>Typ A</strong> (včetně Rozcestníků Typu C)
+            a <strong>Typ B</strong>, obě skupiny seřadí vzestupně podle <code>questionId</code>, automaticky přepočítá vstupní body
+            (<em>Entry Points</em>, max. 3 ne-odkazované uzly) a zapíše binární soubor do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Část / Sekce</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>16 B (zarovnáno)</td><td><code>char[]</code></td><td>Signatura <code>"CP talk 2.4\n\n"</code> doplněná nulami na násobek 4 B.</td></tr>
+            <tr>
+                <td><strong>Globální hlavička</strong></td>
+                <td><strong>116 B</strong> (<code>29 × int32</code>)</td>
+                <td><code>int32[29]</code></td>
+                <td>
+                    <code>[0]</code> <code>globalSceneId</code>, <code>[1]</code> <code>globalState</code>,
+                    <code>[2..7]</code> 6 RGB parametrů UI, <code>[8]</code> počet uzlů Typ A (<code>countA</code>),
+                    <code>[9]</code> počet uzlů Typ B (<code>countB</code>), <code>[10]</code> počet vstupních bodů (<code>0..3</code>),
+                    <code>[11..28]</code> 3× struktura vstupního bodu (po 6 <code>int32</code>).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Uzel Typ A</strong> (<code>× countA</code>)</td>
+                <td><strong>72 B</strong> / uzel</td>
+                <td><code>int32[18]</code></td>
+                <td>
+                    <code>questionId</code>, <code>stateBitmask</code>, <code>expression</code> (ID postavy / <code>-1</code>),
+                    následováno <strong>3× volbou</strong> po 20 B (<code>textIdAudio</code>, <code>textIdSubtitle</code>, <code>conditionId</code>, <code>actionId</code>, <code>nextNodeId</code>).<br>
+                    <em>U Typu C (<code>stateBitmask == -1</code>) je <code>expression</code> počet cílů a 15 intů voleb tvoří ploché pole cílových ID.</em>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Uzel Typ B</strong> (<code>× countB</code>)</td>
+                <td><strong>36 B</strong> / uzel</td>
+                <td><code>int32[9]</code></td>
+                <td>
+                    <code>questionId</code>, <code>stateBitmask</code>, <code>expression</code>,
+                    <strong>1× volba</strong> (20 B) a zakončovací padding <code>-1</code> (4 B).
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) řídí upravený <code>.tlk</code> průběh celého rozhovoru nebo dialogové cutscény:
+            můžete přepojit pořadí replik, přidat nové větve a odpovědi, vyměnit namluvené hlášky z <code>.txf</code>,
+            vložit nebo odstranit filmové pauzy či čekání na kliknutí, nebo upravit směrování rozcestníků.
+        </p>
+    </section>
+
+</body>
+</html>

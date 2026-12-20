@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MiniGameAssembly2 (BomberGirl)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MiniGameAssembly2 — Editor minihry BomberGirl</h1>
+        <p>Specializovaný 3vrstvý editor pro minihru <strong>BomberGirl</strong> (<code>blud.rom</code> → <code>blud3.ini</code> / <code>bomber2.ini</code> / <code>bomber3.ini</code>) — kreslení podlah, zdí a východů (<code>lineXX</code>), pokládání stromů, generátorů Electron, bomb a bonusů (<code>ontopXX</code>), správa hráče, náhodně se pohybujících potvor, klíčů/zámků a kompletní editace sekce <code>[general]</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v blud.rom (CDR 20, 28 &amp; 40)</span>
+            <span class="badge green">3 Vrstvy &amp; 7 Nástrojů (V, B, E, G, M, I, P)</span>
+            <span class="badge amber">Náhodný pohyb potvor (bez tras)</span>
+            <span class="badge purple">10 kategorií [general] &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Kde se nachází</a>
+        <a href="#how-to-enter">Jak editor spustit (z blud.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Levely, Čas, Hudba, Medaile)</a>
+        <a href="#layers-drawing">Vrstva 1 (Podlaha/Zdi) &amp; Vrstva 2 (OnTop + Nepoužitý bonus)</a>
+        <a href="#entities">Vrstva 3: Entity (Hráč, Potvory, Klíče &amp; Zámky)</a>
+        <a href="#general-props">Konfigurace INI ([general] — 10 kategorií)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & KDE SE NACHÁZÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je MiniGameAssembly2 &amp; Kde se nachází</h2>
+        <p>
+            <strong>MiniGameAssembly2 (MGA2)</strong> je dedikovaný editor výhradně pro akční bludišťovou minihru
+            <strong>BomberGirl</strong> (ve stylu klasického Bombermana — ničení stromů a generátorů <em>Electron</em> pomocí bomb,
+            sbírání bonusů a klíčů a útěk otevřeným východem).
+            Minihra <strong>BomberGirl</strong> se nachází v <strong>CD-Romcích 20, 28 a 40</strong>.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Názvy konfiguračních INI souborů v jednotlivých dílech</div>
+            <ul>
+                <li><strong>CDR-20:</strong> Konfigurační soubor se jmenuje <strong><code>blud3.ini</code></strong>.</li>
+                <li><strong>CDR-28 &amp; CDR-40:</strong> Soubory se jmenují <strong><code>bomber2.ini</code></strong> a <strong><code>bomber3.ini</code></strong>.</li>
+                <li><strong>Pohyb potvor:</strong> Na rozdíl od <a href="mga1.html">MGA1</a> se všechny potvory v BomberGirl pohybují <strong>zcela náhodně</strong> (<code>numways = 0</code>) — neexistuje zde žádná vrstva navigačních tras ani nástroj pro kreslení cest!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mga2_main.png" alt="Hlavní okno editoru MiniGameAssembly2 (BomberGirl) s mapou, pravým panelem Nástroje a spodním Content Browserem">
+            <figcaption>Obr. 1 — MiniGameAssembly2 (BomberGirl): pracovní plocha s mapou úrovně, stromy, generátory Electron, potvorami, pravým panelem Nástroje a paletou dlaždic dole</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">Pravidla kolizí vrstev v BomberGirl</div>
+            <ul>
+                <li><strong>Průchozí podlaha (Vrstva 1):</strong> Za platnou průchozí podlahu pro objekty i entity považuje editor dlaždice <strong><code>Frame 0–29</code>, <code>33–39</code> a <code>51</code></strong> (zdi a prázdné díry <code>'0'</code> jsou blokovány).</li>
+                <li><strong>Vrstva 2 (<code>ontopXX</code>) vs. Vrstva 3 (Entity):</strong> Objekty z Vrstvy 2 (stromy, Electrony, bomby, bonusy) nelze položit na buňku, kde stojí Hráč, Potvora nebo Klíč/Zámek — a obráceně žádnou entitu nelze umístit ani přesunout na buňku, kde leží OnTop objekt nebo jiná entita.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z BLUD.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (z <code>blud.rom</code> v ROM Editoru)</h2>
+        <p>
+            Editor se spouští ve dvou krocích přes herní scénu <strong><code>blud.rom</code></strong>
+            v <a href="../editors/rom.html">ROM Editoru</a>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry (mimo Režim úprav):</strong> Ve stromu projektu otevřete <strong><code>blud.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> (v rozbalovacím seznamu bludišť) nejprve vyberte variantu <strong><code>blud3</code> / <code>bomber2</code> / <code>bomber3</code></strong>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do MGA2 Editoru:</strong> Horní lišta se přepne na <strong>MGA2 Toolbar</strong>, pravý panel načte nástroje pro <em>BomberGirl</em> a spodní <strong>Obsah gfx</strong> zobrazí paletu dlaždic. <em>(Teprve uvnitř MGA2 Editoru otevírá klávesa <kbd>F1</kbd> přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/mga2_rom_select.png" alt="Otevřený soubor blud.rom v ROM Editoru mimo režim úprav s vybranou variantou BomberGirl">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete blud.rom a v rozbalovacím seznamu vyberte variantu minihry (blud3 / bomber2 / bomber3)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga2_rom_enter.png" alt="Otevřený soubor blud.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit pro vstup do MiniGameAssembly2">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do MiniGameAssembly2</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MiniGameAssembly2</h2>
+
+        <figure class="figure">
+            <img src="../Img/mga2_toolbar.png" alt="Nástrojová lišta MiniGameAssembly2 se všemi 12 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta MGA2: Ukončit editaci, 7 editačních nástrojů (V, B, E, G, M, I, P), Mřížka, Přichytávání, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav MGA2 a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>blud.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Nikdy nepřepíná vrstvu: na Vrstvě 1/2 vybere dlaždici; na Vrstvě 3 vybírá entity a kliknutím na volné pole nebo tažením je přesouvá.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Kreslí vybranou dlaždici podlahy, zdi nebo OnTop objektu podle velikosti štětce (<code>1×1</code> až <code>15×15</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Nikdy nepřepíná vrstvu: na Vrstvě 1/2 maže buňky na <code>'0'</code>; na Vrstvě 3 okamžitě maže potvory i klíče/zámky pod kurzorem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Vyplní souvislou plochu stejného znaku (na Vrstvě 2 automaticky respektuje platnou podlahu a entity).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Tažením vyznačí obdélník a po puštění jej vyplní vybranou dlaždicí nebo OnTop objektem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Nabere znak pod kurzorem a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Umístit entitu</strong></td><td><kbd>P</kbd></td><td>Automaticky přepne na <strong>Vrstvu 3 (Entity)</strong>. Vkládá Hráče, Potvory nebo Klíče/Zámky na volnou podlahu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk (standardně <code>40 × 40 px</code> dle <code>WALLXSZ / WALLYSZ</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Centruje Hráče a Potvory na střed buňky (<code>+20 px</code>) a Klíče/Zámky na levý horní roh buňky (<code>40 px</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnoví původní INI minihry i případné úpravy medailí v <code>cdromek.ini</code> a vyčistí historii.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše upravený INI soubor minihry (a při změně medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Čas, Mřížka, Hudba &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí správu úrovní a globální nastavení aktuálního levelu.
+            Všechny úpravy se zapisují do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga2_panel_level.png" alt="Sekce Správa úrovně v pravém panelu MiniGameAssembly2">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr levelu, přidání/duplikace/smazání, časový limit, rozměr mřížky, hudba, medaile a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní soubor</strong></td>
+                <td>Zobrazuje název editovaného souboru (<code>blud3.ini</code>, <code>bomber2.ini</code> nebo <code>bomber3.ini</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Aktivní level</strong></td>
+                <td>Výběr úrovně (<code>Úroveň: 1, 2, 3…</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat / Duplikovat / Smazat úroveň</strong></td>
+                <td><em>Přidat</em> vytvoří prázdnou úroveň <code>100 × 80</code> s časem <code>100 000 ms</code> a startem hráče <code>[60, 60]</code>; <em>Duplikovat</em> vytvoří 1:1 kopii; <em>Smazat úroveň</em> odstraní level, přečísluje zbývající od 1 a sníží <code>numlevels</code> (poslední úroveň smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Časový limit (<code>time</code>)</strong></td>
+                <td>Časový limit aktuální úrovně v <strong>milisekundách</strong> (<code>0 – 9 999 999</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Rozměr mřížky</strong></td>
+                <td>Zobrazuje rozměr mřížky aktuální úrovně v buňkách (standardně <code>100 × 80</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Hudba (<code>music</code>)</strong></td>
+                <td>Rozbalovací seznam automaticky naplněný všemi <code>.wav</code>, <code>.ogg</code> a <code>.mp3</code> soubory ze složky <code>Exported-speech.res</code> a <code>Edited</code> (synchronizováno s parametrem <code>music</code> v Property Gridu).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> ve všech příslušných sekcích (<code>[bomber]</code>, <code>[bomber_ed1..4]</code> apod.) v souboru <strong><code>cdromek.ini</code></strong> (příp. <code>cdromek_XX.ini</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení vyčistí celou dlaždicovou mapu (<code>lineXX</code> i <code>ontopXX</code>) aktuální úrovně na <code>'0'</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1 & VRSTVA 2 ===================== -->
+    <section id="layers-drawing" data-sec>
+        <h2>2. Sekce „Vrstvy a kreslení“ — Vrstva 1 (Podlaha/Zdi) &amp; Vrstva 2 (OnTop)</h2>
+        <p>
+            MGA2 rozděluje mapu do <strong>3 nezávislých vrstev</strong>. Na rozdíl od MGA1 nemá přepínač <em>Auto-okraje</em>,
+            protože podlaha, zdi a východ jsou přímo na Vrstvě 1 (<code>mainGfx</code>) a zničitelné překážky i bonusy na Vrstvě 2 (<code>ontopGfx</code>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga2_panel_layers.png" alt="Sekce Vrstvy a kreslení a Vlastnosti dlaždic v MiniGameAssembly2">
+            <figcaption>Obr. 6 — Sekce Vrstvy a kreslení + Vlastnosti dlaždic: přepínač 3 vrstev, Znak v INI, velikost štětce (1–15), viditelnost vrstev a informace o ONTOPFX</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Vrstva 1: Podlaha a Zdi (<code>lineXX</code> → <code>mainGfx</code>)</strong><span>Podlaha, zdi, brána a východ</span></div>
+        <p>
+            Spodní <strong>Obsah gfx</strong> zobrazuje všechny snímky ze souboru <code>maingfx</code> (např. <code>blud3.gfx</code>)
+            ve formátu <code>Fr N ('znak')</code>. Průchozí podlaha jsou snímky <code>0–29</code>, <code>33–39</code> a <code>51</code>;
+            ostatní snímky tvoří pevné neprůchozí zdi, zavřenou bránu (<code>58</code>) a otevřený východ z úrovně (<code>52</code>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga2_layer1_drawing.png" alt="Kreslení podlahy a zdí na Vrstvě 1 v MiniGameAssembly2 se spodním Content Browserem">
+            <figcaption>Obr. 7 — Vrstva 1 (Podlaha a Zdi): kreslení terénu a zdí se zapnutou mřížkou (Ctrl+G) a spodní paletou mainGfx</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Vrstva 2: Objekty a Logika (<code>ontopXX</code> → <code>ontopGfx</code>)</strong><span>Stromy, Electron, Bomby &amp; Bonusy</span></div>
+        <p>
+            Na Vrstvě 2 vybíráte z palety 9 objektů mapovaných znaky <code>'1'..'9'</code> (v poli <em>Vlastnosti dlaždic</em> vždy vidíte
+            konkrétní snímek i kód <code>ONTOPFX</code>):
+            <strong>Strom</strong> (<code>Fr 0</code>), <strong>Spálený strom</strong> (<code>Fr 1</code>),
+            <strong>Zničený Electron</strong> (<code>Fr 12</code>), <strong>Electron</strong> (<code>Fr 13</code> — cílový generátor ke zničení),
+            <strong>Bomba</strong> (<code>Fr 19</code>), <strong>Bonus: Plamen</strong> (<code>Fr 25</code>),
+            <strong>Bonus: Extra bomba</strong> (<code>Fr 26</code>), <strong>Bonus: Extra život</strong> (<code>Fr 27</code>)
+            a <strong>Bonus: Rychlá chůze</strong> (<code>Fr 28</code>).
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">Nepoužitý powerup ve hře: „Bonus: Extra život“ (<code>Frame 27</code> / <code>ONTOPFX = 27</code>)</div>
+            Ačkoliv se grafika bonusu <strong>Extra život</strong> (srdíčko / ikona na snímku <code>27</code>) nachází v souboru
+            <code>ontopgfx</code>, <strong>herní engine tento powerup nikdy nevyužil a ve hře jej zcela ignoruje</strong>!
+            Pokud se jej v editoru pokusíte položit Štětcem (<kbd>B</kbd>), editor zobrazí informační upozornění a jeho vložení zablokuje.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mga2_layer2_ontop.png" alt="Pokládání objektů na Vrstvě 2 (Stromy, Electrony, Bomby, Bonusy) v MiniGameAssembly2">
+            <figcaption>Obr. 8 — Vrstva 2 (Objekty OnTop): pokládání stromů, generátorů Electron a bonusů na průchozí podlahu a paleta ontopGfx dole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: ENTITY ===================== -->
+    <section id="entities" data-sec>
+        <h2>3. Vrstva 3: Entity — Hráč, Potvory, Klíče &amp; Zámky</h2>
+        <p>
+            Přepnutím na <strong>Vrstvu 3</strong> (nebo stiskem <strong><kbd>P</kbd></strong>) se otevře
+            <strong>Inspektor a Vkládání entit</strong> a spodní <strong>Obsah gfx</strong> nabídne všech <strong>13 typů entit</strong>:
+        </p>
+        <ul>
+            <li><strong>Hráč:</strong> <code>[Hráč] BomberGirl</code> (<code>creat5</code>) — má nastavitelný startovní směr (<code>0–3</code>) a rychlost.</li>
+            <li><strong>6 typů potvor (<code>crXX</code>):</strong> <strong>Robot (6)</strong>, <strong>Letavec (7)</strong>, <strong>Pero (8)</strong>, <strong>Golem 1 (9)</strong>, <strong>Golem 2 (10)</strong> a <strong>Koule (11)</strong>. Všechny potvory se ve hře pohybují <strong>náhodně</strong> bez nutnosti kreslit trasy.</li>
+            <li><strong>3 klíče &amp; 3 zámky (<code>keyXX</code>):</strong> <strong>Červený / Fialový / Žlutý klíč (<code>0–2</code>)</strong> a <strong>Červený / Fialový / Žlutý zámek (<code>3–5</code>)</strong>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga2_panel_entities.png" alt="Inspektor a Vkládání entit na Vrstvě 3 v MiniGameAssembly2">
+            <figcaption>Obr. 9 — Vrstva 3 (Inspektor a Vkládání entit): Typ entity, Směr hráče, oddělené seznamy Entita a Klíče a Zámky, Pozice X/Y, Rychlost a Smazat</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Chování nástrojů na Vrstvě 3 (Výběr <kbd>V</kbd> vs. Vkládání <kbd>P</kbd>)</strong><span>Zobrazení v Inspektoru, přesun &amp; sázení</span></div>
+        <ul>
+            <li><strong>Zobrazení vlastností v Panelu nástrojů (pouze v režimu <kbd>V</kbd>):</strong> Chcete-li v pravém <em>Inspektoru a Vkládání entit</em> zobrazit a upravit údaje hráče, potvory nebo klíče/zámku (směr, přesné souřadnice <code>X/Y</code>, rychlost), <strong>musíte entitu nejprve vybrat nástrojem Výběr (<kbd>V</kbd>)</strong>.</li>
+            <li><strong>Přesun vybrané entity (<kbd>V</kbd>):</strong> Po výběru entity nástrojem <kbd>V</kbd> ji můžete rovnou <strong>přetáhnout myší</strong>, nebo stačí <strong>kliknout na jiné volné místo podlahy</strong> a entita se na něj okamžitě přesune.</li>
+            <li><strong>Vkládání nových entit &amp; přesun vybrané (<kbd>P</kbd>):</strong> Nástroj <strong>Umístit entitu (<kbd>P</kbd>)</strong> slouží k <strong>vkládání nových entit</strong> (kliknutím na položku ve spodním <em>Obsahu gfx</em> přejdete do <em>Spawn módu</em> a můžete sázet více entit stejného typu za sebou), případně k <strong>přesunutí entity, kterou jste si předtím vybrali pomocí <kbd>V</kbd></strong>. Samotný režim <kbd>P</kbd> ale entity na mapě nevybírá do Inspektoru.</li>
+            <li><strong>Zrušení výběru:</strong> Pravý klik kdekoliv na plátně okamžitě zruší výběr entity (<em>Deselect</em>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga2_layer3_entities.png" alt="Umisťování hráče, potvor a klíčů/zámků na Vrstvě 3 v MiniGameAssembly2">
+            <figcaption>Obr. 10 — Vrstva 3 na plátně: vybraná entita na podlaze a spodní Content Browser se všemi 6 potvorami, hráčem a 6 klíči/zámky</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== KONFIGURACE INI ([GENERAL]) ===================== -->
+    <section id="general-props" data-sec>
+        <h2>4. Sekce „Soubory a vlastnosti entit“ (<code>[general]</code> — 10 kategorií)</h2>
+        <p>
+            Spodní Property Grid v panelu <strong>Nástroje</strong> obsahuje kompletní, přehledně rozdělenou konfiguraci sekce
+            <strong><code>[general]</code></strong> do <strong>10 sbalovacích kategorií</strong> (všechny hodnoty lze přímo upravovat s podporou Undo/Redo):
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga2_panel_general.png" alt="Rozbalená konfigurace INI ([general]) v pravém panelu MiniGameAssembly2">
+            <figcaption>Obr. 11 — Property Grid Konfigurace INI ([general]): 10 přehledných kategorií pro GFX, OnTop, zvuky i rychlosti všech potvor</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:28%;">Kategorie v <code>[general]</code></th><th>Obsažené parametry</th></tr>
+            <tr><td><strong>1. Základní</strong></td><td><code>numlevels</code>, <code>startlevel</code>, <code>fallenable</code>, <code>cursorenable</code>.</td></tr>
+            <tr><td><strong>2. GFX soubory</strong></td><td><code>backgfx</code>, <code>back_ds</code>, <code>maingfx</code>, <code>ontopgfx</code>, <code>firegfx</code>, <code>keygfx</code>.</td></tr>
+            <tr><td><strong>3. Zakódování</strong></td><td><code>assemblytype</code> (<code>2</code> = BomberGirl), <code>PLRCRTYPE</code> (<code>5</code> = Hráč).</td></tr>
+            <tr><td><strong>4. GFX Nastavení</strong></td><td>Rozsahy snímků podlah (<code>GFXIN0/S</code>), zdí (<code>GFXWALL0/S</code>), východu/brány (<code>GFXEXIT*</code>) a klíčů/zámků (<code>GFXKEY* / GFXLOCK*</code>).</td></tr>
+            <tr><td><strong>5. OnTop GFX nastavení</strong></td><td>CSV mapy <code>GFXONTOP0</code>, <code>GFXONTOPS</code>, <code>ONTOPLOOP</code>, <code>ONTOPWALK</code> (průchodnost) a <code>ONTOPFX</code> (herní logika objektů).</td></tr>
+            <tr><td><strong>6. Zdi (Velikost pole)</strong></td><td><code>WALLXSZ</code> a <code>WALLYSZ</code> (standardně <code>40 × 40 px</code>).</td></tr>
+            <tr><td><strong>7. Konec (Podmínka výhry)</strong></td><td><code>EXITTYPE</code> (<code>0</code> = otevření brány po zničení všech Electronů).</td></tr>
+            <tr><td><strong>8. Zvuky úrovně</strong></td><td><code>music</code> a 12 zvukových efektů (otevření brány, vypršení času, položení/výbuchy bomb, bonusy, spálení keře, zničení Electronu, výhra).</td></tr>
+            <tr><td><strong>9. Vlastnosti potvor</strong></td><td>Zvuk smrti (<code>creatX_cps_kill</code>) a rychlost pohybu (<code>creatX_speed</code>) pro Hráče (<code>5</code>) i všech 6 potvor (<code>6–11</code>).</td></tr>
+            <tr><td><strong>10. Ostatní</strong></td><td><code>dtptype</code> a případné další nestandardní klíče ze sekce <code>[general]</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav MGA2 a vrátit se do ROM Editoru (<code>blud.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>P</kbd></td><td>Umístit entitu (automaticky přepne na Vrstvu 3 — Entity)</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Vycentrovat kameru přímo na hráče (BomberGirl)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybranou potvoru nebo klíč/zámek (Vrstva 3)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat entity k mřížce (<code>40 × 40 px</code>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny úpravy mapy, entit, INI i medailí</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Okamžitě zrušit aktuální výběr (<em>Deselect</em>) v libovolném nástroji a vrstvě</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>BomberEncoder</code> kompletní upravený INI soubor minihry
+            (<code>blud3.ini</code> / <code>bomber2.ini</code> / <code>bomber3.ini</code>) do <code>Edit/Edited/</code>
+            i projektové databáze. Pokud jste upravili hodnoty <strong>Medaile po</strong>, editor zároveň automaticky aktualizuje
+            klíč <code>medalsafter</code> ve všech odpovídajících sekcích souboru <code>cdromek.ini</code> (příp. <code>cdromek_XX.ini</code>).
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě načte vaše přepracované nebo zcela nové úrovně
+            <strong>BomberGirl</strong> — včetně nového rozvržení zdí, stromů, generátorů Electron, bonusů, potvor, jejich rychlostí,
+            vlastních zvuků, hudby na pozadí i upravených limitů pro zisk medailí.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Matematika (math.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .combo-grid {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 12px;
+            line-height: 1.65;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Matematika — Editor příkladů (<code>math/math.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Specializovaný editor výukové minihry <strong>Matematika</strong> (<code>math/math.rom</code> → sekce <code>[math]</code> v <code>cdromek.ini</code>) — správa příkladů <code>ex1..exN</code>, živý náhled zadání a zelené zvýraznění správného výsledku v mřížce <code>1–20</code>, vestavěný matematický parser s tlačítkem <strong>Rychlý výpočet</strong>, přísná validace rozsahu <code>1–20</code> a medaile za počet chyb</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v math/math.rom (CDR 16 &amp; 36)</span>
+            <span class="badge green">Živý náhled rovnice &amp; odpovědi (1–20)</span>
+            <span class="badge amber">Strict limit výsledku: celá čísla 1 až 20</span>
+            <span class="badge purple">Parser (+, −, *, /, :, x, závorky)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Limit výsledku 1–20</a>
+        <a href="#how-to-enter">Jak editor spustit (z math/math.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#exercise-management">Správa příkladů &amp; Medaile</a>
+        <a href="#formula-editor">Editor příkladu, Parser &amp; Rychlý výpočet</a>
+        <a href="#all-combinations">Všech 512 platných kombinací (1–20)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Validace při uložení &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & LIMIT 1-20 ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Matematika &amp; Proč je výsledek omezen na <code>1–20</code></h2>
+        <p>
+            <strong>Matematika (<code>math</code>)</strong> je výuková počtářská minihra, ve které hra zobrazí příklad
+            (např. <code>3-2 = ?</code>) a hráč kliká na správné číslo v mřížce tlačítek <strong><code>1</code> až <code>20</code></strong>
+            (2 řádky po 10 tlačítkách). Minihra se nachází v <strong>CD-Romcích 16 a 36</strong> a veškeré příklady se ukládají
+            přímo do sekce <code>[math]</code> v hlavním <strong><code>cdromek.ini</code></strong> ve formátu
+            <code>ex1=zadání,výsledek</code>.
+        </p>
+        <p>
+            Na plátně editoru vidíte <strong>živý náhled aktivního příkladu</strong>: bílou stínovanou rovnici
+            <code>zadání = ?</code> a <strong>zelený poloprůhledný rámeček</strong> přesně nad správným výsledkem v dolní mřížce
+            <code>1–20</code>.
+        </p>
+
+        <div class="callout warn">
+            <div class="callout-title">KRITICKÉ OMEZENÍ HRY: Výsledek musí být celé číslo v rozsahu <code>1</code> až <code>20</code>!</div>
+            Herní obrazovka obsahuje napevno nakreslená tlačítka <strong>pouze pro čísla <code>1</code> až <code>20</code></strong>
+            (neexistuje <code>0</code>, záporná čísla, desetinná čísla ani čísla <code>21+</code>).
+            Editor toto pravidlo aktivně hlídá na třech místech:
+            <ul>
+                <li><strong>Číselník <code>Výsledek</code>:</strong> Má rozsah napevno uzamčen na <strong><code>1–20</code></strong>.</li>
+                <li><strong>Tlačítko <code>Rychlý výpočet</code>:</strong> Okamžitě vyhodnotí výraz, zkontroluje dělení nulou i celočíselnost a ověří, že výsledek leží v intervalu <code>1–20</code>.</li>
+                <li><strong>Uložení (<kbd>Ctrl+S</kbd>):</strong> Před zápisem do <code>cdromek.ini</code> projde editor <strong>všechny příklady <code>ex1..exN</code></strong> — pokud některý nesouhlasí s výpočtem nebo vychází mimo <code>1–20</code>, uložení zablokuje!</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/math_main.png" alt="Hlavní okno editoru Matematika s náhledem rovnice, zeleným rámečkem nad správnou odpovědí a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Matematika: živý náhled rovnice s vyznačenou správnou odpovědí (1–20), horní 3tlačítková lišta a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z MATH/MATH.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>math/math.rom</code>)</h2>
+        <p>
+            Matematika má vlastní složku <strong><code>math</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>math/math.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>math</code></strong>, otevřete <strong><code>math.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte, že je načtena varianta <code>math (Matematika - Math)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Math Editoru:</strong> Horní lišta se přepne na <strong>Math Toolbar</strong> a pravý panel načte seznam příkladů <code>ex1..exN</code>, pole pro zadání rovnice a tlačítko <em>Rychlý výpočet</em>. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/math_rom_select.png" alt="Otevřený soubor math/math.rom v ROM Editoru mimo režim úprav s načtenou variantou Matematika">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete math/math.rom a v rozbalovacím seznamu vyberte variantu Matematika</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/math_rom_enter.png" alt="Otevřený soubor math/math.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Math Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Matematika</h2>
+
+        <figure class="figure">
+            <img src="../Img/math_toolbar.png" alt="Nástrojová lišta Matematika se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 4 — Nástrojová lišta Matematika: Ukončit úpravy, Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Uloží rozepsané zadání do paměti, ukončí režim úprav Matematiky a vrátí se do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Spustí kompletní validaci všech příkladů <code>ex1..exN</code> a uloží sekci <code>[math]</code> do <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA PŘÍKLADŮ & MEDAILE ===================== -->
+    <section id="exercise-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Seznam příkladů &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> zobrazuje aktivní soubor a sekci (např.
+            <code>cdromek.ini [math]</code>) a spravuje kompletní seznam příkladů. Všechny úpravy podporují globální
+            historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/math_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Matematika s výběrem příkladu, tlačítky Přidat/Duplikovat/Smazat a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr příkladu (ex1..exN), Přidat / Duplikovat / Smazat příklad a Medaile po (max. chyby)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Vybraný příklad</strong></td>
+                <td>Rozbalovací seznam všech příkladů ve formátu <code>exN: zadání = výsledek</code>. Přepnutí okamžitě aktualizuje plátno.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat příklad</strong></td>
+                <td>Přidá na konec seznamu nový výchozí příklad <code>1+1 = 2</code> a automaticky jej vybere k editaci.</td>
+            </tr>
+            <tr>
+                <td><strong>Duplikovat</strong></td>
+                <td>Vytvoří 1:1 kopii aktuálně vybraného příkladu na konci seznamu.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat příklad</strong></td>
+                <td>Odstraní aktuální příklad a automaticky přečísluje zbývající <code>ex1..exN</code> od 1 (poslední příklad smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje <code>medalsafter=B,S,G</code> (<code>0–99</code> — maximální povolený počet chyb pro zisk příslušné medaile).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== EDITOR PŘÍKLADU, PARSER & RYCHLÝ VÝPOČET ===================== -->
+    <section id="formula-editor" data-sec>
+        <h2>2. Sekce „Příklady“, Vestavěný parser &amp; „Soubory a vlastnosti“</h2>
+        <p>
+            Prostřední panel <strong>Příklady</strong> umožňuje pohodlnou úpravu aktivní rovnice i okamžitou kontrolu správnosti:
+        </p>
+        <ul>
+            <li><strong>Zadání příkladu (<code>TxtCtrl_Formula</code>):</strong> Text rovnice tak, jak se zobrazí na tabuli ve hře (např. <code>12-5</code> nebo <code>3*4</code>). Změnu potvrďte klávesou <kbd>Enter</kbd> nebo kliknutím mimo pole.</li>
+            <li><strong>Výsledek (<code>SpnCtrl_Result</code>):</strong> Očekávaná odpověď v pevném rozsahu <strong><code>1–20</code></strong>. Změna okamžitě přesune zelený zvýrazňovací rámeček na plátně.</li>
+            <li>
+                <strong>Tlačítko <code>Rychlý výpočet</code>:</strong> Spustí vestavěný rekurzivní matematický parser nad zadaným výrazem:
+                <ul>
+                    <li>Rozpoznává operátory <strong><code>+</code></strong> (sčítání), <strong><code>-</code></strong> (odčítání i unární mínus), <strong><code>*</code> / <code>x</code> / <code>X</code></strong> (násobení), <strong><code>/</code> / <code>:</code></strong> (dělení) i <strong>závorky <code>( )</code></strong> s korektní prioritou operací.</li>
+                    <li>Pokud je výraz platný a výsledek je celé číslo v rozsahu <code>1–20</code>, <strong>automaticky doplní vypočtený výsledek</strong> do pole <code>Výsledek</code> a zobrazí potvrzení <em>Rychlý výpočet OK</em>.</li>
+                    <li>Při chybě (dělení nulou, necelé číslo, neuzavřená závorka, neplatný znak nebo výsledek mimo <code>1–20</code>) zobrazí přesný popis chyby.</li>
+                </ul>
+            </li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Zpřístupňuje přímou editaci případných dalších klíčů (<code>Ostatní INI parametry</code>) ze sekce <code>[math]</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/math_panel_formula.png" alt="Sekce Příklady s polem Zadání příkladu, Výsledek (1-20), tlačítkem Rychlý výpočet a spodním Property Gridem">
+            <figcaption>Obr. 6 — Sekce Příklady (Zadání, Výsledek 1–20, Rychlý výpočet) a spodní Property Grid pro ostatní INI parametry</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VŠECH 512 PLATNÝCH KOMBINACÍ (1-20) ===================== -->
+    <section id="all-combinations" data-sec>
+        <h2>3. Kompletní přehled všech 512 platných 2členných kombinací (<code>1–20</code>)</h2>
+        <p>
+            Pokud tvoříte standardní příklady ze dvou čísel <strong><code>a, b ∈ {1..20}</code></strong> s jednou ze 4 základních
+            operací (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) a celočíselným výsledkem v povoleném rozsahu
+            <strong><code>1..20</code></strong>, existuje přesně <strong><code>512</code> platných kombinací</strong>:
+        </p>
+
+        <table>
+            <tr><th style="width:26%;">Operace</th><th style="width:24%;">Podmínka platnosti</th><th style="width:18%;">Počet kombinací</th><th>Rozsah příkladů</th></tr>
+            <tr><td><strong>Sčítání (<code>a + b</code>)</strong></td><td><code>a + b ≤ 20</code></td><td><strong><code>190</code></strong></td><td><code>1+1=2</code> až <code>19+1=20</code></td></tr>
+            <tr><td><strong>Odčítání (<code>a - b</code>)</strong></td><td><code>a &gt; b</code> (tj. <code>a - b ≥ 1</code>)</td><td><strong><code>190</code></strong></td><td><code>2-1=1</code> až <code>20-19=1</code></td></tr>
+            <tr><td><strong>Násobení (<code>a * b</code>)</strong></td><td><code>a · b ≤ 20</code></td><td><strong><code>66</code></strong></td><td><code>1*1=1</code> až <code>20*1=20</code></td></tr>
+            <tr><td><strong>Dělení (<code>a / b</code>)</strong></td><td><code>b | a</code> (beze zbytku)</td><td><strong><code>66</code></strong></td><td><code>1/1=1</code> až <code>20/20=1</code></td></tr>
+            <tr><td><strong>Celkem</strong></td><td><code>a, b, výsledek ∈ 1..20</code></td><td><strong><code>512</code></strong></td><td>Všechny uspořádané dvojice <code>(a, b)</code></td></tr>
+        </table>
+
+        <h3>A) Sčítání (<code>a + b ≤ 20</code>) — 190 kombinací</h3>
+        <table>
+            <tr><th style="width:14%;">1. číslo (<code>a</code>)</th><th style="width:36%;">Povolené 2. číslo (<code>b</code>)</th><th style="width:36%;">Výsledky (<code>a + b</code>)</th><th style="width:14%;">Počet</th></tr>
+            <tr><td><code>1</code></td><td><code>1+1</code> až <code>1+19</code></td><td><code>2</code> až <code>20</code></td><td>19</td></tr>
+            <tr><td><code>2</code></td><td><code>2+1</code> až <code>2+18</code></td><td><code>3</code> až <code>20</code></td><td>18</td></tr>
+            <tr><td><code>3</code></td><td><code>3+1</code> až <code>3+17</code></td><td><code>4</code> až <code>20</code></td><td>17</td></tr>
+            <tr><td><code>4</code></td><td><code>4+1</code> až <code>4+16</code></td><td><code>5</code> až <code>20</code></td><td>16</td></tr>
+            <tr><td><code>5</code></td><td><code>5+1</code> až <code>5+15</code></td><td><code>6</code> až <code>20</code></td><td>15</td></tr>
+            <tr><td><code>6</code></td><td><code>6+1</code> až <code>6+14</code></td><td><code>7</code> až <code>20</code></td><td>14</td></tr>
+            <tr><td><code>7</code></td><td><code>7+1</code> až <code>7+13</code></td><td><code>8</code> až <code>20</code></td><td>13</td></tr>
+            <tr><td><code>8</code></td><td><code>8+1</code> až <code>8+12</code></td><td><code>9</code> až <code>20</code></td><td>12</td></tr>
+            <tr><td><code>9</code></td><td><code>9+1</code> až <code>9+11</code></td><td><code>10</code> až <code>20</code></td><td>11</td></tr>
+            <tr><td><code>10</code></td><td><code>10+1</code> až <code>10+10</code></td><td><code>11</code> až <code>20</code></td><td>10</td></tr>
+            <tr><td><code>11</code></td><td><code>11+1</code> až <code>11+9</code></td><td><code>12</code> až <code>20</code></td><td>9</td></tr>
+            <tr><td><code>12</code></td><td><code>12+1</code> až <code>12+8</code></td><td><code>13</code> až <code>20</code></td><td>8</td></tr>
+            <tr><td><code>13</code></td><td><code>13+1</code> až <code>13+7</code></td><td><code>14</code> až <code>20</code></td><td>7</td></tr>
+            <tr><td><code>14</code></td><td><code>14+1</code> až <code>14+6</code></td><td><code>15</code> až <code>20</code></td><td>6</td></tr>
+            <tr><td><code>15</code></td><td><code>15+1</code> až <code>15+5</code></td><td><code>16</code> až <code>20</code></td><td>5</td></tr>
+            <tr><td><code>16</code></td><td><code>16+1</code> až <code>16+4</code></td><td><code>17</code> až <code>20</code></td><td>4</td></tr>
+            <tr><td><code>17</code></td><td><code>17+1</code> až <code>17+3</code></td><td><code>18</code> až <code>20</code></td><td>3</td></tr>
+            <tr><td><code>18</code></td><td><code>18+1</code> až <code>18+2</code></td><td><code>19</code> až <code>20</code></td><td>2</td></tr>
+            <tr><td><code>19</code></td><td><code>19+1</code></td><td><code>20</code></td><td>1</td></tr>
+        </table>
+
+        <h3>B) Odčítání (<code>a - b ≥ 1</code>) — 190 kombinací</h3>
+        <table>
+            <tr><th style="width:14%;">1. číslo (<code>a</code>)</th><th style="width:36%;">Povolené 2. číslo (<code>b</code>)</th><th style="width:36%;">Výsledky (<code>a - b</code>)</th><th style="width:14%;">Počet</th></tr>
+            <tr><td><code>2</code></td><td><code>2-1</code></td><td><code>1</code></td><td>1</td></tr>
+            <tr><td><code>3</code></td><td><code>3-1</code> až <code>3-2</code></td><td><code>2</code> až <code>1</code></td><td>2</td></tr>
+            <tr><td><code>4</code></td><td><code>4-1</code> až <code>4-3</code></td><td><code>3</code> až <code>1</code></td><td>3</td></tr>
+            <tr><td><code>5</code></td><td><code>5-1</code> až <code>5-4</code></td><td><code>4</code> až <code>1</code></td><td>4</td></tr>
+            <tr><td><code>6</code></td><td><code>6-1</code> až <code>6-5</code></td><td><code>5</code> až <code>1</code></td><td>5</td></tr>
+            <tr><td><code>7</code></td><td><code>7-1</code> až <code>7-6</code></td><td><code>6</code> až <code>1</code></td><td>6</td></tr>
+            <tr><td><code>8</code></td><td><code>8-1</code> až <code>8-7</code></td><td><code>7</code> až <code>1</code></td><td>7</td></tr>
+            <tr><td><code>9</code></td><td><code>9-1</code> až <code>9-8</code></td><td><code>8</code> až <code>1</code></td><td>8</td></tr>
+            <tr><td><code>10</code></td><td><code>10-1</code> až <code>10-9</code></td><td><code>9</code> až <code>1</code></td><td>9</td></tr>
+            <tr><td><code>11</code></td><td><code>11-1</code> až <code>11-10</code></td><td><code>10</code> až <code>1</code></td><td>10</td></tr>
+            <tr><td><code>12</code></td><td><code>12-1</code> až <code>12-11</code></td><td><code>11</code> až <code>1</code></td><td>11</td></tr>
+            <tr><td><code>13</code></td><td><code>13-1</code> až <code>13-12</code></td><td><code>12</code> až <code>1</code></td><td>12</td></tr>
+            <tr><td><code>14</code></td><td><code>14-1</code> až <code>14-13</code></td><td><code>13</code> až <code>1</code></td><td>13</td></tr>
+            <tr><td><code>15</code></td><td><code>15-1</code> až <code>15-14</code></td><td><code>14</code> až <code>1</code></td><td>14</td></tr>
+            <tr><td><code>16</code></td><td><code>16-1</code> až <code>16-15</code></td><td><code>15</code> až <code>1</code></td><td>15</td></tr>
+            <tr><td><code>17</code></td><td><code>17-1</code> až <code>17-16</code></td><td><code>16</code> až <code>1</code></td><td>16</td></tr>
+            <tr><td><code>18</code></td><td><code>18-1</code> až <code>18-17</code></td><td><code>17</code> až <code>1</code></td><td>17</td></tr>
+            <tr><td><code>19</code></td><td><code>19-1</code> až <code>19-18</code></td><td><code>18</code> až <code>1</code></td><td>18</td></tr>
+            <tr><td><code>20</code></td><td><code>20-1</code> až <code>20-19</code></td><td><code>19</code> až <code>1</code></td><td>19</td></tr>
+        </table>
+
+        <h3>C) Násobení (<code>a * b ≤ 20</code>) — všech 66 kombinací</h3>
+        <table>
+            <tr><th style="width:16%;">1. číslo (<code>a</code>)</th><th>Všechny platné příklady (<code>a*b=výsledek</code>)</th><th style="width:12%;">Počet</th></tr>
+            <tr><td><code>1</code></td><td class="combo-grid">1*1=1, 1*2=2, 1*3=3, 1*4=4, 1*5=5, 1*6=6, 1*7=7, 1*8=8, 1*9=9, 1*10=10, 1*11=11, 1*12=12, 1*13=13, 1*14=14, 1*15=15, 1*16=16, 1*17=17, 1*18=18, 1*19=19, 1*20=20</td><td>20</td></tr>
+            <tr><td><code>2</code></td><td class="combo-grid">2*1=2, 2*2=4, 2*3=6, 2*4=8, 2*5=10, 2*6=12, 2*7=14, 2*8=16, 2*9=18, 2*10=20</td><td>10</td></tr>
+            <tr><td><code>3</code></td><td class="combo-grid">3*1=3, 3*2=6, 3*3=9, 3*4=12, 3*5=15, 3*6=18</td><td>6</td></tr>
+            <tr><td><code>4</code></td><td class="combo-grid">4*1=4, 4*2=8, 4*3=12, 4*4=16, 4*5=20</td><td>5</td></tr>
+            <tr><td><code>5</code></td><td class="combo-grid">5*1=5, 5*2=10, 5*3=15, 5*4=20</td><td>4</td></tr>
+            <tr><td><code>6</code></td><td class="combo-grid">6*1=6, 6*2=12, 6*3=18</td><td>3</td></tr>
+            <tr><td><code>7</code></td><td class="combo-grid">7*1=7, 7*2=14</td><td>2</td></tr>
+            <tr><td><code>8</code></td><td class="combo-grid">8*1=8, 8*2=16</td><td>2</td></tr>
+            <tr><td><code>9</code></td><td class="combo-grid">9*1=9, 9*2=18</td><td>2</td></tr>
+            <tr><td><code>10</code></td><td class="combo-grid">10*1=10, 10*2=20</td><td>2</td></tr>
+            <tr><td><code>11 – 20</code></td><td class="combo-grid">11*1=11, 12*1=12, 13*1=13, 14*1=14, 15*1=15, 16*1=16, 17*1=17, 18*1=18, 19*1=19, 20*1=20</td><td>10</td></tr>
+        </table>
+
+        <h3>D) Dělení (<code>a / b</code> beze zbytku) — všech 66 kombinací</h3>
+        <table>
+            <tr><th style="width:16%;">Dělenec (<code>a</code>)</th><th>Všechny platné příklady (<code>a/b=výsledek</code>)</th><th style="width:12%;">Počet</th></tr>
+            <tr><td><code>1 – 5</code></td><td class="combo-grid">1/1=1 | 2/1=2, 2/2=1 | 3/1=3, 3/3=1 | 4/1=4, 4/2=2, 4/4=1 | 5/1=5, 5/5=1</td><td>10</td></tr>
+            <tr><td><code>6 – 10</code></td><td class="combo-grid">6/1=6, 6/2=3, 6/3=2, 6/6=1 | 7/1=7, 7/7=1 | 8/1=8, 8/2=4, 8/4=2, 8/8=1 | 9/1=9, 9/3=3, 9/9=1 | 10/1=10, 10/2=5, 10/5=2, 10/10=1</td><td>17</td></tr>
+            <tr><td><code>11 – 15</code></td><td class="combo-grid">11/1=11, 11/11=1 | 12/1=12, 12/2=6, 12/3=4, 12/4=3, 12/6=2, 12/12=1 | 13/1=13, 13/13=1 | 14/1=14, 14/2=7, 14/7=2, 14/14=1 | 15/1=15, 15/3=5, 15/5=3, 15/15=1</td><td>18</td></tr>
+            <tr><td><code>16 – 20</code></td><td class="combo-grid">16/1=16, 16/2=8, 16/4=4, 16/8=2, 16/16=1 | 17/1=17, 17/17=1 | 18/1=18, 18/2=9, 18/3=6, 18/6=3, 18/9=2, 18/18=1 | 19/1=19, 19/19=1 | 20/1=20, 20/2=10, 20/4=5, 20/5=4, 20/10=2, 20/20=1</td><td>21</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Enter</kbd> v poli zadání</td><td>Potvrdit upravené zadání příkladu a překreslit náhled na plátně</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro příklady, výsledky, medaile i INI parametry</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Validovat a uložit <code>[math]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VALIDACE & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Validace při uložení (<kbd>Ctrl+S</kbd>) &amp; Co mění ve hře</h2>
+        <p>
+            Před každým uložením (<kbd>Ctrl+S</kbd>) spustí <code>MathEditor</code> plnou kontrolu
+            <strong><code>ValidateAllExercises</code></strong>: každý příklad (<code>ex1..exN</code>) musí být syntakticky
+            správný, mít celočíselný výsledek v rozsahu <strong><code>1–20</code></strong> a zadaný <code>Výsledek</code> musí
+            přesně odpovídat hodnotě vypočtené parserem. Teprve poté <code>MathEncoder</code> přepíše sekci <code>[math]</code>
+            v <code>Edit/Edited/cdromek.ini</code> (příp. <code>cdromek_XX.ini</code>) a uloží změnu do projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě používá vaši novou sadu matematických příkladů
+            včetně upravených limitů chyb pro získání medailí.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Nastavení aplikace</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .code-block {
+            font-family: "Consolas", monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            background: #161616;
+            border: 1px solid var(--border);
+            border-left: 3px solid #c586c0;
+            border-radius: 3px;
+            padding: 11px 14px;
+            margin: 10px 0 14px;
+            white-space: pre;
+            overflow-x: auto;
+            color: #d4d4d4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Nastavení aplikace (<kbd>Ctrl+,</kbd>)</h1>
+        <p>Vzhled, chování projektů, automatické ukládání, výchozí složky, export zvuku a Katalog her (<code>games.cp4gl</code>)</p>
+        <div class="badge-row">
+            <span class="badge blue">Obecné</span>
+            <span class="badge green">Ukládání</span>
+            <span class="badge amber">Cesty &amp; Audio</span>
+            <span class="badge purple">Katalog her (games.cp4gl)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#obecne">Obecné</a>
+        <a href="#ukladani">Ukládání</a>
+        <a href="#cesty">Cesty</a>
+        <a href="#audio">Audio</a>
+        <a href="#katalog">Katalog her</a>
+        <a href="#ovladani">Tlačítka okna</a>
+    </div>
+
+    <!-- ===================== OBECNÉ ===================== -->
+    <section id="obecne" data-sec>
+        <h2>Obecné (Vzhled &amp; Chování)</h2>
+        <p>
+            První záložka řídí vizuální motiv editoru, barvu všech SVG ikon na lištách a chování při startu či zakládání nového projektu.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/settings_general.png" alt="Nastavení — Obecné">
+            <figcaption>Obr. 1 — Záložka Obecné: nastavení vzhledu a chování editoru</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vzhled</strong><span>Motiv &amp; barva ikon</span></div>
+        <table>
+            <tr><th style="width:32%;">Volba</th><th>Popis</th></tr>
+            <tr>
+                <td><strong>Motiv aplikace</strong></td>
+                <td>Přepíná barevné schéma okna mezi <strong>Výchozí</strong> (systémový motiv Windows), <strong>Tmavý</strong> a <strong>Světlý</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Barva ikon</strong></td>
+                <td>Výběr vlastní barvy pro všechny SVG ikony v nástrojových lištách (výchozí <code>#E3E3E3</code>). Při přepnutí motivu editor automaticky hlídá kontrast a při příliš tmavé/světlé kombinaci zobrazí varování.</td>
+            </tr>
+        </table>
+
+        <div class="callout tip">
+            <div class="callout-title">Restart při změně vzhledu</div>
+            Pokud změníte <strong>Motiv aplikace</strong> nebo <strong>Barvu ikon</strong>, editor po uložení a zavření okna nabídne okamžitý restart aplikace, aby se nový vzhled správně aplikoval na všechny panely.
+        </div>
+
+        <div class="ed-head cyan"><strong>Chování</strong><span>Start aplikace &amp; Nový projekt</span></div>
+        <table>
+            <tr><th style="width:32%;">Volba</th><th>Popis</th></tr>
+            <tr>
+                <td><strong>Zapamatovat poslední otevřený projekt</strong></td>
+                <td>Při zapnutí editor po spuštění automaticky načte naposledy otevřený projekt (pokud stále existuje na disku) místo zobrazení úvodní obrazovky. <em>(Výchozí: vypnuto)</em></td>
+            </tr>
+            <tr>
+                <td><strong>Automaticky vyplnit číslo CD-Romku</strong></td>
+                <td>V dialogu <a href="new_project.html#dialog">Nový projekt</a> automaticky vyčte číslo vydání z názvu vybrané složky hry (např. <code>CDROMEK22</code> → <code>22</code>). Při zaškrtnutí <em>Rumunská distribuce</em> číslo rovnou přepočítá podle převodní tabulky CZ → RO (vydání 14–42 → RO 1–19). <em>(Výchozí: zapnuto)</em></td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ ===================== -->
+    <section id="ukladani" data-sec>
+        <h2>Ukládání (Auto-Save)</h2>
+        <p>
+            Řídí, zda editor před rychlým zabalením a nasazením do hry automaticky uloží rozpracované změny v právě otevřeném editoru.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/settings_saving.png" alt="Nastavení — Ukládání">
+            <figcaption>Obr. 2 — Záložka Ukládání: volby automatického uložení před balením</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Automatické ukládání</strong><span>F4 a F5</span></div>
+        <table>
+            <tr><th style="width:36%;">Volba</th><th>Popis</th></tr>
+            <tr>
+                <td><strong>Automaticky uložit a zkopírovat</strong></td>
+                <td>Při stisku <kbd>F4</kbd> (<em>Zabalit .res a nakopírovat</em>) tiše uloží neuložené změny v aktivním editoru ještě před balením archivů. Pokud uložení selže, balení se bezpečně přeruší. <em>(Výchozí: zapnuto)</em></td>
+            </tr>
+            <tr>
+                <td><strong>Automaticky uložit, zkopírovat a spustit</strong></td>
+                <td>Při stisku <kbd>F5</kbd> (<em>Zabalit .res a spustit hru</em>) nejprve tiše uloží aktivní editor a teprve poté zabalí, zkopíruje a spustí hru. <em>(Výchozí: zapnuto)</em></td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CESTY ===================== -->
+    <section id="cesty" data-sec>
+        <h2>Cesty (Výchozí složky)</h2>
+        <p>
+            Umožňuje přednastavit výchozí adresáře pro dialog <a href="new_project.html">Nový projekt</a>, abyste je nemuseli při každém zakládání projektu ručně vyhledávat.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/settings_paths.png" alt="Nastavení — Cesty">
+            <figcaption>Obr. 3 — Záložka Cesty: výchozí složka projektů a výchozí složka her</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Výchozí složky</strong><span>Předvyplnění cest</span></div>
+        <table>
+            <tr><th style="width:32%;">Volba</th><th>Popis</th></tr>
+            <tr>
+                <td><strong>Výchozí složka projektů</strong></td>
+                <td>Adresář, který se automaticky předvyplní jako cílové umístění pro nové projekty (musí existovat na disku). Pokud zůstane prázdný, editor si pamatuje naposledy použitou složku.</td>
+            </tr>
+            <tr>
+                <td><strong>Výchozí složka her</strong></td>
+                <td>Kořenová složka s vašimi instalacemi her (CD-Romků). Při otevření <em>Nového projektu</em> se předvyplní a v kombinaci s auto-vyplněním čísla CD-Romku rovnou detekuje vydání.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== AUDIO ===================== -->
+    <section id="audio" data-sec>
+        <h2>Audio (Export zvuků)</h2>
+        <p>
+            Nastavuje výchozí formát, který se automaticky předvybere v dialogu exportu v <a href="audio.html">Audio Editoru</a> (<kbd>Ctrl+Shift+T</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/settings_audio.png" alt="Nastavení — Audio">
+            <figcaption>Obr. 4 — Záložka Audio: výběr výchozího formátu pro export zvuků</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>Export zvuků</strong><span>Podporované formáty</span></div>
+        <table>
+            <tr><th style="width:32%;">Formát</th><th>Charakteristika</th></tr>
+            <tr><td><strong>FLAC</strong></td><td>Bezztrátová komprese — plná kvalita originálu při menší velikosti souboru.</td></tr>
+            <tr><td><strong>WAV</strong> <em>(výchozí)</em></td><td>Nekomprimovaný PCM zvuk — nativní formát pro přímou kompatibilitu se hrou.</td></tr>
+            <tr><td><strong>OGG</strong></td><td>Ztrátový formát Ogg Vorbis — dobrý poměr kvality a velikosti.</td></tr>
+            <tr><td><strong>MP3</strong></td><td>Univerzální ztrátový formát pro rychlé sdílení a poslech mimo editor.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== KATALOG HER ===================== -->
+    <section id="katalog" data-sec>
+        <h2>Katalog her (<code>resource/games.cp4gl</code>)</h2>
+        <p>
+            Katalog her definuje seznam miniher a herních klíčů pro každé vydání her <strong>CD-Romek</strong> a <strong>Mini4L – Strašidelný hrad</strong>.
+            Data se ukládají přímo do textového souboru <code>resource/games.cp4gl</code> a slouží jako databáze pro
+            <a href="save_editor.html"><strong>Editor uložených pozic (Save Editor)</strong></a>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/settings_catalog.png" alt="Nastavení — Katalog her">
+            <figcaption>Obr. 5 — Záložka Katalog her: úprava seznamu her pro jednotlivá vydání</figcaption>
+        </figure>
+
+        <div class="ed-head pink"><strong>Ovládací prvky Katalogu her</strong><a href="save_editor.html">Otevřít nápovědu Save Editoru →</a></div>
+        <table>
+            <tr><th style="width:28%;">Prvek</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>Typ hry</strong></td>
+                <td>Přepíná kořenovou sekci katalogu: <strong>CD-Romek</strong> (<code>[CDROMEK]</code>) nebo <strong>Mini4L – Strašidelný hrad</strong> (<code>[MINI4L]</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Vydání</strong></td>
+                <td>Seznam čísel vydání definovaných pro vybraný typ hry. Přepnutím se okamžitě zobrazí seznam her daného vydání.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat vydání</strong></td>
+                <td>Vytvoří nové číslo vydání (např. <code>43</code>) s výchozí položkou <code>adventure</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat vydání</strong></td>
+                <td>Po potvrzení odstraní aktuálně vybrané vydání z katalogu.</td>
+            </tr>
+            <tr>
+                <td><strong>Katalog her (textové pole)</strong></td>
+                <td>Seznam klíčů miniher oddělených čárkou (např. <code>adventure,bomber,sokoban,laser</code>). Při uložení editor automaticky ořízne přebytečné mezery a prázdné položky.</td>
+            </tr>
+        </table>
+
+        <div class="callout file">
+            <div class="callout-title">Jak Katalog her spolupracuje se Save Editorem</div>
+            V <a href="save_editor.html">Save Editoru</a> (<kbd>F10</kbd>) při kliknutí na <strong>Přidat hru/klíč</strong> se rozbalovací nabídka
+            miniher plní právě z tohoto katalogu pro vybrané číslo vydání (přičemž již existující klíče v registru se automaticky skryjí).
+            Každému klíči navíc Save Editor přiřadí správnou výchozí velikost dat v bajtech (4 až 24 B) a spočítá platný CRC32 podpis.
+        </div>
+
+        <div class="ed-head"><strong>Formát souboru <code>resource/games.cp4gl</code></strong><span>Struktura souboru</span></div>
+        <div class="code-block">
+            # CPal4D Game List (.cp4gl)
+            # Format: [GAME_ROOT] followed by ISSUE=game1,game2,...
+
+            [CDROMEK]
+            14=adventure,pacman,bomber,sokoban
+            21=adventure,sokoban,laser,atomix
+
+            [MINI4L]
+            1=adventure,puzzle,pexeso
+        </div>
+    </section>
+
+    <!-- ===================== TLAČÍTKA OKNA ===================== -->
+    <section id="ovladani" data-sec>
+        <h2>Ovládací tlačítka okna Nastavení</h2>
+        <table>
+            <tr><th style="width:24%;">Tlačítko</th><th>Akce</th></tr>
+            <tr>
+                <td><strong>Uložit</strong></td>
+                <td>Uloží všechna nastavení (včetně souboru <code>resource/games.cp4gl</code>) a nechá dialog otevřený pro případné další úpravy.</td>
+            </tr>
+            <tr>
+                <td><strong>Obnovit</strong></td>
+                <td>Po potvrzení vrátí všechny volby na tovární hodnoty (výchozí motiv, ikony <code>#E3E3E3</code>, Auto-Save zapnuto, WAV) a znovu načte katalog her z disku.</td>
+            </tr>
+            <tr>
+                <td><strong>Zrušit</strong> / <strong>Zavřít</strong></td>
+                <td>Zavře dialog. Pokud jsou v okně neuložené změny (včetně úprav Katalogu her), zeptá se, zda je opravdu zahodit.</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+</html>

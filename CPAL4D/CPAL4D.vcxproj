@@ -1,0 +1,1579 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\About.cpp" />
+    <ClCompile Include="src\AniEncoder.cpp" />
+    <ClCompile Include="src\AnsEncoder.cpp" />
+    <ClCompile Include="src\AnsToolsPage.cpp" />
+    <ClCompile Include="src\ArkEditor.cpp" />
+    <ClCompile Include="src\ArkEncoder.cpp" />
+    <ClCompile Include="src\ArkToolsPage.cpp" />
+    <ClCompile Include="src\AstroEditor.cpp" />
+    <ClCompile Include="src\AstroEncoder.cpp" />
+    <ClCompile Include="src\AstroToolsPage.cpp" />
+    <ClCompile Include="src\AtomixEditor.cpp" />
+    <ClCompile Include="src\AtomixEncoder.cpp" />
+    <ClCompile Include="src\AtomixToolsPage.cpp" />
+    <ClCompile Include="src\AudioExport.cpp" />
+    <ClCompile Include="src\BomberEncoder.cpp" />
+    <ClCompile Include="src\BoulderEncoder.cpp" />
+    <ClCompile Include="src\BoulderEditor.cpp" />
+    <ClCompile Include="src\BoulderToolsPage.cpp" />
+    <ClCompile Include="src\CbxEncoder.cpp" />
+    <ClCompile Include="src\CbxToolsPage.cpp" />
+    <ClCompile Include="src\CinEncoder.cpp" />
+    <ClCompile Include="src\CrsEncoder.cpp" />
+    <ClCompile Include="src\Curiosites.cpp" />
+    <ClCompile Include="src\DefEncoder.cpp" />
+    <ClCompile Include="src\DG_AboutDialog.cpp" />
+    <ClCompile Include="src\DG_AddEditCrs.cpp" />
+    <ClCompile Include="src\DG_AddEditDef.cpp" />
+    <ClCompile Include="src\DG_AddEditItm.cpp" />
+    <ClCompile Include="src\DG_AddEditTlk.cpp" />
+    <ClCompile Include="src\DG_AddFtiFont.cpp" />
+    <ClCompile Include="src\DG_AddNewTxfID.cpp" />
+    <ClCompile Include="src\DG_AddPidPerson.cpp" />
+    <ClCompile Include="src\DG_AniBulkEdit.cpp" />
+    <ClCompile Include="src\DG_AudioExportDialog.cpp" />
+    <ClCompile Include="src\DG_CuriositesDialog.cpp" />
+    <ClCompile Include="src\DG_EditCin.cpp" />
+    <ClCompile Include="src\DG_GidAdd.cpp" />
+    <ClCompile Include="src\DG_HelpDialog.cpp" />
+    <ClCompile Include="src\DG_LicensesDialog.cpp" />
+    <ClCompile Include="src\DG_PaBulkEdit.cpp" />
+    <ClCompile Include="src\DG_SaveEditor.cpp" />
+    <ClCompile Include="src\DG_SearchTxf.cpp" />
+    <ClCompile Include="src\DG_Settings.cpp" />
+    <ClCompile Include="src\DskEncoder.cpp" />
+    <ClCompile Include="src\DskToolsPage.cpp" />
+    <ClCompile Include="src\EnglishEditor.cpp" />
+    <ClCompile Include="src\EnglishEncoder.cpp" />
+    <ClCompile Include="src\EnglishToolsPage.cpp" />
+    <ClCompile Include="src\ExeDrivenMinigameToolsPage.cpp" />
+    <ClCompile Include="src\ExeMinigameEditor.cpp" />
+    <ClCompile Include="src\FltEncoder.cpp" />
+    <ClCompile Include="src\FltToolsPage.cpp" />
+    <ClCompile Include="src\FtiEncoder.cpp" />
+    <ClCompile Include="src\GfxEncoder.cpp" />
+    <ClCompile Include="src\GfxToolBrush.cpp" />
+    <ClCompile Include="src\GfxToolCloneStamp.cpp" />
+    <ClCompile Include="src\GfxToolEraser.cpp" />
+    <ClCompile Include="src\GfxToolEyeDropper.cpp" />
+    <ClCompile Include="src\GfxToolFloodFill.cpp" />
+    <ClCompile Include="src\GfxToolFreeTransform.cpp" />
+    <ClCompile Include="src\GfxToolHealingBrush.cpp" />
+    <ClCompile Include="src\GfxToolMagicWand.cpp" />
+    <ClCompile Include="src\GfxToolMarquee.cpp" />
+    <ClCompile Include="src\GfxToolSelect.cpp" />
+    <ClCompile Include="src\GfxToolsPage.cpp" />
+    <ClCompile Include="src\GidEncoder.cpp" />
+    <ClCompile Include="src\GratulaceDecoder.cpp" />
+    <ClCompile Include="src\GratulaceEditor.cpp" />
+    <ClCompile Include="src\GratulaceEncoder.cpp" />
+    <ClCompile Include="src\GratulaceToolsPage.cpp" />
+    <ClCompile Include="src\HCanvas.cpp" />
+    <ClCompile Include="src\HDecoder.cpp" />
+    <ClCompile Include="src\HEditor.cpp" />
+    <ClCompile Include="src\Help.cpp" />
+    <ClCompile Include="src\HEncoder.cpp" />
+    <ClCompile Include="src\IniEncoder.cpp" />
+    <ClCompile Include="src\ItmEncoder.cpp" />
+    <ClCompile Include="src\KrizovkaDecoder.cpp" />
+    <ClCompile Include="src\KrizovkaEditor.cpp" />
+    <ClCompile Include="src\KrizovkaEncoder.cpp" />
+    <ClCompile Include="src\KrizovkaToolsPage.cpp" />
+    <ClCompile Include="src\KsichtyEditor.cpp" />
+    <ClCompile Include="src\KsichtyEncoder.cpp" />
+    <ClCompile Include="src\KsichtyToolsPage.cpp" />
+    <ClCompile Include="src\LaserEncoder.cpp" />
+    <ClCompile Include="src\LayEncoder.cpp" />
+    <ClCompile Include="src\LayToolsPage.cpp" />
+    <ClCompile Include="src\LevEncoder.cpp" />
+    <ClCompile Include="src\LevToolsPage.cpp" />
+    <ClCompile Include="src\Licenses.cpp" />
+    <ClCompile Include="src\LocoEncoder.cpp" />
+    <ClCompile Include="src\LocoEditor.cpp" />
+    <ClCompile Include="src\LocoToolsPage.cpp" />
+    <ClCompile Include="src\MainMenu2Decoder.cpp" />
+    <ClCompile Include="src\MainMenu2Editor.cpp" />
+    <ClCompile Include="src\MainMenu2Encoder.cpp" />
+    <ClCompile Include="src\MainMenu2ToolsPage.cpp" />
+    <ClCompile Include="src\MainMenuDecoder.cpp" />
+    <ClCompile Include="src\MainMenuEditor.cpp" />
+    <ClCompile Include="src\MainMenuEncoder.cpp" />
+    <ClCompile Include="src\MainMenuToolsPage.cpp" />
+    <ClCompile Include="src\MathEditor.cpp" />
+    <ClCompile Include="src\MathEncoder.cpp" />
+    <ClCompile Include="src\MathToolsPage.cpp" />
+    <ClCompile Include="src\MiniGameAssembly0ToolsPage.cpp" />
+    <ClCompile Include="src\MiniGameAssembly1Editor.cpp" />
+    <ClCompile Include="src\MiniGameAssembly1ToolsPage.cpp" />
+    <ClCompile Include="src\MiniGameAssembly2Editor.cpp" />
+    <ClCompile Include="src\MiniGameAssembly2ToolsPage.cpp" />
+    <ClCompile Include="src\MiniGameAssembly3Editor.cpp" />
+    <ClCompile Include="src\MiniGameAssembly3ToolsPage.cpp" />
+    <ClCompile Include="src\MiniGratulace.cpp" />
+    <ClCompile Include="src\MiniKrizovka.cpp" />
+    <ClCompile Include="src\MiniMainMenu.cpp" />
+    <ClCompile Include="src\MiniMainMenu2.cpp" />
+    <ClCompile Include="src\MiniPuzzle2.cpp" />
+    <ClCompile Include="src\MnuEncoder.cpp" />
+    <ClCompile Include="src\MnuToolsPage.cpp" />
+    <ClCompile Include="src\MiniGameAssembly0Editor.cpp" />
+    <ClCompile Include="src\OmalEditor.cpp" />
+    <ClCompile Include="src\OmalEncoder.cpp" />
+    <ClCompile Include="src\OmalToolsPage.cpp" />
+    <ClCompile Include="src\PacmanEncoder.cpp" />
+    <ClCompile Include="src\PaEncoder.cpp" />
+    <ClCompile Include="src\PexesoEditor.cpp" />
+    <ClCompile Include="src\PexesoEncoder.cpp" />
+    <ClCompile Include="src\PexesoToolsPage.cpp" />
+    <ClCompile Include="src\PidEncoder.cpp" />
+    <ClCompile Include="src\PlatfusEncoder.cpp" />
+    <ClCompile Include="src\PoemsEditor.cpp" />
+    <ClCompile Include="src\PoemsEncoder.cpp" />
+    <ClCompile Include="src\PoemsToolsPage.cpp" />
+    <ClCompile Include="src\PthEncoder.cpp" />
+    <ClCompile Include="src\PthToolsPage.cpp" />
+    <ClCompile Include="src\Puzzle2Decoder.cpp" />
+    <ClCompile Include="src\Puzzle2Editor.cpp" />
+    <ClCompile Include="src\Puzzle2Encoder.cpp" />
+    <ClCompile Include="src\Puzzle2ToolsPage.cpp" />
+    <ClCompile Include="src\Puzzle3dDecoder.cpp" />
+    <ClCompile Include="src\AniCanvas.cpp" />
+    <ClCompile Include="src\AniDecoder.cpp" />
+    <ClCompile Include="src\AniEditor.cpp" />
+    <ClCompile Include="src\AnsCanvas.cpp" />
+    <ClCompile Include="src\AnsDecoder.cpp" />
+    <ClCompile Include="src\AnsEditor.cpp" />
+    <ClCompile Include="src\ArkDecoder.cpp" />
+    <ClCompile Include="src\AtomicaDecoder.cpp" />
+    <ClCompile Include="src\AtomixDecoder.cpp" />
+    <ClCompile Include="src\AudioEditor.cpp" />
+    <ClCompile Include="src\BomberDecoder.cpp" />
+    <ClCompile Include="src\BoulderDecoder.cpp" />
+    <ClCompile Include="src\CbxCanvas.cpp" />
+    <ClCompile Include="src\CbxDecoder.cpp" />
+    <ClCompile Include="src\CbxEditor.cpp" />
+    <ClCompile Include="src\CheckersDecoder.cpp" />
+    <ClCompile Include="src\CinCanvas.cpp" />
+    <ClCompile Include="src\CinDecoder.cpp" />
+    <ClCompile Include="src\CinEditor.cpp" />
+    <ClCompile Include="src\CPal4DFrame.cpp" />
+    <ClCompile Include="src\CrsCanvas.cpp" />
+    <ClCompile Include="src\CrsDecoder.cpp" />
+    <ClCompile Include="src\CrsEditor.cpp" />
+    <ClCompile Include="src\DefCanvas.cpp" />
+    <ClCompile Include="src\DefDecoder.cpp" />
+    <ClCompile Include="src\DefEditor.cpp" />
+    <ClCompile Include="src\DG_NewProject.cpp" />
+    <ClCompile Include="src\DskCanvas.cpp" />
+    <ClCompile Include="src\DskDecoder.cpp" />
+    <ClCompile Include="src\DskEditor.cpp" />
+    <ClCompile Include="src\EnglishDecoder.cpp" />
+    <ClCompile Include="src\FlappyDecoder.cpp" />
+    <ClCompile Include="src\FltCanvas.cpp" />
+    <ClCompile Include="src\FltDecoder.cpp" />
+    <ClCompile Include="src\FltEditor.cpp" />
+    <ClCompile Include="src\FtiCanvas.cpp" />
+    <ClCompile Include="src\FtiDecoder.cpp" />
+    <ClCompile Include="src\FtiEditor.cpp" />
+    <ClCompile Include="src\GalaoDecoder.cpp" />
+    <ClCompile Include="src\GfxCanvas.cpp" />
+    <ClCompile Include="src\GfxDecoder.cpp" />
+    <ClCompile Include="src\GfxEditor.cpp" />
+    <ClCompile Include="src\GidCanvas.cpp" />
+    <ClCompile Include="src\GidDecoder.cpp" />
+    <ClCompile Include="src\GidEditor.cpp" />
+    <ClCompile Include="src\GlobalHistory.cpp" />
+    <ClCompile Include="src\IniCanvas.cpp" />
+    <ClCompile Include="src\IniDecoder.cpp" />
+    <ClCompile Include="src\IniEditor.cpp" />
+    <ClCompile Include="src\ItmCanvas.cpp" />
+    <ClCompile Include="src\ItmDecoder.cpp" />
+    <ClCompile Include="src\ItmEditor.cpp" />
+    <ClCompile Include="src\Puzzle3dEditor.cpp" />
+    <ClCompile Include="src\Puzzle3dEncoder.cpp" />
+    <ClCompile Include="src\Puzzle3dToolsPage.cpp" />
+    <ClCompile Include="src\PuzzleDecoder.cpp" />
+    <ClCompile Include="src\KapkyDecoder.cpp" />
+    <ClCompile Include="src\KeyKillDecoder.cpp" />
+    <ClCompile Include="src\LaserDecoder.cpp" />
+    <ClCompile Include="src\LayCanvas.cpp" />
+    <ClCompile Include="src\LayDecoder.cpp" />
+    <ClCompile Include="src\LayEditor.cpp" />
+    <ClCompile Include="src\LevCanvas.cpp" />
+    <ClCompile Include="src\LevDecoder.cpp" />
+    <ClCompile Include="src\LevEditor.cpp" />
+    <ClCompile Include="src\LocoDecoder.cpp" />
+    <ClCompile Include="src\Main.cpp" />
+    <ClCompile Include="src\MathDecoder.cpp" />
+    <ClCompile Include="src\MemorizeDecoder.cpp" />
+    <ClCompile Include="src\MiniPuzzle3d.cpp" />
+    <ClCompile Include="src\MiniArk.cpp" />
+    <ClCompile Include="src\MiniAstro.cpp" />
+    <ClCompile Include="src\MiniAtomica.cpp" />
+    <ClCompile Include="src\MiniAtomix.cpp" />
+    <ClCompile Include="src\MiniBomber.cpp" />
+    <ClCompile Include="src\MiniBoulder.cpp" />
+    <ClCompile Include="src\MiniCheckers.cpp" />
+    <ClCompile Include="src\MiniEnglish.cpp" />
+    <ClCompile Include="src\MiniFlappy.cpp" />
+    <ClCompile Include="src\MiniGalao.cpp" />
+    <ClCompile Include="src\MinigameUtils.cpp" />
+    <ClCompile Include="src\MiniPuzzle.cpp" />
+    <ClCompile Include="src\MiniKapky.cpp" />
+    <ClCompile Include="src\MiniKeyKill.cpp" />
+    <ClCompile Include="src\MiniLaser.cpp" />
+    <ClCompile Include="src\MiniLoco.cpp" />
+    <ClCompile Include="src\MiniMath.cpp" />
+    <ClCompile Include="src\MiniMemo.cpp" />
+    <ClCompile Include="src\MiniOmal.cpp" />
+    <ClCompile Include="src\MiniPacman.cpp" />
+    <ClCompile Include="src\MiniPexeso.cpp" />
+    <ClCompile Include="src\MiniPisk.cpp" />
+    <ClCompile Include="src\MiniPlatfus.cpp" />
+    <ClCompile Include="src\MiniPoems.cpp" />
+    <ClCompile Include="src\MiniQuickmania.cpp" />
+    <ClCompile Include="src\MiniQuixy.cpp" />
+    <ClCompile Include="src\MiniSoko.cpp" />
+    <ClCompile Include="src\MiniSpinda.cpp" />
+    <ClCompile Include="src\MiniTapper.cpp" />
+    <ClCompile Include="src\MiniUgh.cpp" />
+    <ClCompile Include="src\MiniWorm.cpp" />
+    <ClCompile Include="src\MiniKsichty.cpp" />
+    <ClCompile Include="src\MiniXixit.cpp" />
+    <ClCompile Include="src\MiniXQuest.cpp" />
+    <ClCompile Include="src\MiniZemepis.cpp" />
+    <ClCompile Include="src\MnuCanvas.cpp" />
+    <ClCompile Include="src\MnuDecoder.cpp" />
+    <ClCompile Include="src\MnuEditor.cpp" />
+    <ClCompile Include="src\OmalDecoder.cpp" />
+    <ClCompile Include="src\PaCanvas.cpp" />
+    <ClCompile Include="src\PacmanDecoder.cpp" />
+    <ClCompile Include="src\PaDecoder.cpp" />
+    <ClCompile Include="src\PaEditor.cpp" />
+    <ClCompile Include="src\PexesoDecoder.cpp" />
+    <ClCompile Include="src\PidCanvas.cpp" />
+    <ClCompile Include="src\PidDecoder.cpp" />
+    <ClCompile Include="src\PidEditor.cpp" />
+    <ClCompile Include="src\PiskDecoder.cpp" />
+    <ClCompile Include="src\PlatfusDecoder.cpp" />
+    <ClCompile Include="src\PoemsDecoder.cpp" />
+    <ClCompile Include="src\ProjectManager.cpp" />
+    <ClCompile Include="src\PthCanvas.cpp" />
+    <ClCompile Include="src\PthDecoder.cpp" />
+    <ClCompile Include="src\PthEditor.cpp" />
+    <ClCompile Include="src\PuzzleEditor.cpp" />
+    <ClCompile Include="src\PuzzleEncoder.cpp" />
+    <ClCompile Include="src\PuzzleToolsPage.cpp" />
+    <ClCompile Include="src\QuickmaniaDecoder.cpp" />
+    <ClCompile Include="src\QuickmaniaEditor.cpp" />
+    <ClCompile Include="src\QuickmaniaEncoder.cpp" />
+    <ClCompile Include="src\QuickmaniaToolsPage.cpp" />
+    <ClCompile Include="src\QuixyDecoder.cpp" />
+    <ClCompile Include="src\QuixyEditor.cpp" />
+    <ClCompile Include="src\QuixyEncoder.cpp" />
+    <ClCompile Include="src\QuixyToolsPage.cpp" />
+    <ClCompile Include="src\RawAnalyzers.cpp" />
+    <ClCompile Include="src\RawCanvas.cpp" />
+    <ClCompile Include="src\ResExtractor.cpp" />
+    <ClCompile Include="src\MainAppUI.cpp" />
+    <ClCompile Include="src\ResPacker.cpp" />
+    <ClCompile Include="src\RomCanvas.cpp" />
+    <ClCompile Include="src\RomDecoder.cpp" />
+    <ClCompile Include="src\RomEditor.cpp" />
+    <ClCompile Include="src\RomEncoder.cpp" />
+    <ClCompile Include="src\RomToolsPage.cpp" />
+    <ClCompile Include="src\SaveEditor.cpp" />
+    <ClCompile Include="src\SokoDecoder.cpp" />
+    <ClCompile Include="src\AstroDecoder.cpp" />
+    <ClCompile Include="src\SokoEncoder.cpp" />
+    <ClCompile Include="src\SpindaDecoder.cpp" />
+    <ClCompile Include="src\SpindaEncoder.cpp" />
+    <ClCompile Include="src\SprCanvas.cpp" />
+    <ClCompile Include="src\SprDecoder.cpp" />
+    <ClCompile Include="src\SprEditor.cpp" />
+    <ClCompile Include="src\SprEncoder.cpp" />
+    <ClCompile Include="src\SprToolsPage.cpp" />
+    <ClCompile Include="src\TapperDecoder.cpp" />
+    <ClCompile Include="src\TapperEditor.cpp" />
+    <ClCompile Include="src\TapperEncoder.cpp" />
+    <ClCompile Include="src\TapperToolsPage.cpp" />
+    <ClCompile Include="src\TlkCanvas.cpp" />
+    <ClCompile Include="src\TlkDecoder.cpp" />
+    <ClCompile Include="src\TlkEditor.cpp" />
+    <ClCompile Include="src\TlkEncoder.cpp" />
+    <ClCompile Include="src\TxfCanvas.cpp" />
+    <ClCompile Include="src\TxfDecoder.cpp" />
+    <ClCompile Include="src\TxfEditor.cpp" />
+    <ClCompile Include="src\TxfEncoder.cpp" />
+    <ClCompile Include="src\UghDecoder.cpp" />
+    <ClCompile Include="src\UghEditor.cpp" />
+    <ClCompile Include="src\UghEncoder.cpp" />
+    <ClCompile Include="src\UghToolsPage.cpp" />
+    <ClCompile Include="src\VideoCanvas.cpp" />
+    <ClCompile Include="src\VideoEditor.cpp" />
+    <ClCompile Include="src\VideoToolsPage.cpp" />
+    <ClCompile Include="src\AudioCanvas.cpp" />
+    <ClCompile Include="src\WormDecoder.cpp" />
+    <ClCompile Include="src\WormEncoder.cpp" />
+    <ClCompile Include="src\KsichtyDecoder.cpp" />
+    <ClCompile Include="src\XixitDecoder.cpp" />
+    <ClCompile Include="src\XQuestDecoder.cpp" />
+    <ClCompile Include="src\XQuestEditor.cpp" />
+    <ClCompile Include="src\XQuestEncoder.cpp" />
+    <ClCompile Include="src\XQuestToolsPage.cpp" />
+    <ClCompile Include="src\ZemepisDecoder.cpp" />
+    <ClCompile Include="src\ZemepisEditor.cpp" />
+    <ClCompile Include="src\ZemepisEncoder.cpp" />
+    <ClCompile Include="src\ZemepisToolsPage.cpp" />
+    <None Include="TODO-List.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="src\About.h" />
+    <ClInclude Include="src\AniEncoder.h" />
+    <ClInclude Include="src\AnsEncoder.h" />
+    <ClInclude Include="src\AnsToolsPage.h" />
+    <ClInclude Include="src\ArkEditor.h" />
+    <ClInclude Include="src\ArkEncoder.h" />
+    <ClInclude Include="src\ArkToolsPage.h" />
+    <ClInclude Include="src\AstroEditor.h" />
+    <ClInclude Include="src\AstroEncoder.h" />
+    <ClInclude Include="src\AstroToolsPage.h" />
+    <ClInclude Include="src\AtomixEditor.h" />
+    <ClInclude Include="src\AtomixEncoder.h" />
+    <ClInclude Include="src\AtomixToolsPage.h" />
+    <ClInclude Include="src\AudioExport.h" />
+    <ClInclude Include="src\Curiosites.h" />
+    <ClInclude Include="src\DG_AudioExportDialog.h" />
+    <ClInclude Include="src\BomberEncoder.h" />
+    <ClInclude Include="src\BoulderEditor.h" />
+    <ClInclude Include="src\BoulderEncoder.h" />
+    <ClInclude Include="src\BoulderToolsPage.h" />
+    <ClInclude Include="src\CanvasRenderUtils.h" />
+    <ClInclude Include="src\CbxEncoder.h" />
+    <ClInclude Include="src\CbxToolsPage.h" />
+    <ClInclude Include="src\CinEncoder.h" />
+    <ClInclude Include="src\CrsEncoder.h" />
+    <ClInclude Include="src\DefEncoder.h" />
+    <ClInclude Include="src\DG_AddEditCrs.h" />
+    <ClInclude Include="src\DG_AddEditDef.h" />
+    <ClInclude Include="src\DG_AddEditItm.h" />
+    <ClInclude Include="src\DG_AddEditTlk.h" />
+    <ClInclude Include="src\DG_AddFtiFont.h" />
+    <ClInclude Include="src\DG_AddNewTxfID.h" />
+    <ClInclude Include="src\DG_AddPidPerson.h" />
+    <ClInclude Include="src\DG_AniBulkEdit.h" />
+    <ClInclude Include="src\DG_CuriositesDialog.h" />
+    <ClInclude Include="src\DG_EditCin.h" />
+    <ClInclude Include="src\DG_GidAdd.h" />
+    <ClInclude Include="src\DG_HelpDialog.h" />
+    <ClInclude Include="src\DG_LicensesDialog.h" />
+    <ClInclude Include="src\DG_PaBulkEdit.h" />
+    <ClInclude Include="src\DG_SaveEditor.h" />
+    <ClInclude Include="src\DG_SearchTxf.h" />
+    <ClInclude Include="src\DG_Settings.h" />
+    <ClInclude Include="src\DG_AboutDialog.h" />
+    <ClInclude Include="src\DskEncoder.h" />
+    <ClInclude Include="src\DskToolsPage.h" />
+    <ClInclude Include="src\EnglishEditor.h" />
+    <ClInclude Include="src\EnglishEncoder.h" />
+    <ClInclude Include="src\EnglishToolsPage.h" />
+    <ClInclude Include="src\ExeDrivenMinigameToolsPage.h" />
+    <ClInclude Include="src\ExeMinigameEditor.h" />
+    <ClInclude Include="src\FltEncoder.h" />
+    <ClInclude Include="src\FltToolsPage.h" />
+    <ClInclude Include="src\FtiEncoder.h" />
+    <ClInclude Include="src\GfxEncoder.h" />
+    <ClInclude Include="src\GfxToolBrush.h" />
+    <ClInclude Include="src\GfxToolCloneStamp.h" />
+    <ClInclude Include="src\GfxToolEraser.h" />
+    <ClInclude Include="src\GfxToolEyeDropper.h" />
+    <ClInclude Include="src\GfxToolFloodFill.h" />
+    <ClInclude Include="src\GfxToolFreeTransform.h" />
+    <ClInclude Include="src\GfxToolHealingBrush.h" />
+    <ClInclude Include="src\GfxToolMagicWand.h" />
+    <ClInclude Include="src\GfxToolMarquee.h" />
+    <ClInclude Include="src\GfxToolSelect.h" />
+    <ClInclude Include="src\GfxToolsPage.h" />
+    <ClInclude Include="src\GidEncoder.h" />
+    <ClInclude Include="src\GratulaceDecoder.h" />
+    <ClInclude Include="src\GratulaceEditor.h" />
+    <ClInclude Include="src\GratulaceEncoder.h" />
+    <ClInclude Include="src\GratulaceToolsPage.h" />
+    <ClInclude Include="src\HCanvas.h" />
+    <ClInclude Include="src\HDecoder.h" />
+    <ClInclude Include="src\HEditor.h" />
+    <ClInclude Include="src\Help.h" />
+    <ClInclude Include="src\HEncoder.h" />
+    <ClInclude Include="src\KrizovkaEditor.h" />
+    <ClInclude Include="src\KrizovkaEncoder.h" />
+    <ClInclude Include="src\KrizovkaToolsPage.h" />
+    <ClInclude Include="src\KsichtyEditor.h" />
+    <ClInclude Include="src\KsichtyEncoder.h" />
+    <ClInclude Include="src\KsichtyToolsPage.h" />
+    <ClInclude Include="src\Licenses.h" />
+    <ClInclude Include="src\MainMenu2Editor.h" />
+    <ClInclude Include="src\MainMenu2Encoder.h" />
+    <ClInclude Include="src\MainMenu2ToolsPage.h" />
+    <ClInclude Include="src\MainMenuEditor.h" />
+    <ClInclude Include="src\MainMenuEncoder.h" />
+    <ClInclude Include="src\MainMenuToolsPage.h" />
+    <ClInclude Include="src\MathToolsPage.h" />
+    <ClInclude Include="src\IGfxTool.h" />
+    <ClInclude Include="src\IniEncoder.h" />
+    <ClInclude Include="src\ItmEncoder.h" />
+    <ClInclude Include="src\KrizovkaDecoder.h" />
+    <ClInclude Include="src\LaserBeamSimulator.h" />
+    <ClInclude Include="src\LaserEncoder.h" />
+    <ClInclude Include="src\LayEncoder.h" />
+    <ClInclude Include="src\LayToolsPage.h" />
+    <ClInclude Include="src\LevEncoder.h" />
+    <ClInclude Include="src\LevToolsPage.h" />
+    <ClInclude Include="src\LocoEditor.h" />
+    <ClInclude Include="src\LocoEncoder.h" />
+    <ClInclude Include="src\LocoToolsPage.h" />
+    <ClInclude Include="src\MainMenu2Decoder.h" />
+    <ClInclude Include="src\MainMenuDecoder.h" />
+    <ClInclude Include="src\MathEditor.h" />
+    <ClInclude Include="src\MathEncoder.h" />
+    <ClInclude Include="src\MiniGameAssembly0ToolsPage.h" />
+    <ClInclude Include="src\MiniGameAssembly1Editor.h" />
+    <ClInclude Include="src\MiniGameAssembly1ToolsPage.h" />
+    <ClInclude Include="src\MiniGameAssembly2Editor.h" />
+    <ClInclude Include="src\MiniGameAssembly2ToolsPage.h" />
+    <ClInclude Include="src\MiniGameAssembly3Editor.h" />
+    <ClInclude Include="src\MiniGameAssembly3ToolsPage.h" />
+    <ClInclude Include="src\MiniGratulace.h" />
+    <ClInclude Include="src\MiniKrizovka.h" />
+    <ClInclude Include="src\MiniMainMenu.h" />
+    <ClInclude Include="src\MiniMainMenu2.h" />
+    <ClInclude Include="src\MiniPuzzle2.h" />
+    <ClInclude Include="src\MnuEncoder.h" />
+    <ClInclude Include="src\MnuToolsPage.h" />
+    <ClInclude Include="src\MiniGameAssembly0Editor.h" />
+    <ClInclude Include="src\OmalEditor.h" />
+    <ClInclude Include="src\OmalEncoder.h" />
+    <ClInclude Include="src\OmalToolsPage.h" />
+    <ClInclude Include="src\PacmanEncoder.h" />
+    <ClInclude Include="src\PaEncoder.h" />
+    <ClInclude Include="src\PexesoEditor.h" />
+    <ClInclude Include="src\PexesoEncoder.h" />
+    <ClInclude Include="src\PexesoToolsPage.h" />
+    <ClInclude Include="src\PidEncoder.h" />
+    <ClInclude Include="src\PlatfusEncoder.h" />
+    <ClInclude Include="src\PoemsEditor.h" />
+    <ClInclude Include="src\PoemsEncoder.h" />
+    <ClInclude Include="src\PoemsToolsPage.h" />
+    <ClInclude Include="src\PthEncoder.h" />
+    <ClInclude Include="src\PthToolsPage.h" />
+    <ClInclude Include="src\Puzzle2Decoder.h" />
+    <ClInclude Include="src\Puzzle2Editor.h" />
+    <ClInclude Include="src\Puzzle2Encoder.h" />
+    <ClInclude Include="src\Puzzle2ToolsPage.h" />
+    <ClInclude Include="src\Puzzle3dDecoder.h" />
+    <ClInclude Include="src\AniCanvas.h" />
+    <ClInclude Include="src\AniDecoder.h" />
+    <ClInclude Include="src\AniEditor.h" />
+    <ClInclude Include="src\AnsCanvas.h" />
+    <ClInclude Include="src\AnsDecoder.h" />
+    <ClInclude Include="src\AnsEditor.h" />
+    <ClInclude Include="src\AppDialogs.h" />
+    <ClInclude Include="src\ArkDecoder.h" />
+    <ClInclude Include="src\AstroDecoder.h" />
+    <ClInclude Include="src\AtomicaDecoder.h" />
+    <ClInclude Include="src\AtomixDecoder.h" />
+    <ClInclude Include="src\AudioEditor.h" />
+    <ClInclude Include="src\BomberDecoder.h" />
+    <ClInclude Include="src\BoulderDecoder.h" />
+    <ClInclude Include="src\CbxCanvas.h" />
+    <ClInclude Include="src\CbxDecoder.h" />
+    <ClInclude Include="src\CbxEditor.h" />
+    <ClInclude Include="src\CheckersDecoder.h" />
+    <ClInclude Include="src\CinCanvas.h" />
+    <ClInclude Include="src\CinDecoder.h" />
+    <ClInclude Include="src\CinEditor.h" />
+    <ClInclude Include="src\CPal4DFrame.h" />
+    <ClInclude Include="src\CrsCanvas.h" />
+    <ClInclude Include="src\CrsDecoder.h" />
+    <ClInclude Include="src\CrsEditor.h" />
+    <ClInclude Include="src\DefCanvas.h" />
+    <ClInclude Include="src\DefDecoder.h" />
+    <ClInclude Include="src\DefEditor.h" />
+    <ClInclude Include="src\DG_NewProject.h" />
+    <ClInclude Include="src\DskCanvas.h" />
+    <ClInclude Include="src\DskDecoder.h" />
+    <ClInclude Include="src\DskEditor.h" />
+    <ClInclude Include="src\EnglishDecoder.h" />
+    <ClInclude Include="src\FlappyDecoder.h" />
+    <ClInclude Include="src\FltCanvas.h" />
+    <ClInclude Include="src\FltDecoder.h" />
+    <ClInclude Include="src\FltEditor.h" />
+    <ClInclude Include="src\FtiCanvas.h" />
+    <ClInclude Include="src\FtiDecoder.h" />
+    <ClInclude Include="src\FtiEditor.h" />
+    <ClInclude Include="src\GalaoDecoder.h" />
+    <ClInclude Include="src\GfxCanvas.h" />
+    <ClInclude Include="src\GfxDecoder.h" />
+    <ClInclude Include="src\GfxEditor.h" />
+    <ClInclude Include="src\GidCanvas.h" />
+    <ClInclude Include="src\GidDecoder.h" />
+    <ClInclude Include="src\GidEditor.h" />
+    <ClInclude Include="src\GlobalHistory.h" />
+    <ClInclude Include="src\IEditorBase.h" />
+    <ClInclude Include="src\IniCanvas.h" />
+    <ClInclude Include="src\IniDecoder.h" />
+    <ClInclude Include="src\IniEditor.h" />
+    <ClInclude Include="src\ItmCanvas.h" />
+    <ClInclude Include="src\ItmDecoder.h" />
+    <ClInclude Include="src\ItmEditor.h" />
+    <ClInclude Include="src\Puzzle3dEditor.h" />
+    <ClInclude Include="src\Puzzle3dEncoder.h" />
+    <ClInclude Include="src\Puzzle3dToolsPage.h" />
+    <ClInclude Include="src\PuzzleDecoder.h" />
+    <ClInclude Include="src\KapkyDecoder.h" />
+    <ClInclude Include="src\KeyKillDecoder.h" />
+    <ClInclude Include="src\MiniPuzzle3d.h" />
+    <ClInclude Include="src\MiniAtomica.h" />
+    <ClInclude Include="src\MiniBoulder.h" />
+    <ClInclude Include="src\MiniCheckers.h" />
+    <ClInclude Include="src\MiniKeyKill.h" />
+    <ClInclude Include="src\kiss_fft.h" />
+    <ClInclude Include="src\kiss_fft_log.h" />
+    <ClInclude Include="src\LaserDecoder.h" />
+    <ClInclude Include="src\LayCanvas.h" />
+    <ClInclude Include="src\LayDecoder.h" />
+    <ClInclude Include="src\LayEditor.h" />
+    <ClInclude Include="src\LevCanvas.h" />
+    <ClInclude Include="src\LevDecoder.h" />
+    <ClInclude Include="src\LevEditor.h" />
+    <ClInclude Include="src\LocoDecoder.h" />
+    <ClInclude Include="src\MathDecoder.h" />
+    <ClInclude Include="src\MemorizeDecoder.h" />
+    <ClInclude Include="src\MiniArk.h" />
+    <ClInclude Include="src\MiniAstro.h" />
+    <ClInclude Include="src\MiniAtomix.h" />
+    <ClInclude Include="src\miniaudio.h" />
+    <ClInclude Include="src\MiniBomber.h" />
+    <ClInclude Include="src\MiniEnglish.h" />
+    <ClInclude Include="src\MiniFlappy.h" />
+    <ClInclude Include="src\MiniGalao.h" />
+    <ClInclude Include="src\MinigameUtils.h" />
+    <ClInclude Include="src\MiniPuzzle.h" />
+    <ClInclude Include="src\MiniKapky.h" />
+    <ClInclude Include="src\MiniLaser.h" />
+    <ClInclude Include="src\MiniLoco.h" />
+    <ClInclude Include="src\MiniMath.h" />
+    <ClInclude Include="src\MiniMemo.h" />
+    <ClInclude Include="src\MiniOmal.h" />
+    <ClInclude Include="src\MiniPacman.h" />
+    <ClInclude Include="src\MiniPexeso.h" />
+    <ClInclude Include="src\MiniPisk.h" />
+    <ClInclude Include="src\MiniPlatfus.h" />
+    <ClInclude Include="src\MiniPoems.h" />
+    <ClInclude Include="src\MiniQuickmania.h" />
+    <ClInclude Include="src\MiniQuixy.h" />
+    <ClInclude Include="src\MiniSoko.h" />
+    <ClInclude Include="src\MiniSpinda.h" />
+    <ClInclude Include="src\MiniTapper.h" />
+    <ClInclude Include="src\MiniUgh.h" />
+    <ClInclude Include="src\MiniWorm.h" />
+    <ClInclude Include="src\MiniKsichty.h" />
+    <ClInclude Include="src\MiniXixit.h" />
+    <ClInclude Include="src\MiniXQuest.h" />
+    <ClInclude Include="src\MiniZemepis.h" />
+    <ClInclude Include="src\MnuCanvas.h" />
+    <ClInclude Include="src\MnuDecoder.h" />
+    <ClInclude Include="src\MnuEditor.h" />
+    <ClInclude Include="src\OmalDecoder.h" />
+    <ClInclude Include="src\PaCanvas.h" />
+    <ClInclude Include="src\PacmanDecoder.h" />
+    <ClInclude Include="src\PaDecoder.h" />
+    <ClInclude Include="src\PaEditor.h" />
+    <ClInclude Include="src\PexesoDecoder.h" />
+    <ClInclude Include="src\PidCanvas.h" />
+    <ClInclude Include="src\PidDecoder.h" />
+    <ClInclude Include="src\PidEditor.h" />
+    <ClInclude Include="src\PiskDecoder.h" />
+    <ClInclude Include="src\PlatfusDecoder.h" />
+    <ClInclude Include="src\PoemsDecoder.h" />
+    <ClInclude Include="src\ProjectManager.h" />
+    <ClInclude Include="src\PthCanvas.h" />
+    <ClInclude Include="src\PthDecoder.h" />
+    <ClInclude Include="src\PthEditor.h" />
+    <ClInclude Include="src\PuzzleEditor.h" />
+    <ClInclude Include="src\PuzzleEncoder.h" />
+    <ClInclude Include="src\PuzzleToolsPage.h" />
+    <ClInclude Include="src\QuickmaniaDecoder.h" />
+    <ClInclude Include="src\QuickmaniaEditor.h" />
+    <ClInclude Include="src\QuickmaniaEncoder.h" />
+    <ClInclude Include="src\QuickmaniaToolsPage.h" />
+    <ClInclude Include="src\QuixyDecoder.h" />
+    <ClInclude Include="src\QuixyEditor.h" />
+    <ClInclude Include="src\QuixyEncoder.h" />
+    <ClInclude Include="src\QuixyToolsPage.h" />
+    <ClInclude Include="src\RawAnalyzers.h" />
+    <ClInclude Include="src\RawBinaryModel.h" />
+    <ClInclude Include="src\RawCanvas.h" />
+    <ClInclude Include="src\ResExtractor.h" />
+    <ClInclude Include="src\MainAppUI.h" />
+    <ClInclude Include="src\ResPacker.h" />
+    <ClInclude Include="src\RomCanvas.h" />
+    <ClInclude Include="src\RomDecoder.h" />
+    <ClInclude Include="src\RomEditor.h" />
+    <ClInclude Include="src\RomEncoder.h" />
+    <ClInclude Include="src\RomToolsPage.h" />
+    <ClInclude Include="src\SaveEditor.h" />
+    <ClInclude Include="src\SokoDecoder.h" />
+    <ClInclude Include="src\SokoEncoder.h" />
+    <ClInclude Include="src\SpindaDecoder.h" />
+    <ClInclude Include="src\SpindaEncoder.h" />
+    <ClInclude Include="src\SplashScreen.h" />
+    <ClInclude Include="src\SprCanvas.h" />
+    <ClInclude Include="src\SprDecoder.h" />
+    <ClInclude Include="src\SprEditor.h" />
+    <ClInclude Include="src\SprEncoder.h" />
+    <ClInclude Include="src\SprToolsPage.h" />
+    <ClInclude Include="src\TapperDecoder.h" />
+    <ClInclude Include="src\TapperEditor.h" />
+    <ClInclude Include="src\TapperEncoder.h" />
+    <ClInclude Include="src\TapperToolsPage.h" />
+    <ClInclude Include="src\TlkCanvas.h" />
+    <ClInclude Include="src\TlkDecoder.h" />
+    <ClInclude Include="src\TlkEditor.h" />
+    <ClInclude Include="src\TlkEncoder.h" />
+    <ClInclude Include="src\TxfCanvas.h" />
+    <ClInclude Include="src\TxfDecoder.h" />
+    <ClInclude Include="src\TxfEditor.h" />
+    <ClInclude Include="src\TxfEncoder.h" />
+    <ClInclude Include="src\UghDecoder.h" />
+    <ClInclude Include="src\UghEditor.h" />
+    <ClInclude Include="src\UghEncoder.h" />
+    <ClInclude Include="src\UghToolsPage.h" />
+    <ClInclude Include="src\Utils.h" />
+    <ClInclude Include="src\VideoCanvas.h" />
+    <ClInclude Include="src\VideoEditor.h" />
+    <ClInclude Include="src\VideoToolsPage.h" />
+    <ClInclude Include="src\AudioCanvas.h" />
+    <ClInclude Include="src\WormDecoder.h" />
+    <ClInclude Include="src\WormEncoder.h" />
+    <ClInclude Include="src\KsichtyDecoder.h" />
+    <ClInclude Include="src\XixitDecoder.h" />
+    <ClInclude Include="src\XQuestDecoder.h" />
+    <ClInclude Include="src\XQuestEditor.h" />
+    <ClInclude Include="src\XQuestEncoder.h" />
+    <ClInclude Include="src\XQuestToolsPage.h" />
+    <ClInclude Include="src\ZemepisDecoder.h" />
+    <ClInclude Include="src\ZemepisEditor.h" />
+    <ClInclude Include="src\ZemepisEncoder.h" />
+    <ClInclude Include="src\ZemepisToolsPage.h" />
+    <ClInclude Include="src\_kiss_fft_guts.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\.gitattributes" />
+    <None Include="..\.gitignore" />
+    <None Include="..\README.md" />
+    <None Include="external\CPal4D Editor.fbp" />
+    <None Include="Resource\Curiosites\help.js" />
+    <None Include="Resource\Curiosites\index.html" />
+    <None Include="Resource\Curiosites\Pages\centauri.html">
+      <DeploymentContent>true</DeploymentContent>
+    </None>
+    <None Include="Resource\Curiosites\Pages\chyby_rozdily.html" />
+    <None Include="Resource\Curiosites\Pages\cpal4d_story.html" />
+    <None Include="Resource\Curiosites\Pages\dabing.html" />
+    <None Include="Resource\Curiosites\Pages\releases.html" />
+    <None Include="Resource\Curiosites\Pages\soundtrack.html">
+      <DeploymentContent>true</DeploymentContent>
+    </None>
+    <None Include="Resource\Curiosites\style.css" />
+    <None Include="Resource\Help\Editors\ani.html" />
+    <None Include="Resource\Help\Editors\ans.html" />
+    <None Include="Resource\Help\Editors\arkanoid.html" />
+    <None Include="Resource\Help\Editors\astro.html" />
+    <None Include="Resource\Help\Editors\atomix.html" />
+    <None Include="Resource\Help\Editors\boulder.html" />
+    <None Include="Resource\Help\Editors\cbx.html" />
+    <None Include="Resource\Help\Editors\cin.html" />
+    <None Include="Resource\Help\Editors\crs.html" />
+    <None Include="Resource\Help\Editors\def.html" />
+    <None Include="Resource\Help\Editors\dsk.html" />
+    <None Include="Resource\Help\Editors\english.html" />
+    <None Include="Resource\Help\Editors\exe_games.html" />
+    <None Include="Resource\Help\Editors\flt.html" />
+    <None Include="Resource\Help\Editors\fti.html" />
+    <None Include="Resource\Help\Editors\gfx.html" />
+    <None Include="Resource\Help\Editors\gid.html" />
+    <None Include="Resource\Help\Editors\gratulace.html" />
+    <None Include="Resource\Help\Editors\history.html">
+      <DeploymentContent>true</DeploymentContent>
+    </None>
+    <None Include="Resource\Help\Editors\ini.html" />
+    <None Include="resource\Help\Editors\ini_tricks.html">
+      <DeploymentContent>true</DeploymentContent>
+    </None>
+    <None Include="Resource\Help\Editors\itm.html" />
+    <None Include="Resource\Help\Editors\krizovka.html" />
+    <None Include="Resource\Help\Editors\ksichty.html" />
+    <None Include="Resource\Help\Editors\lay.html" />
+    <None Include="Resource\Help\Editors\lev.html" />
+    <None Include="Resource\Help\Editors\loco.html" />
+    <None Include="Resource\Help\Editors\mainmenu.html" />
+    <None Include="Resource\Help\Editors\mainmenu2.html" />
+    <None Include="Resource\Help\Editors\math.html" />
+    <None Include="Resource\Help\Editors\mga0.html" />
+    <None Include="Resource\Help\Editors\mga1.html" />
+    <None Include="Resource\Help\Editors\mga2.html" />
+    <None Include="Resource\Help\Editors\mga3.html" />
+    <None Include="Resource\Help\Editors\mnu.html" />
+    <None Include="resource\Help\Editors\new_project.html" />
+    <None Include="Resource\Help\Editors\omal.html" />
+    <None Include="Resource\Help\Editors\pa.html" />
+    <None Include="Resource\Help\Editors\pexeso.html" />
+    <None Include="Resource\Help\Editors\pid.html" />
+    <None Include="Resource\Help\Editors\poems.html" />
+    <None Include="Resource\Help\Editors\pth.html" />
+    <None Include="Resource\Help\Editors\puzzle.html" />
+    <None Include="Resource\Help\Editors\puzzle2.html" />
+    <None Include="Resource\Help\Editors\puzzle3d.html" />
+    <None Include="Resource\Help\Editors\quickmania.html" />
+    <None Include="Resource\Help\Editors\quixy.html" />
+    <None Include="resource\Help\Editors\raw_viewer.html" />
+    <None Include="resource\Help\Editors\rom.html" />
+    <None Include="resource\Help\Editors\save_editor.html" />
+    <None Include="resource\Help\Editors\settings.html" />
+    <None Include="resource\help\Editors\shortcuts_global.html">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+    </None>
+    <None Include="Resource\Help\Editors\audio.html" />
+    <None Include="Resource\Help\Editors\spr.html" />
+    <None Include="Resource\Help\Editors\tapper.html" />
+    <None Include="Resource\Help\Editors\tlk.html" />
+    <None Include="Resource\Help\Editors\txf.html" />
+    <None Include="Resource\Help\Editors\ugh.html" />
+    <None Include="resource\help\Editors\video.html">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+    </None>
+    <None Include="resource\help\Editors\welcome.html" />
+    <None Include="Resource\Help\Editors\xquest.html" />
+    <None Include="Resource\Help\Editors\zemepis.html" />
+    <None Include="resource\help\help.js">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+    </None>
+    <None Include="resource\help\index.html">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+    </None>
+    <None Include="resource\help\style.css">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(RelativeDir);%(DestinationFolders)</DestinationFolders>
+    </None>
+    <None Include="resource\icons\add.svg" />
+    <None Include="resource\icons\add_atom.svg" />
+    <None Include="resource\icons\add_audio.svg" />
+    <None Include="resource\icons\add_def.svg" />
+    <None Include="resource\icons\add_font.svg" />
+    <None Include="resource\icons\add_frame.svg" />
+    <None Include="resource\icons\add_person.svg" />
+    <None Include="resource\icons\add_point.svg" />
+    <None Include="resource\icons\add_video.svg" />
+    <None Include="resource\icons\align_center.svg" />
+    <None Include="resource\icons\align_h_center.svg" />
+    <None Include="resource\icons\align_h_left.svg" />
+    <None Include="resource\icons\align_h_right.svg" />
+    <None Include="resource\icons\align_v_bottom.svg" />
+    <None Include="resource\icons\align_v_center.svg" />
+    <None Include="resource\icons\align_v_top.svg" />
+    <None Include="resource\icons\background.svg" />
+    <None Include="resource\icons\brush.svg" />
+    <None Include="resource\icons\bulk_edit_frames.svg" />
+    <None Include="resource\icons\camera_preview.svg" />
+    <None Include="resource\icons\clone_stamp.svg" />
+    <None Include="resource\icons\collisions.svg" />
+    <None Include="resource\icons\color_view.svg" />
+    <None Include="resource\icons\copy.svg" />
+    <None Include="resource\icons\cut.svg" />
+    <None Include="resource\icons\cut_sound.svg" />
+    <None Include="resource\icons\delete.svg" />
+    <None Include="resource\icons\delete_clip.svg" />
+    <None Include="resource\icons\delete_layer.svg" />
+    <None Include="resource\icons\draw_bubles.svg" />
+    <None Include="resource\icons\draw_hole.svg" />
+    <None Include="resource\icons\draw_line.svg" />
+    <None Include="resource\icons\draw_polygon.svg" />
+    <None Include="resource\icons\dummy_test.svg" />
+    <None Include="resource\icons\edit.svg" />
+    <None Include="resource\icons\edit_frames.svg" />
+    <None Include="resource\icons\edit_off.svg" />
+    <None Include="resource\icons\effect.svg" />
+    <None Include="resource\icons\eraser.svg" />
+    <None Include="resource\icons\exit.svg" />
+    <None Include="resource\icons\export.svg" />
+    <None Include="resource\icons\export_all.svg" />
+    <None Include="resource\icons\export_all_img_gfx.svg" />
+    <None Include="resource\icons\export_img_gfx.svg" />
+    <None Include="resource\icons\export_selected.svg" />
+    <None Include="resource\icons\eye_dropper.svg" />
+    <None Include="resource\icons\fade_in_sound.svg" />
+    <None Include="resource\icons\fade_out_sound.svg" />
+    <None Include="resource\icons\filters.svg" />
+    <None Include="resource\icons\flood_fill.svg" />
+    <None Include="resource\icons\forward.svg" />
+    <None Include="resource\icons\free_transform.svg" />
+    <None Include="resource\icons\grid.svg" />
+    <None Include="resource\icons\grid_small.svg" />
+    <None Include="resource\icons\healing_brush.svg" />
+    <None Include="resource\icons\help.svg" />
+    <None Include="resource\icons\hex_view.svg" />
+    <None Include="resource\icons\import.svg" />
+    <None Include="resource\icons\import_img_gfx.svg" />
+    <None Include="resource\icons\insert_void_sound.svg" />
+    <None Include="resource\icons\layers.svg" />
+    <None Include="resource\icons\link.svg" />
+    <None Include="resource\icons\link_and.svg" />
+    <None Include="resource\icons\link_entite.svg" />
+    <None Include="Resource\Icons\link_path.svg" />
+    <None Include="resource\icons\list_ani.svg" />
+    <None Include="resource\icons\list_coll.svg" />
+    <None Include="resource\icons\list_path.svg" />
+    <None Include="resource\icons\list_spr.svg" />
+    <None Include="resource\icons\logic.svg" />
+    <None Include="resource\icons\magic_wand.svg" />
+    <None Include="resource\icons\mark_in.svg" />
+    <None Include="resource\icons\mark_out.svg" />
+    <None Include="resource\icons\marquee_select.svg" />
+    <None Include="resource\icons\new_layer.svg" />
+    <None Include="resource\icons\node_graph.svg" />
+    <None Include="resource\icons\offset.svg" />
+    <None Include="resource\icons\offset_view.svg" />
+    <None Include="resource\icons\open_game_res.svg" />
+    <None Include="resource\icons\open_sound_res.svg" />
+    <None Include="resource\icons\pack_all_gfx.svg" />
+    <None Include="resource\icons\pack_all_res.svg" />
+    <None Include="resource\icons\pack_and_copy.svg" />
+    <None Include="resource\icons\pack_and_play.svg" />
+    <None Include="resource\icons\pack_game_res.svg" />
+    <None Include="resource\icons\pack_sound_res.svg" />
+    <None Include="resource\icons\padding.svg" />
+    <None Include="resource\icons\paste.svg" />
+    <None Include="resource\icons\patch_open.svg" />
+    <None Include="resource\icons\patch_pack.svg" />
+    <None Include="resource\icons\paths.svg" />
+    <None Include="resource\icons\path_cc.svg" />
+    <None Include="resource\icons\path_ccv.svg" />
+    <None Include="resource\icons\pause.svg" />
+    <None Include="resource\icons\pixel_grid.svg" />
+    <None Include="resource\icons\play.svg" />
+    <None Include="resource\icons\play_off.svg" />
+    <None Include="resource\icons\raw_off.svg" />
+    <None Include="resource\icons\raw_view.svg" />
+    <None Include="resource\icons\razor.svg" />
+    <None Include="resource\icons\redo.svg" />
+    <None Include="resource\icons\remove.svg" />
+    <None Include="resource\icons\remove_frame.svg" />
+    <None Include="resource\icons\remove_point.svg" />
+    <None Include="resource\icons\remove_track.svg" />
+    <None Include="resource\icons\revert.svg" />
+    <None Include="resource\icons\rewind.svg" />
+    <None Include="resource\icons\rotate_left.svg" />
+    <None Include="resource\icons\rotate_right.svg" />
+    <None Include="resource\icons\rulers.svg" />
+    <None Include="resource\icons\save.svg" />
+    <None Include="resource\icons\save_edit.svg" />
+    <None Include="Resource\Icons\score.svg" />
+    <None Include="resource\icons\search.svg" />
+    <None Include="resource\icons\select.svg" />
+    <None Include="resource\icons\settings.svg" />
+    <None Include="resource\icons\snap_grid.svg" />
+    <None Include="resource\icons\spectrogram_sound.svg" />
+    <None Include="resource\icons\sprites.svg" />
+    <None Include="resource\icons\stop.svg" />
+    <None Include="resource\icons\swap.svg" />
+    <None Include="resource\icons\tooltip.svg" />
+    <None Include="resource\icons\translated_view.svg" />
+    <None Include="resource\icons\undo.svg" />
+    <None Include="resource\icons\unlink.svg" />
+    <None Include="resource\icons\visibility_off.svg" />
+    <None Include="resource\icons\visibility_on.svg" />
+    <None Include="Resource\Licenses\egl-registry.cp4lic" />
+    <None Include="Resource\Licenses\expat.cp4lic" />
+    <None Include="Resource\Licenses\kissfft.cp4lic" />
+    <None Include="Resource\Licenses\libjpeg-turbo.cp4lic" />
+    <None Include="Resource\Licenses\liblzma.cp4lic" />
+    <None Include="Resource\Licenses\libogg.cp4lic" />
+    <None Include="Resource\Licenses\libpng.cp4lic" />
+    <None Include="Resource\Licenses\libspng.cp4lic" />
+    <None Include="Resource\Licenses\libvorbis.cp4lic" />
+    <None Include="Resource\Licenses\libwebp.cp4lic" />
+    <None Include="Resource\Licenses\miniaudio.cp4lic" />
+    <None Include="Resource\Licenses\nanosvg.cp4lic" />
+    <None Include="Resource\Licenses\opengl-registry.cp4lic" />
+    <None Include="Resource\Licenses\opengl.cp4lic" />
+    <None Include="Resource\Licenses\openh264.cp4lic" />
+    <None Include="Resource\Licenses\pcre2.cp4lic" />
+    <None Include="Resource\Licenses\sqlite3.cp4lic" />
+    <None Include="Resource\Licenses\tiff.cp4lic" />
+    <None Include="Resource\Licenses\wxwidgets.cp4lic" />
+    <None Include="Resource\Licenses\zlib.cp4lic" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\LICENSE.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="resource\app_icon.ico" />
+    <Image Include="Resource\Help\Img\ani_bulk_edit.png" />
+    <Image Include="Resource\Help\Img\ani_main.png" />
+    <Image Include="Resource\Help\Img\ani_properties.png" />
+    <Image Include="Resource\Help\Img\ani_single_edit.png" />
+    <Image Include="Resource\Help\Img\ani_toolbar.png" />
+    <Image Include="Resource\Help\Img\ans_main.png" />
+    <Image Include="Resource\Help\Img\ans_node_graph.png" />
+    <Image Include="Resource\Help\Img\ans_properties.png" />
+    <Image Include="Resource\Help\Img\ans_toolbar.png" />
+    <Image Include="Resource\Help\Img\ans_tools.png" />
+    <Image Include="Resource\Help\Img\ark_main.png" />
+    <Image Include="Resource\Help\Img\ark_panel_bonuses.png" />
+    <Image Include="Resource\Help\Img\ark_panel_bricks.png" />
+    <Image Include="Resource\Help\Img\ark_panel_level.png" />
+    <Image Include="Resource\Help\Img\ark_panel_physics.png" />
+    <Image Include="Resource\Help\Img\ark_rom_enter.png" />
+    <Image Include="Resource\Help\Img\ark_rom_select.png" />
+    <Image Include="Resource\Help\Img\ark_toolbar.png" />
+    <Image Include="Resource\Help\Img\astro_main.png" />
+    <Image Include="Resource\Help\Img\astro_panel_global.png" />
+    <Image Include="Resource\Help\Img\astro_panel_level.png" />
+    <Image Include="Resource\Help\Img\astro_panel_meteors.png" />
+    <Image Include="Resource\Help\Img\astro_panel_ufo.png" />
+    <Image Include="Resource\Help\Img\astro_rom_enter.png" />
+    <Image Include="Resource\Help\Img\astro_rom_select.png" />
+    <Image Include="Resource\Help\Img\astro_toolbar.png" />
+    <Image Include="Resource\Help\Img\atomix_layer2_atoms.png" />
+    <Image Include="Resource\Help\Img\atomix_layer3_links.png" />
+    <Image Include="Resource\Help\Img\atomix_main.png" />
+    <Image Include="Resource\Help\Img\atomix_panel_atoms.png" />
+    <Image Include="Resource\Help\Img\atomix_panel_layers.png" />
+    <Image Include="Resource\Help\Img\atomix_panel_level.png" />
+    <Image Include="Resource\Help\Img\atomix_panel_matrix.png" />
+    <Image Include="Resource\Help\Img\atomix_rom_enter.png" />
+    <Image Include="Resource\Help\Img\atomix_rom_select.png" />
+    <Image Include="Resource\Help\Img\atomix_toolbar.png" />
+    <Image Include="Resource\Help\Img\audio_export_dialog.png" />
+    <Image Include="Resource\Help\Img\audio_fade_in_out.png" />
+    <Image Include="Resource\Help\Img\audio_main.png" />
+    <Image Include="Resource\Help\Img\audio_multitrack.png" />
+    <Image Include="Resource\Help\Img\audio_properties.png" />
+    <Image Include="Resource\Help\Img\audio_selection_clipboard.png" />
+    <Image Include="Resource\Help\Img\audio_spectrogram.png" />
+    <Image Include="Resource\Help\Img\audio_toolbar.png" />
+    <Image Include="Resource\Help\Img\audio_zoom_scrub.png" />
+    <Image Include="Resource\Help\Img\boulder_main.png" />
+    <Image Include="Resource\Help\Img\boulder_panel_drawing.png" />
+    <Image Include="Resource\Help\Img\boulder_panel_hero.png" />
+    <Image Include="Resource\Help\Img\boulder_panel_level.png" />
+    <Image Include="Resource\Help\Img\boulder_rom_enter.png" />
+    <Image Include="Resource\Help\Img\boulder_rom_select.png" />
+    <Image Include="Resource\Help\Img\boulder_tiles_cb.png" />
+    <Image Include="Resource\Help\Img\boulder_toolbar.png" />
+    <Image Include="Resource\Help\Img\cbx_draw.png" />
+    <Image Include="Resource\Help\Img\cbx_main.png" />
+    <Image Include="Resource\Help\Img\cbx_properties.png" />
+    <Image Include="Resource\Help\Img\cbx_toolbar.png" />
+    <Image Include="Resource\Help\Img\cbx_tools.png" />
+    <Image Include="Resource\Help\Img\cin_dialog.png" />
+    <Image Include="Resource\Help\Img\cin_main.png" />
+    <Image Include="Resource\Help\Img\cin_properties.png" />
+    <Image Include="Resource\Help\Img\cin_toolbar.png" />
+    <Image Include="Resource\Help\Img\crs_dialog.png" />
+    <Image Include="Resource\Help\Img\crs_main.png" />
+    <Image Include="Resource\Help\Img\crs_properties.png" />
+    <Image Include="Resource\Help\Img\crs_toolbar.png" />
+    <Image Include="Resource\Help\Img\def_dialog_main.png" />
+    <Image Include="Resource\Help\Img\def_dialog_preview.png" />
+    <Image Include="Resource\Help\Img\def_main.png" />
+    <Image Include="Resource\Help\Img\def_properties.png" />
+    <Image Include="Resource\Help\Img\def_toolbar.png" />
+    <Image Include="Resource\Help\Img\dsk_free_transform.png" />
+    <Image Include="Resource\Help\Img\dsk_main.png" />
+    <Image Include="Resource\Help\Img\dsk_properties.png" />
+    <Image Include="Resource\Help\Img\dsk_toolbar.png" />
+    <Image Include="Resource\Help\Img\dsk_tools.png" />
+    <Image Include="Resource\Help\Img\dsk_warning.png" />
+    <Image Include="Resource\Help\Img\english_main.png" />
+    <Image Include="Resource\Help\Img\english_panel_items.png" />
+    <Image Include="Resource\Help\Img\english_panel_level.png" />
+    <Image Include="Resource\Help\Img\english_panel_props.png" />
+    <Image Include="Resource\Help\Img\english_rom_enter.png" />
+    <Image Include="Resource\Help\Img\english_rom_select.png" />
+    <Image Include="Resource\Help\Img\english_toolbar.png" />
+    <Image Include="Resource\Help\Img\exe_atomica_panel.png" />
+    <Image Include="Resource\Help\Img\exe_checkers_panel.png" />
+    <Image Include="Resource\Help\Img\exe_galao_logo.png" />
+    <Image Include="Resource\Help\Img\exe_galao_panel.png" />
+    <Image Include="Resource\Help\Img\exe_kapky_panel.png" />
+    <Image Include="Resource\Help\Img\exe_keykill_panel.png" />
+    <Image Include="Resource\Help\Img\exe_memorize_panel.png" />
+    <Image Include="Resource\Help\Img\exe_pisk_panel.png" />
+    <Image Include="Resource\Help\Img\exe_rom_enter.png" />
+    <Image Include="Resource\Help\Img\exe_rom_select.png" />
+    <Image Include="Resource\Help\Img\exe_toolbar.png" />
+    <Image Include="Resource\Help\Img\exe_xixit_panel.png" />
+    <Image Include="Resource\Help\Img\flt_blend_modes.png" />
+    <Image Include="Resource\Help\Img\flt_colors.png" />
+    <Image Include="Resource\Help\Img\flt_draw.png" />
+    <Image Include="Resource\Help\Img\flt_dummy_test.png" />
+    <Image Include="Resource\Help\Img\flt_main.png" />
+    <Image Include="Resource\Help\Img\flt_properties.png" />
+    <Image Include="Resource\Help\Img\flt_toolbar.png" />
+    <Image Include="Resource\Help\Img\fti_add_dialog.png" />
+    <Image Include="Resource\Help\Img\fti_main.png" />
+    <Image Include="Resource\Help\Img\fti_properties.png" />
+    <Image Include="Resource\Help\Img\fti_toolbar.png" />
+    <Image Include="Resource\Help\Img\gfx_cb.png" />
+    <Image Include="Resource\Help\Img\gfx_layers_color.png" />
+    <Image Include="Resource\Help\Img\gfx_locked.png" />
+    <Image Include="Resource\Help\Img\gfx_main.png" />
+    <Image Include="Resource\Help\Img\gfx_new_file.png" />
+    <Image Include="Resource\Help\Img\gfx_properties.png" />
+    <Image Include="Resource\Help\Img\gfx_toolbar.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_brush.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_clone.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_eraser.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_eyedropper.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_floodfill.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_free_transform.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_healing.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_magic_wand.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_marquee.png" />
+    <Image Include="Resource\Help\Img\gfx_tool_select.png" />
+    <Image Include="Resource\Help\Img\gid_add_dialog.png" />
+    <Image Include="Resource\Help\Img\gid_main.png" />
+    <Image Include="Resource\Help\Img\gid_no_audio.png" />
+    <Image Include="Resource\Help\Img\gid_properties.png" />
+    <Image Include="Resource\Help\Img\gid_toolbar.png" />
+    <Image Include="Resource\Help\Img\gratulace_main.png" />
+    <Image Include="Resource\Help\Img\gratulace_panel_list.png" />
+    <Image Include="Resource\Help\Img\gratulace_panel_props.png" />
+    <Image Include="Resource\Help\Img\gratulace_rom_enter.png" />
+    <Image Include="Resource\Help\Img\gratulace_rom_select.png" />
+    <Image Include="Resource\Help\Img\gratulace_toolbar.png" />
+    <Image Include="Resource\Help\Img\history_panel.png" />
+    <Image Include="Resource\Help\Img\icons42_00.png" />
+    <Image Include="Resource\Help\Img\icons42_01.png" />
+    <Image Include="Resource\Help\Img\icons42_02.png" />
+    <Image Include="Resource\Help\Img\icons42_03.png" />
+    <Image Include="Resource\Help\Img\icons42_04.png" />
+    <Image Include="Resource\Help\Img\icons42_05.png" />
+    <Image Include="Resource\Help\Img\icons42_06.png" />
+    <Image Include="Resource\Help\Img\icons42_07.png" />
+    <Image Include="Resource\Help\Img\icons42_08.png" />
+    <Image Include="Resource\Help\Img\icons42_09.png" />
+    <Image Include="Resource\Help\Img\icons42_10.png" />
+    <Image Include="Resource\Help\Img\icons42_11.png" />
+    <Image Include="Resource\Help\Img\icons42_12.png" />
+    <Image Include="Resource\Help\Img\icons42_13.png" />
+    <Image Include="Resource\Help\Img\icons42_14.png" />
+    <Image Include="Resource\Help\Img\icons42_15.png" />
+    <Image Include="Resource\Help\Img\icons42_16.png" />
+    <Image Include="Resource\Help\Img\icons42_17.png" />
+    <Image Include="Resource\Help\Img\icons42_18.png" />
+    <Image Include="Resource\Help\Img\icons42_19.png" />
+    <Image Include="Resource\Help\Img\icons42_20.png" />
+    <Image Include="Resource\Help\Img\icons42_21.png" />
+    <Image Include="Resource\Help\Img\ini_main.png" />
+    <Image Include="Resource\Help\Img\ini_node_graph.png" />
+    <Image Include="Resource\Help\Img\ini_properties.png" />
+    <Image Include="Resource\Help\Img\ini_search.png" />
+    <Image Include="Resource\Help\Img\ini_toolbar.png" />
+    <Image Include="Resource\Help\Img\ini_tricks_edit.png" />
+    <Image Include="Resource\Help\Img\ini_tricks_game.png" />
+    <Image Include="Resource\Help\Img\ini_tricks_ingame.png" />
+    <Image Include="Resource\Help\Img\ini_warning.png" />
+    <Image Include="Resource\Help\Img\itm_dialog.png" />
+    <Image Include="Resource\Help\Img\itm_dialog_preview.png" />
+    <Image Include="Resource\Help\Img\itm_main.png" />
+    <Image Include="Resource\Help\Img\itm_properties.png" />
+    <Image Include="Resource\Help\Img\itm_toolbar.png" />
+    <Image Include="Resource\Help\Img\krizovka_disabled_editor.png" />
+    <Image Include="Resource\Help\Img\krizovka_disabled_gratulace.png" />
+    <Image Include="Resource\Help\Img\krizovka_ingame.png" />
+    <Image Include="Resource\Help\Img\krizovka_ini_disabled.png" />
+    <Image Include="Resource\Help\Img\krizovka_ini_enabled.png" />
+    <Image Include="Resource\Help\Img\krizovka_main.png" />
+    <Image Include="Resource\Help\Img\krizovka_panel_level.png" />
+    <Image Include="Resource\Help\Img\krizovka_panel_words.png" />
+    <Image Include="Resource\Help\Img\krizovka_rom_enter.png" />
+    <Image Include="Resource\Help\Img\krizovka_rom_select.png" />
+    <Image Include="Resource\Help\Img\krizovka_toolbar.png" />
+    <Image Include="Resource\Help\Img\ksichty_main.png" />
+    <Image Include="Resource\Help\Img\ksichty_panel_level.png" />
+    <Image Include="Resource\Help\Img\ksichty_panel_parts.png" />
+    <Image Include="Resource\Help\Img\ksichty_rom_enter.png" />
+    <Image Include="Resource\Help\Img\ksichty_rom_select.png" />
+    <Image Include="Resource\Help\Img\ksichty_toolbar.png" />
+    <Image Include="Resource\Help\Img\lay_camera_test.png" />
+    <Image Include="Resource\Help\Img\lay_main.png" />
+    <Image Include="Resource\Help\Img\lay_properties.png" />
+    <Image Include="Resource\Help\Img\lay_toolbar.png" />
+    <Image Include="Resource\Help\Img\lay_tools.png" />
+    <Image Include="Resource\Help\Img\lev_main.png" />
+    <Image Include="Resource\Help\Img\lev_properties.png" />
+    <Image Include="Resource\Help\Img\lev_rom_switch.png" />
+    <Image Include="Resource\Help\Img\lev_toolbar.png" />
+    <Image Include="Resource\Help\Img\lev_tools_layer1.png" />
+    <Image Include="Resource\Help\Img\lev_tools_layer2.png" />
+    <Image Include="Resource\Help\Img\lev_tool_brush.png" />
+    <Image Include="Resource\Help\Img\lev_tool_brush_rect.png" />
+    <Image Include="Resource\Help\Img\lev_tool_entities.png" />
+    <Image Include="Resource\Help\Img\loco_main.png" />
+    <Image Include="Resource\Help\Img\loco_panel_drawing.png" />
+    <Image Include="Resource\Help\Img\loco_panel_level.png" />
+    <Image Include="Resource\Help\Img\loco_rom_enter.png" />
+    <Image Include="Resource\Help\Img\loco_rom_select.png" />
+    <Image Include="Resource\Help\Img\loco_tiles_cb.png" />
+    <Image Include="Resource\Help\Img\loco_toolbar.png" />
+    <Image Include="Resource\Help\Img\mainmenu2_main.png" />
+    <Image Include="Resource\Help\Img\mainmenu2_panel_list.png" />
+    <Image Include="Resource\Help\Img\mainmenu2_panel_props.png" />
+    <Image Include="Resource\Help\Img\mainmenu2_rom_enter.png" />
+    <Image Include="Resource\Help\Img\mainmenu2_rom_select.png" />
+    <Image Include="Resource\Help\Img\mainmenu2_toolbar.png" />
+    <Image Include="Resource\Help\Img\mainmenu_main.png" />
+    <Image Include="Resource\Help\Img\mainmenu_panel_list.png" />
+    <Image Include="Resource\Help\Img\mainmenu_panel_props.png" />
+    <Image Include="Resource\Help\Img\mainmenu_rom_enter.png" />
+    <Image Include="Resource\Help\Img\mainmenu_rom_select.png" />
+    <Image Include="Resource\Help\Img\mainmenu_toolbar.png" />
+    <Image Include="Resource\Help\Img\math_main.png" />
+    <Image Include="Resource\Help\Img\math_panel_formula.png" />
+    <Image Include="Resource\Help\Img\math_panel_level.png" />
+    <Image Include="Resource\Help\Img\math_rom_enter.png" />
+    <Image Include="Resource\Help\Img\math_rom_select.png" />
+    <Image Include="Resource\Help\Img\math_toolbar.png" />
+    <Image Include="Resource\Help\Img\mga0_layer1_drawing.png" />
+    <Image Include="Resource\Help\Img\mga0_layer2_ontop.png" />
+    <Image Include="Resource\Help\Img\mga0_layer3_entities.png" />
+    <Image Include="Resource\Help\Img\mga0_layer4_teleports.png" />
+    <Image Include="Resource\Help\Img\mga0_main.png" />
+    <Image Include="Resource\Help\Img\mga0_panel_entities.png" />
+    <Image Include="Resource\Help\Img\mga0_panel_layers.png" />
+    <Image Include="Resource\Help\Img\mga0_panel_level.png" />
+    <Image Include="Resource\Help\Img\mga0_panel_teleports.png" />
+    <Image Include="Resource\Help\Img\mga0_rom_enter.png" />
+    <Image Include="Resource\Help\Img\mga0_rom_select.png" />
+    <Image Include="Resource\Help\Img\mga0_toolbar.png" />
+    <Image Include="Resource\Help\Img\mga1_layer1_drawing.png" />
+    <Image Include="Resource\Help\Img\mga1_layer2_entities.png" />
+    <Image Include="Resource\Help\Img\mga1_layer3_paths.png" />
+    <Image Include="Resource\Help\Img\mga1_main.png" />
+    <Image Include="Resource\Help\Img\mga1_panel_entities.png" />
+    <Image Include="Resource\Help\Img\mga1_panel_layers.png" />
+    <Image Include="Resource\Help\Img\mga1_panel_level.png" />
+    <Image Include="Resource\Help\Img\mga1_panel_paths.png" />
+    <Image Include="Resource\Help\Img\mga1_platfus_layer1.png" />
+    <Image Include="Resource\Help\Img\mga1_platfus_layer2.png" />
+    <Image Include="Resource\Help\Img\mga1_platfus_main.png" />
+    <Image Include="Resource\Help\Img\mga1_rom_enter.png" />
+    <Image Include="Resource\Help\Img\mga1_rom_select.png" />
+    <Image Include="Resource\Help\Img\mga1_toolbar.png" />
+    <Image Include="Resource\Help\Img\mga2_layer1_drawing.png" />
+    <Image Include="Resource\Help\Img\mga2_layer2_ontop.png" />
+    <Image Include="Resource\Help\Img\mga2_layer3_entities.png" />
+    <Image Include="Resource\Help\Img\mga2_main.png" />
+    <Image Include="Resource\Help\Img\mga2_panel_entities.png" />
+    <Image Include="Resource\Help\Img\mga2_panel_general.png" />
+    <Image Include="Resource\Help\Img\mga2_panel_layers.png" />
+    <Image Include="Resource\Help\Img\mga2_panel_level.png" />
+    <Image Include="Resource\Help\Img\mga2_rom_enter.png" />
+    <Image Include="Resource\Help\Img\mga2_rom_select.png" />
+    <Image Include="Resource\Help\Img\mga2_toolbar.png" />
+    <Image Include="Resource\Help\Img\mga3_laser_links.png" />
+    <Image Include="Resource\Help\Img\mga3_laser_main.png" />
+    <Image Include="Resource\Help\Img\mga3_laser_ontop.png" />
+    <Image Include="Resource\Help\Img\mga3_layer1_2_soko_lasers.png" />
+    <Image Include="Resource\Help\Img\mga3_panel_entities.png" />
+    <Image Include="Resource\Help\Img\mga3_panel_layers.png" />
+    <Image Include="Resource\Help\Img\mga3_panel_level.png" />
+    <Image Include="Resource\Help\Img\mga3_rom_enter.png" />
+    <Image Include="Resource\Help\Img\mga3_rom_select.png" />
+    <Image Include="Resource\Help\Img\mga3_soko_links.png" />
+    <Image Include="Resource\Help\Img\mga3_soko_main.png" />
+    <Image Include="Resource\Help\Img\mga3_toolbar.png" />
+    <Image Include="Resource\Help\Img\mga3_worm_main.png" />
+    <Image Include="Resource\Help\Img\mga3_worm_ontop.png" />
+    <Image Include="Resource\Help\Img\mnu_abc_fix.png" />
+    <Image Include="Resource\Help\Img\mnu_free_transform.png" />
+    <Image Include="Resource\Help\Img\mnu_main.png" />
+    <Image Include="Resource\Help\Img\mnu_properties.png" />
+    <Image Include="Resource\Help\Img\mnu_toolbar.png" />
+    <Image Include="Resource\Help\Img\mnu_tools.png" />
+    <Image Include="Resource\Help\Img\new_project_dialog.png" />
+    <Image Include="Resource\Help\Img\new_project_edit_tree.png" />
+    <Image Include="Resource\Help\Img\new_project_folders.png" />
+    <Image Include="Resource\Help\Img\new_project_settings_1.png" />
+    <Image Include="Resource\Help\Img\new_project_settings_2.png" />
+    <Image Include="Resource\Help\Img\new_project_settings_3.png" />
+    <Image Include="Resource\Help\Img\omal_main.png" />
+    <Image Include="Resource\Help\Img\omal_panel_level.png" />
+    <Image Include="Resource\Help\Img\omal_panel_palette.png" />
+    <Image Include="Resource\Help\Img\omal_rom_enter.png" />
+    <Image Include="Resource\Help\Img\omal_rom_select.png" />
+    <Image Include="Resource\Help\Img\omal_toolbar.png" />
+    <Image Include="Resource\Help\Img\pa_bulk_edit.png" />
+    <Image Include="Resource\Help\Img\pa_main.png" />
+    <Image Include="Resource\Help\Img\pa_properties.png" />
+    <Image Include="Resource\Help\Img\pa_select_group_bulk.png" />
+    <Image Include="Resource\Help\Img\pa_single_edit.png" />
+    <Image Include="Resource\Help\Img\pa_toolbar.png" />
+    <Image Include="Resource\Help\Img\pexeso_main.png" />
+    <Image Include="Resource\Help\Img\pexeso_panel_level.png" />
+    <Image Include="Resource\Help\Img\pexeso_panel_pairs.png" />
+    <Image Include="Resource\Help\Img\pexeso_rom_enter.png" />
+    <Image Include="Resource\Help\Img\pexeso_rom_select.png" />
+    <Image Include="Resource\Help\Img\pexeso_toolbar.png" />
+    <Image Include="Resource\Help\Img\pid_add_dialog.png" />
+    <Image Include="Resource\Help\Img\pid_main.png" />
+    <Image Include="Resource\Help\Img\pid_properties.png" />
+    <Image Include="Resource\Help\Img\pid_toolbar.png" />
+    <Image Include="Resource\Help\Img\poems_main.png" />
+    <Image Include="Resource\Help\Img\poems_panel_level.png" />
+    <Image Include="Resource\Help\Img\poems_panel_poems.png" />
+    <Image Include="Resource\Help\Img\poems_panel_texts.png" />
+    <Image Include="Resource\Help\Img\poems_rom_enter.png" />
+    <Image Include="Resource\Help\Img\poems_rom_select.png" />
+    <Image Include="Resource\Help\Img\poems_toolbar.png" />
+    <Image Include="Resource\Help\Img\pth_draw_hole.png" />
+    <Image Include="Resource\Help\Img\pth_draw_hole_no_poly.png" />
+    <Image Include="Resource\Help\Img\pth_draw_line.png" />
+    <Image Include="Resource\Help\Img\pth_draw_polygon.png" />
+    <Image Include="Resource\Help\Img\pth_dummy_test.png" />
+    <Image Include="Resource\Help\Img\pth_main.png" />
+    <Image Include="Resource\Help\Img\pth_matrix_step1.png" />
+    <Image Include="Resource\Help\Img\pth_matrix_step2.png" />
+    <Image Include="Resource\Help\Img\pth_properties.png" />
+    <Image Include="Resource\Help\Img\pth_toolbar.png" />
+    <Image Include="Resource\Help\Img\pth_tools_matrix.png" />
+    <Image Include="Resource\Help\Img\puzzle2_main.png" />
+    <Image Include="Resource\Help\Img\puzzle2_panel_level.png" />
+    <Image Include="Resource\Help\Img\puzzle2_panel_pieces.png" />
+    <Image Include="Resource\Help\Img\puzzle2_rom_enter.png" />
+    <Image Include="Resource\Help\Img\puzzle2_rom_select.png" />
+    <Image Include="Resource\Help\Img\puzzle2_toolbar.png" />
+    <Image Include="Resource\Help\Img\puzzle3d_main.png" />
+    <Image Include="Resource\Help\Img\puzzle3d_panel_level.png" />
+    <Image Include="Resource\Help\Img\puzzle3d_panel_slots.png" />
+    <Image Include="Resource\Help\Img\puzzle3d_rom_enter.png" />
+    <Image Include="Resource\Help\Img\puzzle3d_rom_select.png" />
+    <Image Include="Resource\Help\Img\puzzle3d_toolbar.png" />
+    <Image Include="Resource\Help\Img\puzzle_main.png" />
+    <Image Include="Resource\Help\Img\puzzle_panel_boxes.png" />
+    <Image Include="Resource\Help\Img\puzzle_panel_gen.png" />
+    <Image Include="Resource\Help\Img\puzzle_panel_level.png" />
+    <Image Include="Resource\Help\Img\puzzle_rom_enter.png" />
+    <Image Include="Resource\Help\Img\puzzle_rom_select.png" />
+    <Image Include="Resource\Help\Img\puzzle_toolbar.png" />
+    <Image Include="Resource\Help\Img\quickmania_main.png" />
+    <Image Include="Resource\Help\Img\quickmania_panel_bonus.png" />
+    <Image Include="Resource\Help\Img\quickmania_panel_level.png" />
+    <Image Include="Resource\Help\Img\quickmania_panel_levels.png" />
+    <Image Include="Resource\Help\Img\quickmania_panel_points.png" />
+    <Image Include="Resource\Help\Img\quickmania_rom_enter.png" />
+    <Image Include="Resource\Help\Img\quickmania_rom_select.png" />
+    <Image Include="Resource\Help\Img\quickmania_toolbar.png" />
+    <Image Include="Resource\Help\Img\quixy_main.png" />
+    <Image Include="Resource\Help\Img\quixy_panel_blocks.png" />
+    <Image Include="Resource\Help\Img\quixy_panel_bonuses.png" />
+    <Image Include="Resource\Help\Img\quixy_panel_enemies.png" />
+    <Image Include="Resource\Help\Img\quixy_panel_level.png" />
+    <Image Include="Resource\Help\Img\quixy_panel_target.png" />
+    <Image Include="Resource\Help\Img\quixy_rom_enter.png" />
+    <Image Include="Resource\Help\Img\quixy_rom_select.png" />
+    <Image Include="Resource\Help\Img\quixy_toolbar.png" />
+    <Image Include="Resource\Help\Img\raw_viewer_bar.png" />
+    <Image Include="Resource\Help\Img\raw_viewer_block.png" />
+    <Image Include="Resource\Help\Img\raw_viewer_hex.png" />
+    <Image Include="Resource\Help\Img\raw_viewer_toolbar.png" />
+    <Image Include="Resource\Help\Img\rom_camera_test.png" />
+    <Image Include="Resource\Help\Img\rom_cb.png" />
+    <Image Include="Resource\Help\Img\rom_main.png" />
+    <Image Include="Resource\Help\Img\rom_properties.png" />
+    <Image Include="Resource\Help\Img\rom_toolbar.png" />
+    <Image Include="Resource\Help\Img\rom_tools.png" />
+    <Image Include="Resource\Help\Img\save_editor_add_key.png" />
+    <Image Include="Resource\Help\Img\save_editor_checksum.png" />
+    <Image Include="Resource\Help\Img\save_editor_main.png" />
+    <Image Include="Resource\Help\Img\settings_audio.png" />
+    <Image Include="Resource\Help\Img\settings_catalog.png" />
+    <Image Include="Resource\Help\Img\settings_general.png" />
+    <Image Include="Resource\Help\Img\settings_paths.png" />
+    <Image Include="Resource\Help\Img\settings_saving.png" />
+    <Image Include="Resource\Help\Img\spr_add_mode.png" />
+    <Image Include="Resource\Help\Img\spr_cb_gfx.png" />
+    <Image Include="Resource\Help\Img\spr_main.png" />
+    <Image Include="Resource\Help\Img\spr_properties.png" />
+    <Image Include="Resource\Help\Img\spr_switch_gfx.png" />
+    <Image Include="Resource\Help\Img\spr_toolbar.png" />
+    <Image Include="Resource\Help\Img\spr_tools.png" />
+    <Image Include="Resource\Help\Img\tapper_main.png" />
+    <Image Include="Resource\Help\Img\tapper_panel_level.png" />
+    <Image Include="Resource\Help\Img\tapper_panel_levels.png" />
+    <Image Include="Resource\Help\Img\tapper_panel_npc.png" />
+    <Image Include="Resource\Help\Img\tapper_rom_enter.png" />
+    <Image Include="Resource\Help\Img\tapper_rom_select.png" />
+    <Image Include="Resource\Help\Img\tapper_toolbar.png" />
+    <Image Include="Resource\Help\Img\tlk_dialog_type_a.png" />
+    <Image Include="Resource\Help\Img\tlk_dialog_type_b.png" />
+    <Image Include="Resource\Help\Img\tlk_dialog_type_c.png" />
+    <Image Include="Resource\Help\Img\tlk_expanded_node.png" />
+    <Image Include="Resource\Help\Img\tlk_main.png" />
+    <Image Include="Resource\Help\Img\tlk_properties.png" />
+    <Image Include="Resource\Help\Img\tlk_toolbar.png" />
+    <Image Include="Resource\Help\Img\txf_add_dialog.png" />
+    <Image Include="Resource\Help\Img\txf_main.png" />
+    <Image Include="Resource\Help\Img\txf_properties.png" />
+    <Image Include="Resource\Help\Img\txf_search.png" />
+    <Image Include="Resource\Help\Img\txf_toolbar.png" />
+    <Image Include="Resource\Help\Img\ugh_layer3_bubbles.png" />
+    <Image Include="Resource\Help\Img\ugh_main.png" />
+    <Image Include="Resource\Help\Img\ugh_panel_bubbles.png" />
+    <Image Include="Resource\Help\Img\ugh_panel_entities.png" />
+    <Image Include="Resource\Help\Img\ugh_panel_layers.png" />
+    <Image Include="Resource\Help\Img\ugh_panel_level.png" />
+    <Image Include="Resource\Help\Img\ugh_rom_enter.png" />
+    <Image Include="Resource\Help\Img\ugh_rom_select.png" />
+    <Image Include="Resource\Help\Img\ugh_toolbar.png" />
+    <Image Include="Resource\Help\Img\video_main.png" />
+    <Image Include="Resource\Help\Img\video_media_pool.png" />
+    <Image Include="Resource\Help\Img\video_properties.png" />
+    <Image Include="Resource\Help\Img\video_timeline_editing.png" />
+    <Image Include="Resource\Help\Img\video_toolbar.png" />
+    <Image Include="Resource\Help\Img\video_tools_bottom.png" />
+    <Image Include="Resource\Help\Img\video_tools_middle.png" />
+    <Image Include="Resource\Help\Img\video_tools_top.png" />
+    <Image Include="Resource\Help\Img\welcome_menubar.png" />
+    <Image Include="Resource\Help\Img\welcome_menu_napoveda.png" />
+    <Image Include="Resource\Help\Img\welcome_menu_nastaveni.png" />
+    <Image Include="Resource\Help\Img\welcome_menu_nastroje.png" />
+    <Image Include="Resource\Help\Img\welcome_menu_soubor.png" />
+    <Image Include="Resource\Help\Img\welcome_menu_upravit.png" />
+    <Image Include="Resource\Help\Img\welcome_recents.png" />
+    <Image Include="Resource\Help\Img\welcome_screen.png" />
+    <Image Include="Resource\Help\Img\welcome_splash.png" />
+    <Image Include="Resource\Help\Img\welcome_statusbar.png" />
+    <Image Include="Resource\Help\Img\welcome_toolbar.png" />
+    <Image Include="Resource\Help\Img\xquest_main.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_enemies.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_entites.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_global.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_level.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_page0.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_player.png" />
+    <Image Include="Resource\Help\Img\xquest_panel_powerups.png" />
+    <Image Include="Resource\Help\Img\xquest_rom_enter.png" />
+    <Image Include="Resource\Help\Img\xquest_rom_select.png" />
+    <Image Include="Resource\Help\Img\xquest_toolbar.png" />
+    <Image Include="Resource\Help\Img\zemepis_main.png" />
+    <Image Include="Resource\Help\Img\zemepis_panel_level.png" />
+    <Image Include="Resource\Help\Img\zemepis_panel_points.png" />
+    <Image Include="Resource\Help\Img\zemepis_rom_enter.png" />
+    <Image Include="Resource\Help\Img\zemepis_rom_select.png" />
+    <Image Include="Resource\Help\Img\zemepis_toolbar.png" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{645f1217-2b70-4201-866b-b6e8a8c9f1d3}</ProjectGuid>
+    <RootNamespace>CPAL4D</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>CPal4D Editor</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <TargetName>CPal4D</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <TargetName>CPal4D</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgApplocalDeps>false</VcpkgApplocalDeps>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <Optimization>MinSpace</Optimization>
+      <StringPooling>true</StringPooling>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <Optimization>MinSpace</Optimization>
+      <StringPooling>true</StringPooling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <Optimization>MinSpace</Optimization>
+      <StringPooling>true</StringPooling>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)resource" ( xcopy /y /e /i /d "$(ProjectDir)resource" "$(OutDir)resource" )
+if exist "$(ProjectDir)vcpkg_installed\x64-windows\bin\*.dll" ( xcopy /y /d "$(ProjectDir)vcpkg_installed\x64-windows\bin\*.dll" "$(OutDir)." )
+if exist "$(ProjectDir)vcpkg_installed\x64-windows\x64-windows\bin\*.dll" ( xcopy /y /d "$(ProjectDir)vcpkg_installed\x64-windows\x64-windows\bin\*.dll" "$(OutDir)." )
+exit 0</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <Optimization>MinSpace</Optimization>
+      <StringPooling>true</StringPooling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)resource" ( xcopy /y /e /i /d "$(ProjectDir)resource" "$(OutDir)resource" )
+if exist "$(ProjectDir)vcpkg_installed\x64-windows\bin\*.dll" ( xcopy /y /d "$(ProjectDir)vcpkg_installed\x64-windows\bin\*.dll" "$(OutDir)." )
+if exist "$(ProjectDir)vcpkg_installed\x64-windows\x64-windows\bin\*.dll" ( xcopy /y /d "$(ProjectDir)vcpkg_installed\x64-windows\x64-windows\bin\*.dll" "$(OutDir)." )
+exit 0</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

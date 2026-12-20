@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Puzzle / Skládačka (puzzle/puzzle.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Puzzle / Skládačka — Editor řezů a dílků (<code>puzzle/puzzle.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Specializovaný vizuální editor obdélníkové skládací minihry <strong>Puzzle / Skládačka</strong> (<code>puzzle/puzzle.rom</code> → sekce <code>[puzzle]</code> + sub-sekce <code>[puzzleXX]</code> v <code>cdromek.ini</code>) — interaktivní řezání obrázku (vodorovný/svislý řez, obdélníkový výřez, plynulé posouvání společných hran), chytré mazání se sloučením bez mezer, automatický generátor náhodných řezů a přísná kontrola limitů enginu</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v puzzle/puzzle.rom (CDR 14–24 &amp; sudé 26–42 RO)</span>
+            <span class="badge green">Řez (C), Obdélník (M), Posun hran (V) &amp; Auto-generátor</span>
+            <span class="badge amber">Max. 3 úrovně, max. 26 dílků &amp; min. 15 px</span>
+            <span class="badge purple">Do CDR-24 „Puzzle“, od CDR-26 „Skládačka“</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, „Puzzle vs. Skládačka“ &amp; Limity enginu</a>
+        <a href="#how-to-enter">Jak editor spustit (z puzzle/puzzle.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovní (max. 3) &amp; Reset řezů</a>
+        <a href="#cutting-tools">Řezání, Posouvání hran &amp; Chytré mazání dílků</a>
+        <a href="#auto-generator">Automatický generátor náhodných řezů</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & LIMITY ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Puzzle / Skládačka &amp; Přehled vydání</h2>
+        <p>
+            Tato minihra rozřezává jeden obrázek (<code>picgfx</code> + <code>picframe</code>) na obdélníkové dílky
+            (<code>box1=x1,y1,x2,y2</code>…) a po složení přehraje odměnovou animaci (<code>video</code>).
+            Vyskytuje se ve <strong>všech vydáních od 14 do 24</strong> (<code>14, 15, 16, 17, 18, 19, 20, 21, 22, 24</code>)
+            a následně ve <strong>všech sudých vydáních až do rumunské 42</strong>
+            (<code>26, 28, 30, 32, 34, 36, 38, 40 a 42 RO</code>).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Historie názvu: Do CDR-24 „Puzzle“, od CDR-26 „Skládačka“!</div>
+            Až do <strong>CDR-24</strong> se tato minihra ve hře jmenovala <strong>Puzzle</strong>. Od <strong>CDR-26</strong>
+            byla ve hře přejmenována na <strong>Skládačka</strong>, protože název <em>Puzzle</em> převzala novější minihra
+            <strong>Puzzle 2</strong> (která používá skutečně tvarované dílky puzzle). V datech hry však nadále zůstává ve složce
+            <code>puzzle/puzzle.rom</code> a sekcích <code>[puzzle]</code>.
+        </div>
+
+        <div class="callout warn">
+            <div class="callout-title">Pevné limity enginu, které editor automaticky hlídá</div>
+            <ul>
+                <li><strong>Maximálně <code>3</code> úrovně (obrázky):</strong> Klíč <code>defs=</code> v sekci <code>[puzzle]</code> podporuje maximálně 3 úrovně.</li>
+                <li><strong>Maximálně <code>26</code> dílků na obrázek:</strong> Každý ruční řez, obdélníkový výřez i automatický generátor kontroluje, aby počet dílků nepřekročil <strong><code>26</code></strong> — jinak operaci bezpečně zruší s upozorněním.</li>
+                <li><strong>Minimální rozměr dílku <code>15 × 15 px</code>:</strong> Editor nedovolí vytvořit ani zmenšit dílek pod <code>15 px</code> šířky nebo výšky.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_main.png" alt="Hlavní okno editoru Puzzle / Skládačka s obrázkem, žlutými obrysy řezů, pravítky, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Puzzle / Skládačka: obrázek s řezy (#1..#N), pravítky v pixelech, horní lištou a pravým panelem Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z PUZZLE/PUZZLE.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>puzzle/puzzle.rom</code>)</h2>
+        <p>
+            Puzzle / Skládačka má vlastní složku <strong><code>puzzle</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>puzzle/puzzle.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>puzzle</code></strong>, otevřete <strong><code>puzzle.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>puzzle (Skládačka - Puzzle)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Puzzle Editoru:</strong> Horní lišta se přepne na <strong>Puzzle Toolbar</strong>, na plátně se zobrazí pravítka i očíslované řezy (<code>#1..#N</code>) a pravý panel načte kompletní správu úrovní, dílků i generátor. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_rom_select.png" alt="Otevřený soubor puzzle/puzzle.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete puzzle/puzzle.rom a v rozbalovacím seznamu vyberte variantu Skládačka - Puzzle</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_rom_enter.png" alt="Otevřený soubor puzzle/puzzle.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Puzzle Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Puzzle / Skládačka</h2>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_toolbar.png" alt="Nástrojová lišta Puzzle se všemi 9 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Puzzle: Ukončit, Výběr/Posun hran (V), Řez (C), Obdélníkový řez (M), Pravítka, Mřížka (25 px), Snap (25 px), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Puzzle a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>puzzle.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr &amp; Posun hran</strong></td><td><kbd>V</kbd></td><td>Kliknutím vybere dílek (azurové zvýraznění); <strong>uchopením libovolné vnitřní hrany řezu (v dosahu 8 px) ji plynule posouvá</strong> a současně přizpůsobuje všechny sousední dílky na obou stranách!</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/cut.svg" alt=""></td><td><strong>Řez (Vodorovný / Svislý)</strong></td><td><kbd>C</kbd></td><td>Tažením myší natáhnete azurovou čáru řezu (směr se určí automaticky podle delší osy) a rozříznete každý dílek, kterým čára prochází.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélníkový řez</strong></td><td><kbd>M</kbd></td><td>Tažením vyříznete nový obdélníkový dílek (automaticky se přichytává ke stávajícím hranám v dosahu <code>10 px</code>) a okolní překryté dílky se čistě oříznou bez překryvu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rulers.svg" alt=""></td><td><strong>Zobrazit pravítka</strong></td><td><kbd>Ctrl+R</kbd></td><td>Zapne / vypne horní a levé pixelové pravítko s živým ukazatelem polohy kurzoru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne pomocnou mřížku <code>25 × 25 px</code> přes celý obrázek.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zarovnává všechny řezy i posuny hran přesně na násobky <strong><code>25 px</code></strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše sekci <code>[puzzle]</code> (<code>defs=</code>) i všechny sub-sekce úrovní (<code>box1..boxN</code>) do <code>cdromek.ini</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNÍ & RESET ŘEZŮ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Úrovně &amp; Reset řezů)</h2>
+        <p>
+            Horní část panelu <strong>Nástroje</strong> spravuje seznam obrázků v <code>defs=</code> (<strong>maximálně 3 úrovně</strong>).
+            Tlačítko <strong>Smazat řezy</strong> vymaže všechny dílky aktivní úrovně a resetuje obrázek zpět na
+            <strong>1 celistvý dílek</strong> (<code>0, 0 → šířka, výška</code>), ze kterého můžete začít řezat od nuly.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Puzzle s výběrem úrovně, Přidat/Duplikovat/Smazat a Smazat řezy">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání úrovně (max. 3) a tlačítko Smazat řezy (reset na 1 dílek)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ŘEZÁNÍ, POSOUVÁNÍ HRAN & CHYTRÉ MAZÁNÍ ===================== -->
+    <section id="cutting-tools" data-sec>
+        <h2>2. Panel nástrojů: Seznam dílků, Souřadnice &amp; Chytré mazání</h2>
+        <ul>
+            <li><strong>Seznam dílků (<code>LstB_Boxes</code>):</strong> Přehled všech řezů ve formátu <code>Dílek #N [x1,y1 -> x2,y2] (Š×V)</code>. Kliknutím vyberete dílek na plátně.</li>
+            <li><strong>Pozice <code>X1, Y1, X2, Y2</code>:</strong> Přesné doladění souřadnic vybraného dílku po pixelech.</li>
+            <li><strong>GFX soubor (<code>picgfx</code>), GFX ID (<code>picframe</code>) &amp; Video soubor (<code>video</code>):</strong> Změna <code>picgfx</code> nebo <code>picframe</code> okamžitě přenačte nový obrázek na plátně; <code>video</code> určuje animaci přehranou po složení obrázku.</li>
+            <li><strong>Chytré mazání dílku (<code>Smazat vybraný dílek</code> / <kbd>Del</kbd>):</strong> Aby ve skládačce nevznikaly prázdné díry ani „schody“, editor při mazání automaticky najde sousední dílek (nebo zarovnanou skupinu sousedů) podél jedné ze 4 stran a <strong>plynule je roztáhne přes smazaný prostor</strong>. Pokud dílek nelze uzavřít bez vzniku mezery, editor vás upozorní.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_panel_boxes.png" alt="Sekce Panel nástrojů v pravém panelu Puzzle se seznamem dílků, souřadnicemi X1/Y1/X2/Y2, GFX/Video poli a Smazat vybraný dílek">
+            <figcaption>Obr. 6 — Panel nástrojů: seznam dílků, přesné souřadnice X1/Y1/X2/Y2, picgfx/picframe/video a chytré mazání dílku</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== AUTOMATICKÝ GENERÁTOR ===================== -->
+    <section id="auto-generator" data-sec>
+        <h2>3. Automatické generování řezů &amp; „Soubory a vlastnosti“</h2>
+        <p>
+            Nechcete řezat obrázek ručně? Sekce <strong>Automatické generování</strong> vytvoří kompletní rozvržení jedním kliknutím:
+        </p>
+        <ul>
+            <li><strong>Generátor X / Generátor Y:</strong> Určuje počet sloupců a řádků. Rozsahy obou číselníků se <strong>dynamicky hlídají tak, aby <code>X × Y ≤ 26</code></strong> a každý dílek měl alespoň <code>15 px</code>.</li>
+            <li><strong>Náhodná čísla:</strong> Automaticky vylosuje náhodnou platnou kombinaci <code>(X, Y)</code> (od <code>2 × 2</code> až po <code>X × Y ≤ 26</code>).</li>
+            <li><strong>Generovat:</strong> Rozřeže celý obrázek bez jediné mezery s přirozeně náhodnými, nerovnoměrnými velikostmi dílků (střídá svislé a vodorovné dělení pro zajímavější tvary).</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Přehledová tabulka s přímou editací <code>picgfx</code>, <code>picframe</code> a <code>video</code> pro aktivní úroveň.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/puzzle_panel_gen.png" alt="Sekce Automatické generování (Generátor X/Y, Náhodná čísla, Generovat) a spodní Property Grid">
+            <figcaption>Obr. 7 — Automatické generování řezů (X × Y ≤ 26) a spodní Property Grid (picgfx, picframe, video)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>C</kbd> / <kbd>M</kbd></td><td>Výběr &amp; Posun hran / Řez (Vodorovný i Svislý) / Obdélníkový řez</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Chytře smazat a sloučit vybraný dílek (bez vzniku mezer)</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd> / <kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit pravítka / Zobrazit mřížku <code>25 px</code> / Přichytávat k mřížce <code>25 px</code></td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr dílku nebo roztažený náhled řezu</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny řezy, posuny, úrovně i generování</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>[puzzle]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>PuzzleEncoder</code> aktualizovanou hlavní sekci <code>[puzzle]</code>
+            (<code>defs=</code>) i všechny sub-sekce úrovní (<code>picgfx</code>, <code>picframe</code>, <code>video</code>
+            a přečíslované <code>box1..boxN</code>) do <code>Edit/Edited/cdromek.ini</code> i projektové databáze.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě použije vaše vlastní řezy obrázků,
+            nové grafiky i odměnová videa v minihře <strong>Puzzle / Skládačka</strong>.
+        </p>
+    </section>
+
+</body>
+</html>

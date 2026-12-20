@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MainMenu (mainmenu/mainmenu.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MainMenu — Editor hlavního menu (<code>mainmenu/mainmenu.rom</code> → <code>cdromek.ini</code> + <code>texts.txf</code>)</h1>
+        <p>Specializovaný vizuální editor pro klasické mřížkové <strong>Hlavní menu</strong> (<code>mainmenu/mainmenu.rom</code> → sekce <code>[mainmenu]</code> v <code>cdromek.ini</code>) — správa ikon <code>ico1..icoN</code> z <code>icons.gfx</code>, přetahování ikon po mřížce (automatická detekce <code>100×100 px</code> pro CDR-14 vs. <code>50×50 px</code> pro CDR-15/16), přímé přidávání popisků do <code>texts.txf</code>, 17 typů spouštěných miniher a živý náhled ikony</p>
+        <div class="badge-row">
+            <span class="badge blue">Pouze CDR 14, 15 &amp; 16 (od CDR-17 → MainMenu 2)</span>
+            <span class="badge green">Drag &amp; Drop po mřížce &amp; Živý náhled ikony</span>
+            <span class="badge amber">Mřížka 100×100 (CDR-14) vs. 50×50 (CDR-15/16)</span>
+            <span class="badge purple">Přímá injekce nových názvů do texts.txf</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Rozdíl mřížky CDR-14 vs. CDR-15/16</a>
+        <a href="#how-to-enter">Jak editor spustit (z mainmenu/mainmenu.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#icon-management">Správa Hlavního menu (Seznam ikon)</a>
+        <a href="#icon-properties">Vlastnosti ikon, 17 typů her &amp; Přidávání do TXF</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ROZDÍL MŘÍŽKY ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je MainMenu &amp; Rozdíl mezi CDR-14 a CDR-15/16</h2>
+        <p>
+            <strong>MainMenu (<code>[mainmenu]</code>)</strong> je původní mřížkový rozcestník her a aktivit, který se
+            vyskytuje <strong>pouze v CD-Romcích 14, 15 a 16</strong> (od vydání <strong>CDR-17 výše</strong> byl nahrazen
+            novějším <a href="mainmenu2.html">MainMenu 2</a> s klíčem <code>type=1</code>). Na plátně editor vykresluje
+            9-dílný poloprůhledný rámeček z <code>mbox.gfx</code> a přes něj všechny ikony z <code>icons.gfx</code> včetně
+            českých popisků z <code>texts.txf</code> (vybraná ikona má žlutý tečkovaný rámeček).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Rozdíl velikosti mřížky: CDR-14 vs. CDR-15 a CDR-16</div>
+            <ul>
+                <li><strong>CDR-14 (<code>100 × 100 px</code>):</strong> Používá větší ikony a řídkou mřížku s krokem <code>100 px</code> (souřadnice <code>xpos</code> v rozsahu <code>0–7</code>, <code>ypos</code> v rozsahu <code>0–5</code>).</li>
+                <li><strong>CDR-15 &amp; CDR-16 (<code>50 × 50 px</code>):</strong> Používají hustší mřížku s polovičním krokem <code>50 px</code>. <code>MainMenuDecoder</code> tento režim <strong>detekuje automaticky</strong>, jakmile má některá ikona <code>xpos &gt; 7</code> nebo <code>ypos &gt; 5</code>.</li>
+            </ul>
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu_main.png" alt="Hlavní okno MainMenu Editoru s ikonami na plátně, žlutým rámečkem vybrané ikony, horní 8tlačítkovou lištou a pravým panelem">
+            <figcaption>Obr. 1 — MainMenu Editor: rozcestník ikon přes rámeček mbox.gfx, horní 8tlačítková lišta a pravý panel s náhledem ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>mainmenu/mainmenu.rom</code>)</h2>
+        <ol>
+            <li><strong>Krok 1 — Otevření <code>mainmenu/mainmenu.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>mainmenu</code></strong>, otevřete <strong><code>mainmenu.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>mainmenu</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do MainMenu Editoru:</strong> Horní lišta se přepne na <strong>MainMenu Toolbar</strong> a pravý panel načte seznam všech ikon <code>ico1..icoN</code>, jejich vlastnosti i náhledové okno. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu_rom_select.png" alt="Otevřený soubor mainmenu/mainmenu.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete mainmenu/mainmenu.rom v CDR 14, 15 nebo 16</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu_rom_enter.png" alt="Otevřený soubor mainmenu/mainmenu.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete do MainMenu Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MainMenu</h2>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu_toolbar.png" alt="Nástrojová lišta MainMenu se všemi 8 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta MainMenu: Ukončit, Výběr/Posun (V), Přidat ikonu (A), Smazat ikonu (Del), Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Hlavního menu (při neuložených změnách se zeptá) a vrátí se do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr &amp; Posun ikony</strong></td><td><kbd>V</kbd></td><td>Kliknutím na ikonu na plátně ji vybere; tažením myší ji plynule přesouvá po buňkách mřížky (<code>xpos</code>, <code>ypos</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat ikonu</strong></td><td><kbd>A</kbd></td><td>Změní kurzor na křížek — kliknutím na libovolné místo na plátně vloží novou ikonu s prvním volným ID přímo do dané buňky mřížky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat ikonu</strong></td><td><kbd>Del</kbd></td><td>Odstraní aktuálně vybranou ikonu ze sekce <code>[mainmenu]</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne pomocnou mřížku přes celou plochu <code>800 × 600</code> (s krokem <code>100 px</code> nebo <code>50 px</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapíná / vypíná přichytávání souřadnic při posunu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přepíše sekci <code>[mainmenu]</code> v <code>Edit/Edited/cdromek.ini</code> i projektové databázi (ostatní sekce a komentáře zachová).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA HLAVNÍHO MENU ===================== -->
+    <section id="icon-management" data-sec>
+        <h2>1. Sekce „Správa Hlavního menu“ (Seznam ikon)</h2>
+        <p>
+            Horní část pravého panelu zobrazuje aktivní INI soubor a přehled všech ikon ve formátu
+            <code>icoN | sekce (X:..., Y:...)</code>. Tlačítka umožňují přidat novou ikonu (na pozici <code>1, 1</code>),
+            smazat vybranou ikonu nebo po potvrzení <strong>Smazat všechny ikony</strong>. Všechny akce jsou plně vratné
+            přes <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu_panel_list.png" alt="Sekce Správa Hlavního menu v pravém panelu se seznamem ikon a tlačítky Přidat / Smazat / Smazat všechny ikony">
+            <figcaption>Obr. 5 — Sekce Správa Hlavního menu: seznam ikon ico1..icoN a tlačítka pro jejich přidávání a mazání</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VLASTNOSTI IKON, 17 TYPŮ & TXF ===================== -->
+    <section id="icon-properties" data-sec>
+        <h2>2. Sekce „Vlastnosti ikon“ &amp; „Náhled ikony“</h2>
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek (INI klíč)</th><th>Přesná funkce</th></tr>
+            <tr><td><strong>ID Ikony (<code>icoN_*</code>)</strong></td><td>Číslo ikony (<code>1–99</code>). Editor hlídá unikátnost a nedovolí zadat již obsazené ID.</td></tr>
+            <tr><td><strong>GFX ID (<code>gfxframe</code>)</strong></td><td>Index snímku (<code>0–999</code>) v <code>icons.gfx</code>. Okamžitě aktualizuje ikonu na plátně i spodní <strong>Náhled ikony</strong>.</td></tr>
+            <tr><td><strong>Pozice X / Y (<code>xpos</code>, <code>ypos</code>)</strong></td><td>Mřížkové souřadnice ikony (alternativa k přetažení myší na plátně).</td></tr>
+            <tr><td><strong>Text ikony, ID (<code>textid</code>) &amp; <code>Přidat název</code></strong></td><td>Zobrazuje popisek z <code>texts.txf</code> podle zadaného <code>ID</code>. Chcete-li přidat vlastní popisek, napište jej do pole <em>Text ikony</em> a klikněte na <strong>Přidat název</strong> — editor najde první volné TXF ID, text ihned uloží do <code>Edit/Edited/texts.txf</code> a přiřadí jej ikoně!</td></tr>
+            <tr><td><strong>Typ hry (<code>typ</code>)</strong></td><td>Určuje, jaký herní modul engine spustí (<code>0–16</code> — viz tabulka níže).</td></tr>
+            <tr><td><strong>Sekce (<code>area</code>)</strong></td><td>Cílová INI sekce z <code>cdromek.ini</code> (automaticky přednačteno ze souboru + <code>adventure</code>, <code>gg</code>, <code>gratulace</code>).</td></tr>
+        </table>
+
+        <h3>Přehled všech 17 typů her (<code>icoN_typ</code> — podle vydání CDR 14–16)</h3>
+        <table>
+            <tr>
+                <th style="width:7%;">Typ</th>
+                <th style="width:31%;">Herní modul</th>
+                <th style="width:12%;">Od vydání</th>
+                <th style="width:7%;">Typ</th>
+                <th style="width:31%;">Herní modul</th>
+                <th style="width:12%;">Od vydání</th>
+            </tr>
+            <tr>
+                <td><code>0</code></td>
+                <td>Flappy</td>
+                <td>CDR 14+</td>
+                <td><code>9</code></td>
+                <td>Adventure (Komiks / Příběh)</td>
+                <td>CDR 14+</td>
+            </tr>
+            <tr>
+                <td><code>1</code></td>
+                <td>Ksichty (Xichty)</td>
+                <td>CDR 14+</td>
+                <td><code>10</code></td>
+                <td>Galao (Raketky)</td>
+                <td>CDR 15+</td>
+            </tr>
+            <tr>
+                <td><code>2</code></td>
+                <td>Pexeso</td>
+                <td>CDR 14+</td>
+                <td><code>11</code></td>
+                <td>Quixy (Kaňky)</td>
+                <td>CDR 15+</td>
+            </tr>
+            <tr>
+                <td><code>3</code></td>
+                <td>Hiscore (Gratulace)</td>
+                <td>CDR 14+</td>
+                <td><code>12</code></td>
+                <td>Kapky</td>
+                <td>CDR 15+</td>
+            </tr>
+            <tr>
+                <td><code>4</code></td>
+                <td>Global Hiscore</td>
+                <td>CDR 14+</td>
+                <td><code>13</code></td>
+                <td>Spustit jiné EXE</td>
+                <td>CDR 15+</td>
+            </tr>
+            <tr>
+                <td><code>5</code></td>
+                <td>Puzzle</td>
+                <td>CDR 14+</td>
+                <td><code>14</code></td>
+                <td>Locomotion (Loco / Vláček)</td>
+                <td>CDR 16+</td>
+            </tr>
+            <tr>
+                <td><code>6</code></td>
+                <td>Angličtina (Slovíčka)</td>
+                <td>CDR 14+</td>
+                <td><code>15</code></td>
+                <td>Omalovánky (Omal)</td>
+                <td>CDR 16+</td>
+            </tr>
+            <tr>
+                <td><code>7</code></td>
+                <td>Zkoušení (Opakování)</td>
+                <td>CDR 14+</td>
+                <td><code>16</code></td>
+                <td>Matematika (Math)</td>
+                <td>CDR 16+</td>
+            </tr>
+            <tr>
+                <td><code>8</code></td>
+                <td>Zkoušení (Umisťování)</td>
+                <td>CDR 14+</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/mainmenu_panel_props.png" alt="Sekce Vlastnosti ikon a spodní Náhled ikony v pravém panelu MainMenu Editoru">
+            <figcaption>Obr. 6 — Vlastnosti ikon (ID, GFX ID, Pozice X/Y, Text ikony + Přidat název, Typ hry, Sekce) a živý Náhled ikony</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>A</kbd> / <kbd>Del</kbd></td><td>Výběr &amp; Posun ikony / Přidat ikonu kliknutím / Smazat vybranou ikonu</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr ikony</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro pozice, přidání, mazání i vlastnosti ikon</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>[mainmenu]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>MainMenuEncoder</code> aktualizovanou sekci <code>[mainmenu]</code>
+            (všechny ikony <code>icoN_gfxframe</code>, <code>xpos</code>, <code>ypos</code>, <code>textid</code>,
+            <code>typ</code>, <code>area</code> i původní komentáře a extra parametry) do <code>Edit/Edited/cdromek.ini</code>
+            a projektové databáze. Nově přidané popisky přes tlačítko <strong>Přidat název</strong> se ukládají rovnou do
+            <code>Edit/Edited/texts.txf</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra v CDR 14, 15 a 16 okamžitě zobrazí vaše nové rozložení
+            ikon v <strong>Hlavním menu</strong> včetně vlastních popisků a odkazů na minihry.
+        </p>
+    </section>
+
+</body>
+</html>

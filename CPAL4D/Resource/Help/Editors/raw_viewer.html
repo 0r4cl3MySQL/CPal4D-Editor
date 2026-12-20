@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - RAW / Hex Prohlížeč</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>RAW / Hex Prohlížeč</h1>
+        <p>Binární inspekce, barevná mapa struktury souboru a ladění (debugging) všech 22 binárních formátů CPal2D</p>
+        <div class="badge-row">
+            <span class="badge blue">22 binárních analyzátorů</span>
+            <span class="badge green">RAW &amp; Hex + ASCII režim</span>
+            <span class="badge amber">Composition Bar</span>
+            <span class="badge purple">Synchronizace s Vlastnostmi</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#open-close">Otevření, Zdroj dat &amp; Zavření</a>
+        <a href="#controls">Lišta, Zkratky &amp; Myš</a>
+        <a href="#views">Režimy zobrazení &amp; Composition Bar</a>
+        <a href="#properties">Pravý panel &amp; Lazy Loading</a>
+        <a href="#formats">Podporované formáty (22)</a>
+        <a href="#debugging">Využití pro ladění (Debugging)</a>
+    </div>
+
+    <!-- ===================== OTEVŘENÍ, ZDROJ DAT & ZAVŘENÍ ===================== -->
+    <section id="open-close" data-sec>
+        <h2>Otevření, Zdroj dat &amp; Zavření</h2>
+        <p>
+            <strong>RAW / Hex Prohlížeč</strong> je vestavěný diagnostický nástroj určený pro čtení a analýzu surové binární struktury souborů.
+            Umožňuje nahlédnout přímo na bajty, offsety, datové typy i výplňové nuly (<em>padding</em>), aniž byste museli soubor otevírat v externím hex editoru.
+        </p>
+
+        <div class="grid-2">
+            <div class="card stripe-blue">
+                <h2 style="margin-top:0;">Jak RAW prohlížeč otevřít</h2>
+                <p style="margin:0;">
+                    V libovolném podporovaném binárním editoru klikněte na pravém konci jeho nástrojové lišty na tlačítko
+                    <strong>Zobrazit v RAW</strong> (<img class="tb-icon" src="../../icons/raw_view.svg" alt="" style="width:16px;height:16px;">).
+                    Tlačítko je dostupné ve všech 22 binárních editorech (<code>ROM</code>, <code>GFX</code>, <code>CBX</code>, <code>ANI</code>,
+                    <code>PTH</code>, <code>SPR</code>, <code>FLT</code>, <code>ANS</code>, <code>PA</code>, <code>LEV</code>, <code>TLK</code>,
+                    <code>LAY</code>, <code>DSK</code>, <code>ITM</code>, <code>MNU</code>, <code>DEF</code>, <code>PID</code>, <code>FTI</code>,
+                    <code>GID</code>, <code>TXF</code>, <code>CIN</code>, <code>CRS</code>).
+                </p>
+            </div>
+            <div class="card stripe-green">
+                <h2 style="margin-top:0;">Jak RAW prohlížeč zavřít</h2>
+                <p style="margin:0;">
+                    Stiskněte klávesu <kbd>Esc</kbd> nebo klikněte na tlačítko <strong>Vypnout RAW</strong>
+                    (<img class="tb-icon" src="../../icons/raw_off.svg" alt="" style="width:16px;height:16px;">) na konci nástrojové lišty.
+                    Editor se okamžitě vrátí zpět na původní otevřený modul a obnoví jeho titulek i panel <strong>Vlastnosti</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="callout file">
+            <div class="callout-title">Odkud se data načítají (Edited vs. Exported)</div>
+            Při otevření RAW prohlížeč načte soubor přímo z disku podle priority projektu:
+            <ul style="margin:4px 0 0;">
+                <li>Pokud již existuje vaše uložená verze ve složce <code>Edit/Edited/...</code>, zobrazí se <strong>vaše upravená verze</strong> — můžete tak ihned zkontrolovat, zda enkodér zapsal bajty správně.</li>
+                <li>Pokud soubor zatím nebyl upraven, načte se čistý originál ze složky <code>Edit/Exported-*.res/...</code>.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== LIŠTA, ZKRATKY & MYŠ ===================== -->
+    <section id="controls" data-sec>
+        <h2>Nástrojová lišta, Klávesové zkratky &amp; Ovládání myší</h2>
+
+        <figure class="figure">
+            <img src="../Img/raw_viewer_toolbar.png" alt="Nástrojová lišta RAW prohlížeče">
+            <figcaption>Obr. 1 — Nástrojová lišta RAW / Hex prohlížeče</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>Tlačítka lišty a klávesové zkratky</strong><a href="shortcuts_global.html#ed-raw">Všechny zkratky →</a></div>
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:14%;">Zkratka</th><th>Co dělá</th></tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/color_view.svg" alt=""></td>
+                <td><strong>Barevné rozlišení</strong></td>
+                <td><kbd>C</kbd></td>
+                <td>Zapíná/vypíná barevné podbarvení polí (v RAW režimu barevný proužek vlevo, v Hex režimu barevné pozadí bajtů a barevnou lištu složení).</td>
+            </tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/padding.svg" alt=""></td>
+                <td><strong>Skrýt Padding</strong></td>
+                <td><kbd>P</kbd></td>
+                <td>Skryje výplňové bajty (<code>0x00</code>, <code>0xFF</code>, prázdné sloty v <code>MNU</code> apod.) z tabulky, z Hex výpisu i z horní lišty složení, aby zbyla jen aktivní data.</td>
+            </tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/translated_view.svg" alt=""></td>
+                <td><strong>Přeložený pohled</strong></td>
+                <td><kbd>T</kbd></td>
+                <td>V RAW režimu přepíná pravý sloupec mezi <strong>dekódovanou hodnotou</strong> (text, rozměry, RGB, souřadnice) a <strong>surovými Hex bajty</strong>. V Hex režimu zobrazuje/skrývá pravý sloupec <strong>ASCII</strong>.</td>
+            </tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/offset_view.svg" alt=""></td>
+                <td><strong>Lišta složení souboru</strong></td>
+                <td><kbd>O</kbd></td>
+                <td>Zobrazí nebo skryje připnutou horní mapu souboru (<em>Composition Bar</em>).</td>
+            </tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/hex_view.svg" alt=""></td>
+                <td><strong>HEX pohled</strong></td>
+                <td><kbd>H</kbd></td>
+                <td>Přepne do klasického šestnáctkového pohledu (16 bajtů na řádek + volitelný ASCII sloupec).</td>
+            </tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td>
+                <td><strong>RAW dekódovaný pohled</strong></td>
+                <td><kbd>R</kbd></td>
+                <td>Přepne do strukturovaného blokového pohledu po jednotlivých polích a kategoriích.</td>
+            </tr>
+            <tr>
+                <td class="icon-col"><img class="tb-icon" src="../../icons/raw_off.svg" alt=""></td>
+                <td><strong>Zavřít RAW prohlížeč</strong></td>
+                <td><kbd>Esc</kbd></td>
+                <td>Ukončí RAW prohlížeč a vrátí se do původního editoru.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head cyan"><strong>Ovládání myší na plátně</strong><span>Interaktivní navigace</span></div>
+        <table>
+            <tr><th style="width:30%;">Akce myší</th><th>Výsledek</th></tr>
+            <tr>
+                <td><strong>Levý klik na lištu složení</strong></td>
+                <td>Vypočítá odpovídající pozici v souboru, vybere dané pole, odscrolluje na něj a zvýrazní ho v panelu Vlastnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Levý klik na řádek / bajt</strong></td>
+                <td>Označí celé logické pole (žlutý rámeček / zvýraznění) a synchronizuje výběr s pravým panelem Vlastnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Pravý klik kdekoliv</strong></td>
+                <td>Zruší aktuální výběr pole na plátně i v panelu Vlastnosti.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== REŽIMY ZOBRAZENÍ & COMPOSITION BAR ===================== -->
+    <section id="views" data-sec>
+        <h2>Režimy zobrazení &amp; Composition Bar</h2>
+
+        <div class="ed-head"><strong>1. RAW dekódovaný pohled (<kbd>R</kbd>)</strong><span>Strukturované bloky</span></div>
+        <p>
+            Výchozí pohled rozděluje soubor na pojmenovaná binární pole. Každý řádek obsahuje pět sloupců:
+            <strong>barevný indikátor</strong>, <strong>hexadecimální offset</strong> (<code>0x0000</code>), <strong>délku v bajtech</strong> (<code>B</code>),
+            <strong>datový typ</strong> (<code>uint32</code>, <code>int32[4]</code>, <code>char[64]</code>, <code>zlib</code>, <code>padding</code>…) a
+            <strong>název + hodnotu</strong>. Při vypnutém přeloženém pohledu (<kbd>T</kbd>) vypisuje až 256 bajtů v hexu přímo v řádku.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/raw_viewer_block.png" alt="RAW dekódovaný pohled">
+            <figcaption>Obr. 2 — RAW dekódovaný pohled (R) se strukturovanými poli a barevným rozlišením</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>2. HEX + ASCII pohled (<kbd>H</kbd>)</strong><span>Klasický bajtový výpis</span></div>
+        <p>
+            Zobrazuje surový obsah souboru po 16 bajtech na řádek (rozdělených mezerou v polovině po 8 bajtech) se 6místným offsetem vlevo
+            a volitelným ASCII sloupcem vpravo (<kbd>T</kbd>). Každý bajt je podbarven barvou pole, ke kterému patří; po kliknutí na libovolný bajt
+            se žlutě vysvítí <strong>celé pole</strong>, do kterého bajt spadá (např. všech 64 bajtů řetězce nebo 4 bajty <code>uint32</code>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/raw_viewer_hex.png" alt="HEX + ASCII pohled">
+            <figcaption>Obr. 3 — HEX + ASCII pohled (H) s barevným mapováním polí a žlutým výběrem aktivního bloku</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>3. Připnutá horní lišta (Composition Bar — <kbd>O</kbd>)</strong><span>Mapa celého souboru</span></div>
+        <p>
+            Horní hlavička zůstává při scrollování stále připnutá nahoře. Zobrazuje proporcionální barevnou mapu všech sekcí souboru
+            a pod ní informační řádek: <code>Název souboru | Detekovaný formát | Viditelné/Celkem bajtů | Počet sekcí</code>.
+            Vybrané pole je na liště vyznačeno žlutým blokem s bílým rámečkem a šipkou shora.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/raw_viewer_bar.png" alt="Lišta složení souboru a panel vlastností">
+            <figcaption>Obr. 4 — Připnutá lišta složení souboru (Composition Bar) s ukazatelem vybraného pole</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== PRAVÝ PANEL & LAZY LOADING ===================== -->
+    <section id="properties" data-sec>
+        <h2>Pravý panel Vlastnosti &amp; Lazy Loading</h2>
+        <p>
+            Při otevření RAW prohlížeče se pravý panel <strong>Vlastnosti</strong> automaticky naplní stromem všech dekódovaných polí
+            seskupených podle kategorií (např. <em>Hlavička</em>, <em>Vrstva 0: SPR</em>, <em>Snímek #0</em>).
+            Každá položka má formát <code>[0xOFFSET | délkaB] Název</code> a je barevně tónovaná podle svého bloku (pouze pro čtení).
+        </p>
+
+        <div class="callout tip">
+            <div class="callout-title">Obousměrná synchronizace &amp; Rychlé načítání velkých souborů</div>
+            <ul style="margin:4px 0 0;">
+                <li><strong>Kliknutí v panelu Vlastnosti</strong> okamžitě odscrolluje RAW/Hex plátno přesně na daný offset a označí pole.</li>
+                <li>U rozsáhlých souborů (např. <code>.txf</code> s tisíci textů) se do panelu načítá prvních <strong>500 polí</strong>, aby rozhraní nezamrzlo. Další bloky načtete kliknutím na řádek <strong><code>[ + Načíst další ]</code></strong> na konci seznamu (nebo automaticky kliknutím na pole dále v souboru na plátně).</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== PODPOROVANÉ FORMÁTY ===================== -->
+    <section id="formats" data-sec>
+        <h2>Podporované formáty a co v nich analyzátor rozpozná</h2>
+        <p>
+            Modul <code>RawAnalyzers</code> obsahuje dedikovaný analyzátor pro <strong>22 binárních formátů CPal2D</strong>.
+            Neznámé binární soubory se otevřou jako obecný <em>Binary File</em> (jeden payload blok pro Hex inspekci).
+        </p>
+
+        <table>
+            <tr><th style="width:14%;">Formát</th><th style="width:28%;">Název</th><th>Dekódované struktury v RAW prohlížeči</th></tr>
+            <tr><td><code>.rom</code></td><td>Room Composition</td><td>Hlavička (20 B), rozměry scény (<code>width</code>/<code>height</code>), 6 vrstev (SPR/LAY/CBX/PTH/ANS/FLT — cesty 64 B + archivy 64 B), patička.</td></tr>
+            <tr><td><code>.gfx</code></td><td>Graphics Archive</td><td>Hlavička, počet snímků, 80B metadata každého snímku (<code>compMethod</code>, <code>px_size</code>, <code>mask_size</code>, <code>dataPtr</code>, <code>BITMAPINFO</code>, <code>colorKey</code>, offsety) a Zlib bloky pixelů i masek.</td></tr>
+            <tr><td><code>.ani</code></td><td>Animation Sequence</td><td>Hlavička (<code>totalChunks</code>, <code>headerFlags</code>) a jednotlivé <code>CHNK</code> bloky (Typ 0 GFX, Typ 1/7 trvání v ms, Typ 2 snímek X/Y/Z, Typ 4 zvuk).</td></tr>
+            <tr><td><code>.ans</code></td><td>Answer Channels</td><td>Hlavička (detekce verze 2.3 / 2.4 / novější a velikosti záznamu 28/32/36 B), kanály (<code>channelId</code>, X/Y, font, barvy, timer, <code>personId</code>, <code>isDefault</code>).</td></tr>
+            <tr><td><code>.cbx</code></td><td>Collision Polygons</td><td>Hlavička, počet polygonů, 60B hlavičky polygonů (<code>cbxId</code>, flag, <code>vertexCount</code>) a 24B záznamy vrcholů (X, Y + padding).</td></tr>
+            <tr><td><code>.cin</code></td><td>Game Config</td><td>Hlavička, klíč registru, název hry, titulek okna, magic string, paměťový limit, rozlišení, BPP, audio parametry (kanály, Hz, bity) a pole navázaných souborů.</td></tr>
+            <tr><td><code>.crs</code></td><td>Cursors Table</td><td>Hlavička, <code>maxCursors</code>, hlavní GFX/RES cesty a 136B záznamy kurzorů (statický snímek nebo <code>-1</code> pro animovaný <code>.ani</code>).</td></tr>
+            <tr><td><code>.def</code></td><td>Lip-Sync Definitions</td><td>Hlavička, fonémy, počet záznamů a 208B bloky s 5 emocemi × 7 fonémů (PMBAEIO) + <code>0xFF</code> padding.</td></tr>
+            <tr><td><code>.dsk</code></td><td>Desktop / UI Layout</td><td>Hlavička, obdélníky UI zón (<code>topBar</code>, <code>extendedBar</code>, <code>leftZone</code>, <code>rightZone</code>, <code>bottomZone</code>) a RGB32 barvy pozadí/textu.</td></tr>
+            <tr><td><code>.flt</code></td><td>Color Filters</td><td>Hlavička, počet polygonů, 40B bloky materiálů (RGBA + flag), 36B hlavičky filtrů (typ, ID, počet bodů, offset) a geometrie vrcholů.</td></tr>
+            <tr><td><code>.fti</code></td><td>Font Info</td><td>Hlavička, počet fontů a 64B záznamy (ID, výška/šířka, váha, příznaky I/U/S/CharSet, <code>faceName</code>).</td></tr>
+            <tr><td><code>.gid</code></td><td>Global IDs</td><td>Hlavička, <code>totalCount</code> a 16B záznamy (ID, Part, Typ, Flag) včetně nulového terminátoru na konci.</td></tr>
+            <tr><td><code>.itm</code></td><td>Inventory Items</td><td>Hlavička, počet předmětů, GFX/RES cesty a 40B záznamy (ID, <code>frame1/2</code>, <code>actionId1/2</code>).</td></tr>
+            <tr><td><code>.lay</code></td><td>Parallax Layers</td><td>Hlavička, <code>layerCount</code> a 16B záznamy vrstev (<code>layerId</code>, float <code>scaleX/scaleY</code>, <code>thresholdId</code>).</td></tr>
+            <tr><td><code>.lev</code></td><td>Flappy Level</td><td>Automatická detekce textového vs. binárního formátu; u binárního 6B hlavička, 760B mřížka (40×19) a 3B záznamy entit (Typ, X, Y).</td></tr>
+            <tr><td><code>.mnu</code></td><td>Menu Layout</td><td>Hlavička, GFX/RES cesty, 11 systémových prvků (hudba/zvuk/dabing/Y/X), vlastní hitboxy a prázdné sloty.</td></tr>
+            <tr><td><code>.pa</code></td><td>Person Animation</td><td>Hlavička, GFX/RES cesty, 8 směrů (úhly, počty snímků, kolize, padding) a 24B akce jednotlivých snímků (<code>Fr</code>, <code>Delay</code>, <code>MoveY</code>, <code>Ev</code>).</td></tr>
+            <tr><td><code>.pid</code></td><td>Person IDs</td><td>Hlavička (auto-detekce verze 1.1 s 20B záznamy vs. 16B), <code>characterId</code>, barva RGB (vykreslená přímo svou barvou), <code>shad</code>, <code>fontId</code>.</td></tr>
+            <tr><td><code>.pth</code></td><td>Navigation Paths</td><td>Hlavička, <code>totalPaths</code>, 140B hlavičky cest (počet kontur, offset dat) a blok geometrie kontur a vrcholů.</td></tr>
+            <tr><td><code>.spr</code></td><td>Scene Sprites</td><td>Hlavička, počet spritů a 160B záznamy (ID, viditelnost VID/SKR, pozice X/Y/Z, <code>frameIndex</code>, <code>flag</code>, <code>gfxPath</code>).</td></tr>
+            <tr><td><code>.tlk</code></td><td>Dialogue Graph</td><td>Hlavička, <code>globalSceneId</code>, <code>globalState</code> a payload uzlů dialogového grafu.</td></tr>
+            <tr><td><code>.txf</code></td><td>Text Archive</td><td>Automatická detekce <strong>V22</strong> (CP1250) i <strong>V42</strong> (marker <code>-8142</code>, UTF-16LE), tabulka offsetů (slovník) a všechny textové bloky s náhledem textu.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VYUŽITÍ PRO LADĚNÍ ===================== -->
+    <section id="debugging" data-sec>
+        <h2>Využití pro ladění (Debugging)</h2>
+        <div class="grid-2">
+            <div class="card stripe-amber">
+                <h2 style="margin-top:0;">Kontrola uložených změn</h2>
+                <p style="margin:0;">
+                    Po uložení (<kbd>Ctrl+S</kbd>) otevřete RAW prohlížeč — okamžitě uvidíte nově zapsaný soubor z <code>Edit/Edited/</code>.
+                    Snadno ověříte, zda sedí hlavička, délky polí, offsety (<code>dataPtr</code>, <code>DataOff</code>) i zarovnání.
+                </p>
+            </div>
+            <div class="card stripe-purple">
+                <h2 style="margin-top:0;">Hledání poškozených dat &amp; paddingu</h2>
+                <p style="margin:0;">
+                    Přepnutím do Hex pohledu (<kbd>H</kbd>) a zapnutím/vypnutím <kbd>P</kbd> (Padding) a <kbd>C</kbd> (Barvy) okamžitě odhalíte
+                    nezmapované bajty (zobrazené šedě bez podbarvení), neočekávané posuny struktury nebo chybně kódovaný text (CP1250 vs. UTF-16LE).
+                </p>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

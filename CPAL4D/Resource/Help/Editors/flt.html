@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - FLT Editor (Barevné filtry &amp; Osvětlení)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>FLT Editor (Barevné filtry &amp; Světelné zóny — <code>.flt</code>)</h1>
+        <p>Editor barevných a světelných polygonů místnosti — přechody (horizontální, vertikální, radiální středový), RGB násobič světla, kapátko a živý Dummy Tester postav</p>
+        <div class="badge-row">
+            <span class="badge blue">4 režimy prolnutí</span>
+            <span class="badge green">Dummy Tester (4 postavy)</span>
+            <span class="badge amber">HSV / RGB Picker &amp; Kapátko</span>
+            <span class="badge purple">36 B + 2×40 B binární formát</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#drawing">Tvorba &amp; Úprava filtru</a>
+        <a href="#blend-modes">Režimy prolnutí (0–3)</a>
+        <a href="#colors">Barvy, Násobič světla &amp; Kapátko</a>
+        <a href="#dummy">Dummy Tester &amp; Cesty</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.flt)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.flt</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.flt</code> (<em>Color Filters / Lighting Zones</em>) definuje <strong>světelné a barevné zóny v místnosti</strong>.
+            Jakmile postava vstoupí do polygonu filtru, engine její grafiku za běhu přebarví, ztmaví (stín) nebo zesvětlí (paprsek světla,
+            lampa, oheň) podle nastavených barev a režimu přechodu.
+        </p>
+        <p>
+            Plátno automaticky zobrazí <strong>pozadí místnosti</strong> a nad ním vykreslí všechny definované filtry.
+            Pokud potřebujete vidět, kudy postava skutečně chodí, můžete si jedním kliknutím zapnout i překryv navigačních cest (<kbd>Ctrl+P</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/flt_main.png" alt="Hlavní okno FLT Editoru se světelnými polygony">
+            <figcaption>Obr. 1 — FLT Editor: barevné filtry nad pozadím místnosti, tečkované obrysy, bílé křížky středů přechodů a číslování uzlů</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda prvků na plátně</strong><span>Orientace ve světelných zónách</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px dotted #ff5050;"></span><strong>Barevný tečkovaný polygon</strong></td>
+                <td>Neaktivní polygon filtru s poloprůhlednou výplní (u aktivního přechodu se zobrazuje barevný gradient ze středu k okraji).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:4px dotted #ffff00;"></span><strong>Žlutý tečkovaný obrys</strong></td>
+                <td>Aktuálně vybraný filtr v režimu úprav. Vybraný jednotlivý uzel se zvětší a zežloutne.</td>
+            </tr>
+            <tr>
+                <td><strong>Bílý křížek uprostřed</strong></td>
+                <td>Zobrazuje se u filtrů se zapnutým přechodem (<em>gradientem</em>) — označuje geometrický střed polygonu.</td>
+            </tr>
+            <tr>
+                <td><strong>Štítek <code>[N]</code> uprostřed</strong></td>
+                <td>Zobrazuje nastavený <strong>Poloměr přechodu</strong> (<code>filterId</code> v pixelech) daného filtru.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #00ffff;"></span><strong>Azurový čárkovaný náhled</strong></td>
+                <td>Aktivní kreslení nového polygonu filtru. Při najetí zpět na první bod se kolem něj objeví <strong>žlutý kroužek</strong> pro uzavření.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta FLT Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/flt_toolbar.png" alt="Nástrojová lišta FLT Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta FLT Editoru (režim úprav, výběr, kreslení, smazání, Dummy tester, zobrazení cest, mřížka, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav FLT — odemkne panel <strong>Nástroje</strong>, výběr, kreslení i Dummy tester.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr a posun filtrů</strong></td><td><kbd>V</kbd></td><td><em>(Jen v Edit Módu mimo Dummy)</em> Kliknutím na uzel posouváte jeden bod, kliknutím dovnitř plochy posouváte celý polygon (myší i šipkami).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_polygon.svg" alt=""></td><td><strong>Vytvořit nový filtr</strong></td><td><kbd>Q</kbd></td><td><em>(Jen v Edit Módu mimo Dummy)</em> Kreslí nový polygon filtru. Levý klik přidává body, pravý klik (nebo klik na 1. bod) polygon uzavře.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat bod / filtr</strong></td><td><kbd>Del</kbd></td><td>Smaže vybraný uzel (pokud zůstane méně než 3 body, smaže celý filtr), nebo celý vybraný polygon.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/dummy_test.svg" alt=""></td><td><strong>Dummy Test (Postava)</strong></td><td><kbd>Ctrl+D</kbd></td><td>Zapne živý náhled postavy pro testování přebarvování a plynulosti přechodů (odemkne výběr postavy v panelu Nástroje).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/paths.svg" alt=""></td><td><strong>Zobrazit dostupné cesty</strong></td><td><kbd>Ctrl+P</kbd></td><td>Zobrazí / skryje překryv pochozích cest z odpovídajícího souboru <code>.pth</code>, abyste viděli, kudy může Dummy postava chodit.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Jen v Edit Módu)</em> Zobrazí / skryje konstrukční mřížku (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Jen v Edit Módu)</em> Přichytává kreslené i posouvané body filtru k mřížce.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.flt</code> z <code>Edit/Edited/</code> a vyčistí záznam v databázi.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Seřadí filtry, přepočítá offsety geometrie a zapíše <code>.flt</code> do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.flt</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== TVORBA & ÚPRAVA FILTRU ===================== -->
+    <section id="drawing" data-sec>
+        <h2>Tvorba a úprava polygonu filtru</h2>
+
+        <figure class="figure">
+            <img src="../Img/flt_draw.png" alt="Kreslení nového polygonu filtru v FLT Editoru">
+            <figcaption>Obr. 3 — Kreslení nového filtru (Q): azurový čárkovaný náhled a žlutý uzavírací kroužek na prvním bodu</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Postup vytvoření nového filtru</strong><span>Krok za krokem</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) a zvolte nástroj <strong>Vytvořit nový filtr</strong> (<kbd>Q</kbd>).</li>
+            <li><strong>Levým klikáním</strong> na plátno zadávejte rohové body světelné zóny (minimálně 3 body).</li>
+            <li>Polygon uzavřete a uložíte buď <strong>pravým kliknutím</strong>, nebo <strong>levým kliknutím zpět na první bod</strong> (zobrazí se žlutý kroužek).</li>
+            <li>Pokud kliknete pravým tlačítkem při méně než 3 bodech, kreslení se jednoduše zruší.</li>
+            <li>Po vytvoření vyberte nový filtr nástrojem <strong>Výběr</strong> (<kbd>V</kbd>) nebo v seznamu <strong>Filtry</strong> a nastavte mu barvy, režim prolnutí a poloměr přechodu.</li>
+        </ol>
+
+        <div class="callout file">
+            <div class="callout-title">Priorita při překrývání více filtrů</div>
+            Pokud na sebe na plátně položíte více filtrů (např. jeden velký filtr přes celou místnost pro celkové šero a uvnitř něj malý filtr pro kužel světla pod lampou),
+            <strong>přednost má vždy filtr s MENŠÍ plochou</strong> (menší ohraničující obdélník). Díky tomu můžete snadno vrstvit lokální světla a stíny přes základní osvětlení místnosti.
+        </div>
+    </section>
+
+    <!-- ===================== REŽIMY PROLNUTÍ (0–3) ===================== -->
+    <section id="blend-modes" data-sec>
+        <h2>Režimy prolnutí — Jak fungují 3 typy přechodů</h2>
+        <p>
+            V panelu <strong>Nástroje → Vlastnosti filtru → Režim prolnutí</strong> určujete, jakým způsobem se mění barva/světlo
+            mezi <strong>Barvou výplně</strong> (hlavní barva filtru) a <strong>Barvou okraje</strong> (sekundární barva).
+            K dispozici je tvrdý skok (<code>0</code>) a <strong>3 směrové / prostorové typy přechodu (<code>1</code>, <code>2</code>, <code>3</code>)</strong>:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/flt_blend_modes.png" alt="Nastavení režimu prolnutí a poloměru přechodu v panelu Nástroje">
+            <figcaption>Obr. 4 — Panel Nástroje: nastavení ID filtru, Poloměru přechodu, zaškrtávátka přechodu a výběru Režimu prolnutí (0–3)</figcaption>
+        </figure>
+
+        <table>
+            <tr>
+                <th style="width:24%;">Režim prolnutí</th>
+                <th style="width:18%;">Kdy použít</th>
+                <th>Jak přesně funguje výpočet barvy postavy</th>
+            </tr>
+            <tr>
+                <td><strong><code>0</code> — Tvrdý okraj</strong></td>
+                <td>Jednotný stín / světlo bez přechodu</td>
+                <td>
+                    <strong>Žádné prolnutí.</strong> Jakmile postava překročí hranici polygonu, okamžitě dostane plnou
+                    <strong>Barvu výplně</strong> (<code>Barva okraje</code> se nepoužívá).
+                </td>
+            </tr>
+            <tr>
+                <td><strong><code>1</code> — Horizontální přechod (osa X)</strong></td>
+                <td>Světlo z bočního okna / dveří zleva nebo zprava</td>
+                <td>
+                    Plynulý lineární přechod <strong>zleva doprava</strong> přes celou šířku polygonu (<code>minX → maxX</code>).
+                    U <strong>levého okraje</strong> má postava <strong>Barvu okraje</strong>, směrem k <strong>pravému okraji</strong>
+                    se plynule mění na <strong>Barvu výplně</strong>.
+                    <em>(Pozn.: v roletce panelu je u volby 1 uveden popisek „Horizontální osa Y“, výpočet běží horizontálně po ose X.)</em>
+                </td>
+            </tr>
+            <tr>
+                <td><strong><code>2</code> — Vertikální přechod (osa Y)</strong></td>
+                <td>Stín pod stropem, hloubka chodby, světlo shora</td>
+                <td>
+                    Plynulý lineární přechod <strong>shora dolů</strong> přes celou výšku polygonu (<code>minY → maxY</code>).
+                    U <strong>horního okraje</strong> má postava <strong>Barvu okraje</strong>, směrem k <strong>dolnímu okraji</strong>
+                    se plynule mění na <strong>Barvu výplně</strong>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong><code>3</code> — Radiální středový (Center-weighted)</strong></td>
+                <td>Kužel světla pod lampou, ohniště, kruhový stín</td>
+                <td>
+                    Přechod závisí na <strong>vzdálenosti postavy od nejbližší hrany polygonu</strong> a na hodnotě
+                    <strong>Poloměr přechodu</strong> (v pixelech):
+                    <ul>
+                        <li>Přesně na <strong>hraně polygonu</strong> (vzdálenost <code>0 px</code>) má postava 100 % <strong>Barvu okraje</strong>.</li>
+                        <li>Jak postava vchází hlouběji do polygonu, barva se plynule prolíná směrem k <strong>Barvě výplně</strong>.</li>
+                        <li>Jakmile je postava od nejbližší hrany dále než <strong>Poloměr přechodu</strong> (např. <code>30 px</code>), má již 100 % <strong>Barvu výplně</strong>.</li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">Nezapomeňte zapnout přechod a Poloměr!</div>
+            <ul>
+                <li>Zaškrtněte <strong>Aktivovat přechod mezi filtry</strong> — tím se odemkne spodní výběr barvy (<strong>Barva okraje</strong>) a v binárním souboru se zapíše příznak aktivního gradientu.</li>
+                <li>Pro <strong>Režim <code>3</code> (Radiální středový)</strong> nastavte <strong>Poloměr přechodu</strong> na nenulovou hodnotu v pixelech (např. <code>20–80</code>) — určuje, jak široký bude měkký okraj přechodu dovnitř polygonu.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== BARVY, NÁSOBIČ SVĚTLA & KAPÁTKO ===================== -->
+    <section id="colors" data-sec>
+        <h2>Barvy, RGB Násobič světla &amp; Kapátko</h2>
+        <p>
+            V sekci <strong>Barvy</strong> máte k dispozici dva nezávislé přesné výběry barev:
+            <strong>Barva výplně</strong> (střed / hlavní barva filtru) a <strong>Barva okraje</strong> (aktivní při zapnutém přechodu).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/flt_colors.png" alt="Výběr barvy výplně, barvy okraje, RGB hodnoty a kapátko v FLT Editoru">
+            <figcaption>Obr. 5 — Přesný výběr barev: HSV čtverec, pruh odstínu, číselné vstupy R/G/B a tlačítko Kapátka</figcaption>
+        </figure>
+
+        <div class="ed-head amber"><strong>Jak engine CPal2D vyhodnocuje RGB hodnoty (Násobič světla)</strong><span>Důležité!</span></div>
+        <p>
+            Filtry v CPal2D nepoužívají klasické „překrytí barvou“, ale <strong>násobič světla</strong>: každou složku <code>R, G, B</code>
+            vydělí číslem <strong>32</strong> (<code>R / 32</code>, <code>G / 32</code>, <code>B / 32</code>) a tím vynásobí pixely postavy:
+        </p>
+        <table>
+            <tr><th style="width:26%;">Hodnota RGB</th><th style="width:18%;">Násobič</th><th>Výsledný efekt na postavě</th></tr>
+            <tr><td><code>32, 32, 32</code></td><td><code>1.00×</code></td><td><strong>Neutrální světlo</strong> — postava má přesně své původní barvy beze změny.</td></tr>
+            <tr><td><code>16, 16, 16</code></td><td><code>0.50×</code></td><td><strong>50% stín</strong> — postava ztmavne na polovinu jasu.</td></tr>
+            <tr><td><code>0, 0, 0</code></td><td><code>0.00×</code></td><td><strong>Úplná tma</strong> — z postavy zůstane jen černá silueta.</td></tr>
+            <tr><td><code>48, 40, 24</code></td><td><code>1.5× / 1.25× / 0.75×</code></td><td><strong>Teplé světlo (lampa / oheň)</strong> — přidá červenou a zelenou, ubere modrou.</td></tr>
+            <tr><td><code>20, 24, 40</code></td><td><code>0.62× / 0.75× / 1.25×</code></td><td><strong>Chladný měsíční stín</strong> — ztmaví teplé tóny a lehce zvýrazní modrou.</td></tr>
+        </table>
+
+        <div class="ed-head cyan"><strong>Ovládání výběru barev &amp; Kapátka</strong><span>Rychlé tipy</span></div>
+        <ul>
+            <li><strong>Dvojklik na HSV čtverec:</strong> Otevře klasický systémový dialog Windows pro výběr barvy.</li>
+            <li><strong>Číselné vstupy <code>R / G / B</code>:</strong> Ideální pro přesné zadání hodnot kolem neutrální <code>32</code> (např. stín <code>18, 18, 22</code>).</li>
+            <li><strong>Tlačítko <code>Kapátko (Klikni do plátna)</code>:</strong> Změní kurzor na křížek — kliknutím na jiný filtr zkopírujete jeho barvu, kliknutím na prázdné pozadí naberete barvu přímo z obrázku místnosti. Režim kapátka zrušíte pravým klikem nebo klávesou <kbd>Esc</kbd>.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== DUMMY TESTER & ZOBRAZENÍ CEST ===================== -->
+    <section id="dummy" data-sec>
+        <h2>Dummy Tester postav (<kbd>Ctrl+D</kbd>) &amp; Zobrazení cest (<kbd>Ctrl+P</kbd>)</h2>
+        <p>
+            Aby nebylo nutné po každé úpravě filtru spouštět hru, obsahuje FLT Editor vestavěný <strong>simulátor osvětlení</strong>.
+            Po zapnutí <strong>Dummy Testeru</strong> (<kbd>Ctrl+D</kbd>) se postava vykreslí přímo na pochozích cestách místnosti
+            s reálným přepočtem pixelů podle aktuálního filtru, jeho režimu prolnutí i perspektivního měřítka z <code>.pth</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/flt_dummy_test.png" alt="Dummy Tester v FLT Editoru s přebarvenou postavou a ukazatelem násobiče světla">
+            <figcaption>Obr. 6 — Dummy Tester (Ctrl+D) se zapnutým překryvem cest (Ctrl+P): živé přebarvení postavy a text „Násobič světla: X.XXx“</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>Pohyb myší po plátně:</strong> Jakmile najedete myší nad pochozí cestu (<code>.pth</code>), postava následuje kurzor a v reálném čase se přebarvuje podle aktivního filtru. Vedle postavy se vypisuje aktuální <strong><code>Násobič světla: X.XXx</code></strong>.</li>
+            <li><strong>Přepínání postavy:</strong> Během aktivního Dummy režimu se v panelu <strong>Nástroje → Dummy postava</strong> odemkne roletka <strong>Vzhled postavy</strong> — můžete testovat světlo na <strong>Myšpulínovi, Bobíkovi, Fince i Pinďovi</strong>.</li>
+            <li><strong>Zobrazení cest (<kbd>Ctrl+P</kbd>):</strong> Zapne poloprůhledný překryv pochozích ploch z <code>.pth</code>, abyste přesně viděli, kde může postava stát a kam dosáhne váš filtr.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+
+        <figure class="figure">
+            <img src="../Img/flt_properties.png" alt="Panel Vlastnosti v FLT Editoru">
+            <figcaption>Obr. 7 — Panel Vlastnosti: přehled všech filtrů, režimů prolnutí, poloměrů, barev středu/okraje, bodů a viditelnosti</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti FLT</strong></td>
+                <td>Zdrojový soubor a celkový počet definovaných filtrů.</td>
+            </tr>
+            <tr>
+                <td><strong>Nastavení zobrazení → Bílé testovací pozadí</strong></td>
+                <td>Nahradí pozadí místnosti čistě bílou plochou pro snazší kontrolu tvarů a překryvů filtrů.</td>
+            </tr>
+            <tr>
+                <td><strong>Filtr [ID: N]</strong></td>
+                <td>Detailní údaje filtru: počet bodů, <code>Režim prolnutí (0–3)</code>, <code>Poloměr prolnutí</code>, <code>Flag</code>, <code>Polygon ID (typ)</code>, flagy a RGBA barvy <strong>Středu</strong> a <strong>Okraje</strong>, souřadnice všech bodů a přepínač <strong>Viditelnosti</strong> na plátně.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav FLT</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj: Výběr a posun filtrů / uzlů</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nástroj: Vytvořit nový filtr (polygon)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybraný uzel nebo celý filtr</td></tr>
+            <tr><td><kbd>Šipky</kbd> (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>)</td><td>Jemný posun vybraného uzlu nebo celého filtru o 1 px (při zapnutém přichytávání o velikost mřížky)</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Zapnout / vypnout Dummy Tester postavy</td></tr>
+            <tr><td><kbd>Ctrl+P</kbd></td><td>Zobrazit / skrýt překryv pochozích cest (<code>.pth</code>)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Zrušit aktivní režim Kapátka</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd></td><td>Krok zpět (Undo)</td></tr>
+            <tr><td><kbd>Ctrl+Y</kbd></td><td>Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a zakódovat <code>.flt</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.flt</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední / Pravé tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan v režimu Výběr)</td></tr>
+            <tr><td><strong>Levý klik</strong> <em>(Režim Kreslení)</em></td><td>Přidat bod nového filtru (klik na 1. bod polygon uzavře)</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(Režim Kreslení)</em></td><td>Uzavřít a uložit filtr (při &lt; 3 bodech kreslení zruší)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.FLT) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.flt</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) seřadí <code>FltEncoder</code> polygony tak, aby základní globální filtr (<code>type == 1</code>)
+            zůstal vždy na konci, přepočítá absolutní offsety geometrie a zapíše binární soubor do <code>Edit/Edited/...</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Část / Blok</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>Zarovnáno na 4 B</td><td><code>char[]</code></td><td>Signatura verze ukončená <code>\n\n</code> + 4B zarovnání.</td></tr>
+            <tr><td><strong>Počet filtrů</strong></td><td>4 B</td><td><code>int32</code></td><td>Celkový počet definovaných polygonů filtrů (<code>polyCount</code>).</td></tr>
+            <tr>
+                <td><strong>Hlavička polygonu</strong> (<code>× N</code>)</td>
+                <td><strong>36 B</strong> (<code>9 × int32</code>)</td>
+                <td><code>FltPolyHeader</code></td>
+                <td>
+                    <code>[0]</code> <code>type</code> (ID filtru), <code>[1]</code> <code>unk1</code> (<code>1</code>),
+                    <code>[2]</code> <code>blendMode</code> (<code>0–3</code>), <code>[3]</code> <code>filterId</code> (Poloměr přechodu v px),
+                    <code>[4]</code> <code>pointCount</code>, <code>[5]</code> <code>geomByteOffset</code>,
+                    <code>[6]</code> <code>flag</code> (<code>-1</code>), <code>[7..8]</code> <code>unk2, unk3</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Materiálové bloky</strong> (<code>2 × N</code>)</td>
+                <td><strong>40 B</strong> (<code>10 × int32</code>)</td>
+                <td><code>FltMaterial40</code></td>
+                <td>
+                    Každý filtr má 2 bloky: <strong>Blok 1 = Barva výplně (střed)</strong>, <strong>Blok 2 = Barva okraje</strong>.
+                    Struktura: <code>40</code> (velikost), <code>blockFlag</code> (<code>16</code> = pevná barva, <code>0</code> u Bloku 2 = aktivní gradient),
+                    <code>RGBA</code> (4 bajty) + 7× <code>0</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Geometrie vrcholů</strong></td>
+                <td><strong>24 B / bod</strong> (<code>6 × int32</code>)</td>
+                <td><code>FltVertex</code></td>
+                <td>Souřadnice <code>X</code>, <code>Y</code> a 4 interní flagy zachované z originálního souboru.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) aplikace barevných filtrů přímo ovlivňuje atmosféru místnosti:
+            postavy se při průchodu stíny realisticky ztmavují, pod lampami a u oken se plynule rozsvěcují podle zvoleného
+            režimu prolnutí (horizontální, vertikální nebo radiální středový) a menší lokální filtry automaticky přebíjejí
+            základní osvětlení místnosti.
+        </p>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Zvukový editor (Audio &amp; Waveform)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Zvukový editor (Audio &amp; Waveform — <code>.wav</code>, <code>.ogg</code>, <code>.mp3</code>, <code>.flac</code>)</h1>
+        <p>Vícestopý editor zvukových efektů, hudby a dabingu — zobrazení průběhu vlny (Waveform) i FFT spektrogramu, střih, Fade In/Out, vkládání ticha, správa stop, export do 4 formátů napojený na Nastavení a bezpečná obnova</p>
+        <div class="badge-row">
+            <span class="badge blue">WAV / OGG / MP3 / FLAC</span>
+            <span class="badge green">Vícestopý Waveform &amp; FFT Spektrogram</span>
+            <span class="badge amber">Střih, Fade In/Out, Ticho &amp; Zoom 1000×</span>
+            <span class="badge purple">Export napojený na Nastavení</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Časová osa</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#transport-zoom">Přehrávání, Scrubbing &amp; Zoom</a>
+        <a href="#editing-tools">Střih, Schránka, Ticho &amp; Fade</a>
+        <a href="#tracks-spectrogram">Vícestopý režim &amp; FFT Spektrogram</a>
+        <a href="#export-save">Ukládání, Export &amp; Vazba na Nastavení</a>
+        <a href="#properties">Panel Vlastnosti &amp; Metadata</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & ČASOVÁ OSA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Zvukový editor &amp; Jak funguje časová osa</h2>
+        <p>
+            Zvukový editor (<code>WaveformCanvas</code>) slouží k přehrávání, analýze a přímé úpravě veškerých zvuků ve hře —
+            od mluveného dabingu (<code>speech.res</code> — často <code>11 kHz Mono</code>) až po hudbu a efekty
+            (<code>.ogg</code>, <code>.wav</code>, <code>.mp3</code>, <code>.flac</code>). Dekódování zajišťuje kombinace
+            <strong>libsndfile</strong> a <strong>miniaudio</strong>, takže editor bez problémů načte jak standardní stereo hudbu,
+            tak starší herní mono nahrávky i jejich vložená metadata (ID3 / Vorbis tagy).
+        </p>
+        <p>
+            Pracovní plocha se skládá z horní <strong>časové osy (<code>25 px</code>)</strong> s adaptivním měřítkem v sekundách,
+            jedné nebo více <strong>zvukových stop</strong> (výška <code>150 px</code>, oddělený levý a pravý kanál),
+            <strong>červené přehrávací hlavy (Playhead)</strong> a spodního posuvníku při přiblížení.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/audio_main.png" alt="Hlavní okno Zvukového editoru s časovou osou, průběhem vlny a červenou přehrávací hlavou">
+            <figcaption>Obr. 1 — Zvukový editor: horní časová osa, dvoukanálový průběh vlny (Waveform), červená přehrávací hlava a název stopy</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">Logický zámek během přehrávání</div>
+            Po dobu, kdy zvuk <strong>hraje</strong>, editor automaticky <strong>uzamkne všechny editační příkazy</strong>
+            (Střih, Vložení, Smazání, Fade In/Out, Ticho, Spektrogram, Přidání/Odebrání stopy i Uložení), aby nemohlo dojít
+            k poškození živě přehrávaného PCM bufferu. Aktivní zůstávají pouze transportní ovladače (<em>Přehrát / Pauza / Stop / Skok ±5 s</em>).
+            Pro úpravy přehrávání nejprve pozastavte nebo zastavte.
+        </div>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Zvukového editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/audio_toolbar.png" alt="Nástrojová lišta Zvukového editoru se všemi transportními a editačními tlačítky">
+            <figcaption>Obr. 2 — Nástrojová lišta Zvukového editoru (transportní ovládání, střih/kopírování/vložení, Fade In/Out, ticho, stopy, spektrogram, export, obnova a uložení)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát / Pauza</strong></td><td><kbd>Mezerník</kbd></td><td>Spustí nebo pozastaví přehrávání všech načtených stop od aktuální pozice přehrávací hlavy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/pause.svg" alt=""></td><td><strong>Pauza</strong></td><td><kbd>Mezerník</kbd></td><td>Pozastaví přehrávání na aktuální pozici bez návratu na začátek.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/stop.svg" alt=""></td><td><strong>Zastavit (Stop)</strong></td><td>—</td><td>Zastaví přehrávání a vrátí přehrávací hlavu zpět na začátek (<code>0.0 s</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rewind.svg" alt=""></td><td><strong>Skok zpět</strong></td><td>—</td><td>Posune přehrávací hlavu přesně o <strong><code>-5 s</code></strong> (funguje i za běhu přehrávání).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/forward.svg" alt=""></td><td><strong>Skok vpřed</strong></td><td>—</td><td>Posune přehrávací hlavu přesně o <strong><code>+5 s</code></strong> (funguje i za běhu přehrávání).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/cut_sound.svg" alt=""></td><td><strong>Vyjmout</strong></td><td><kbd>Ctrl+X</kbd></td><td>Vyjme označený úsek aktivní stopy do interní PCM schránky (plné Undo/Redo).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/copy.svg" alt=""></td><td><strong>Kopírovat</strong></td><td><kbd>Ctrl+C</kbd></td><td>Zkopíruje označený úsek aktivní stopy do interní PCM schránky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/paste.svg" alt=""></td><td><strong>Vložit</strong></td><td><kbd>Ctrl+V</kbd></td><td>Vloží obsah schránky do výběru (nahradí jej) nebo na pozici přehrávací hlavy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/fade_in_sound.svg" alt=""></td><td><strong>Fade In</strong></td><td>—</td><td>Aplikuje chytrý plynulý náběh hlasitosti na označený výběr.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/fade_out_sound.svg" alt=""></td><td><strong>Fade Out</strong></td><td>—</td><td>Aplikuje chytré plynulé doznění hlasitosti na označený výběr.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/insert_void_sound.svg" alt=""></td><td><strong>Vložit ticho</strong></td><td>—</td><td>Vloží přesně <strong><code>1.0 s</code></strong> ticha na začátek výběru (nebo na pozici přehrávací hlavy).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat stopu</strong></td><td><kbd>Ctrl+T</kbd></td><td>Přidá novou prázdnou stereo stopu (<code>44 100 Hz</code>) pro vrstvení zvuků.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/remove.svg" alt=""></td><td><strong>Odebrat stopu</strong></td><td>—</td><td>Odstraní aktuálně vybranou stopu z časové osy.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/spectrogram_sound.svg" alt=""></td><td><strong>Spektrogram (FFT)</strong></td><td>—</td><td>Přepne vybranou stopu mezi průběhem vlny (Waveform) a frekvenčním FFT spektrogramem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/export.svg" alt=""></td><td><strong>Exportovat zvuk</strong></td><td><kbd>Ctrl+Shift+T</kbd></td><td>Otevře dialog <strong>Export zvuku</strong> pro uložení mixu mimo projekt (WAV, FLAC, OGG, MP3).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/import.svg" alt=""></td><td><strong>Importovat zvuk</strong></td><td><kbd>Ctrl+Shift+I</kbd></td><td>Naimportuje externí zvukový soubor (<code>.wav</code> / <code>.ogg</code> / <code>.mp3</code> / <code>.flac</code>) jako nový soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnoví původní herní zvuk (nebo u importovaného zvuku zálohu z projektové databáze).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Smíchá stopy a uloží soubor v původním herním formátu do <code>Edit/Edited/</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== PŘEHRÁVÁNÍ, SCRUBBING & ZOOM ===================== -->
+    <section id="transport-zoom" data-sec>
+        <h2>Přehrávání, Scrubbing na časové ose &amp; Zoom (až <code>1000×</code>)</h2>
+        <ul>
+            <li><strong>Scrubbing (posun přehrávací hlavy):</strong> Když je přehrávání zastaveno, klikněte a táhněte levým tlačítkem myši přímo v horní šedé liště časové osy (<code>25 px</code>) — červená hlava okamžitě přejede na přesný čas ve všech stopách.</li>
+            <li><strong>Automatické sledování hlavy (Auto-Scroll):</strong> Pokud máte stopu přiblíženou a přehrávací hlava vyjede mimo viditelnou část obrazovky, plátno automaticky posune pohled dál, abyste zvuk nikdy neztratili z očí.</li>
+            <li><strong>Přiblížení až <code>1000×</code> (<kbd>Ctrl</kbd> + Kolečko myši):</strong> Přibližuje časovou osu přesně ke kurzoru myši a automaticky zahušťuje časové značky (<code>60s → 30s → 10s → 5s → 1s → 0.5s → 0.1s</code>).</li>
+            <li><strong>Posun časovou osou:</strong> Samotným <strong>kolečkem myši</strong> (bez <kbd>Ctrl</kbd>) nebo tažením <strong>spodního horizontálního posuvníku</strong> se plynule posouváte v přiblížené stopě.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/audio_zoom_scrub.png" alt="Přiblížená zvuková vlna v Zvukovém editoru s aktivním spodním posuvníkem a jemným měřítkem 0.1s">
+            <figcaption>Obr. 3 — Přiblížený Waveform (Ctrl + Kolečko myši): jemné měřítko časové osy (0.1 s), aktivní spodní posuvník a přesné umístění červené přehrávací hlavy</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== STŘIH, SCHRÁNKA, TICHO & FADE ===================== -->
+    <section id="editing-tools" data-sec>
+        <h2>Střih, Schránka, Vkládání ticha &amp; Chytrý Fade In / Out</h2>
+        <p>
+            Všechny editační operace pracují přímo nad 32bitovými plovoucími PCM vzorky aktivní stopy, zapisují se do
+            <strong>globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>)</strong> a po každé změně okamžitě přegenerují audio buffer pro přehrávání.
+        </p>
+
+        <div class="ed-head blue"><strong>1. Výběr úseku, Vyjmout, Kopírovat, Vložit &amp; Smazat</strong><span>Interní PCM schránka</span></div>
+        <ul>
+            <li><strong>Označení úseku:</strong> Klikněte a táhněte levým tlačítkem myši uvnitř stopy — vybraná část se zvýrazní <strong>modrým průsvitným blokem</strong> a přehrávací hlava skočí na jeho začátek.</li>
+            <li><strong>Vyjmout (<kbd>Ctrl+X</kbd>):</strong> Uloží vybrané vzorky do interní schránky a odstraní je ze stopy (zbytek stopy se plynule přisune).</li>
+            <li><strong>Kopírovat (<kbd>Ctrl+C</kbd>):</strong> Zkopíruje vybrané vzorky do schránky beze změny stopy.</li>
+            <li><strong>Vložit (<kbd>Ctrl+V</kbd>):</strong> Pokud máte označený výběr, nahradí jej obsahem schránky; pokud výběr nemáte, vloží obsah přesně na pozici přehrávací hlavy (je-li hlava až za koncem stopy, automaticky doplní ticho).</li>
+            <li><strong>Smazat (<kbd>Del</kbd>):</strong> Odstraní označený úsek bez přepsání obsahu schránky.</li>
+            <li><strong>Vložit ticho:</strong> Vloží přesně <strong><code>1.0 s</code></strong> ticha (nulových vzorků) na začátek výběru nebo na pozici přehrávací hlavy — ideální pro odsunutí nástupu dabingu nebo přidání pauzy mezi větami.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/audio_selection_clipboard.png" alt="Modře označený úsek zvuku ve stopě připravený ke střihu, kopírování nebo smazání">
+            <figcaption>Obr. 4 — Výběr časového úseku (modrý překryv): připraveno pro Vyjmout (Ctrl+X), Kopírovat (Ctrl+C), Smazat (Del) nebo Vložit ticho</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>2. Chytrý Fade In &amp; Fade Out</strong><span>Automatická detekce začátku a konce zvuku</span></div>
+        <p>
+            Při použití <strong>Fade In</strong> (plynulý náběh) nebo <strong>Fade Out</strong> (plynulé doznění) na označený výběr
+            editor nejprve automaticky vyhledá <strong>první a poslední slyšitelný vzorek</strong> (s amplitudou nad <code>0.0001</code>) uvnitř výběru.
+            Lineární křivka hlasitosti (<code>0 % → 100 %</code> nebo <code>100 % → 0 %</code>) se tak aplikuje přesně na skutečný zvuk
+            bez toho, aby efekt „vyplýtval“ křivku na prázdné ticho na okrajích výběru.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/audio_fade_in_out.png" alt="Zvuková vlna po aplikaci efektu Fade In a Fade Out s plynulým náběhem a dozněním amplitudy">
+            <figcaption>Obr. 5 — Výsledek efektů Fade In / Fade Out: plynulé zesílení a zeslabení amplitudy přesně nad slyšitelnou částí výběru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VÍCESTOPÝ REŽIM & FFT SPEKTROGRAM ===================== -->
+    <section id="tracks-spectrogram" data-sec>
+        <h2>Vícestopý režim (Přidat / Odebrat stopu) &amp; FFT Spektrogram</h2>
+
+        <div class="ed-head blue"><strong>1. Práce s více stopami (<kbd>Ctrl+T</kbd>)</strong><span>Vrstvení efektů a mixdown</span></div>
+        <ul>
+            <li><strong>Přidat stopu (<kbd>Ctrl+T</kbd>):</strong> Přidá pod stávající stopu novou prázdnou stereo stopu (<code>44 100 Hz</code>), do které můžete vložit (<kbd>Ctrl+V</kbd>) zkopírovaný úsek z jiné stopy a vrstvit tak zvuky přes sebe.</li>
+            <li><strong>Přepínání a mazání stop:</strong> Kliknutím na libovolnou stopu ji označíte jako aktivní (mírně světlejší modrošedé pozadí a jasnější zelená vlna). Tlačítkem <strong>Odebrat stopu</strong> odstraníte aktuálně vybranou stopu.</li>
+            <li><strong>Automatický Mixdown při uložení / exportu:</strong> Při uložení (<kbd>Ctrl+S</kbd>) nebo exportu editor všechny aktivní stopy smíchá do jedné výstupní stopy (včetně případného převodu <em>Stereo → Mono</em>) a bezpečně omezí špičky do rozsahu <code>[-1.0, 1.0]</code>, aby nedošlo k přebuzení.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/audio_multitrack.png" alt="Vícestopý režim v Zvukovém editoru se dvěma stopami pod sebou a zvýrazněnou aktivní stopou">
+            <figcaption>Obr. 6 — Vícestopý režim (Ctrl+T): dvě stopy pod sebou — aktivní stopa je barevně zvýrazněna a při uložení/exportu se všechny stopy automaticky smíchají</figcaption>
+        </figure>
+
+        <div class="ed-head purple"><strong>2. Frekvenční FFT Spektrogram</strong><span>Analýza šumu a frekvencí</span></div>
+        <p>
+            Přepnutím tlačítka <strong>Spektrogram</strong> se aktuálně vybraná stopa překreslí pomocí <strong>4096bodové FFT analýzy</strong>
+            (<code>kiss_fft</code> s Hannovým oknem) v dynamickém rozsahu <strong><code>-80 dB</code> až <code>0 dB</code></strong>.
+            Barevná mapa okamžitě odhalí brum, šum pozadí nebo frekvenční ořez u starších <code>11 kHz</code> herních nahrávek.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/audio_spectrogram.png" alt="Zobrazení FFT Spektrogramu v Zvukovém editoru">
+            <figcaption>Obr. 7 — Režim FFT Spektrogramu (4096-point Hann FFT, -80 dB až 0 dB) pro detailní frekvenční analýzu vybrané stopy</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, EXPORT & VAZBA NA NASTAVENÍ ===================== -->
+    <section id="export-save" data-sec>
+        <h2>Ukládání do hry (<kbd>Ctrl+S</kbd>) vs. Export zvuku &amp; Vazba na Nastavení</h2>
+
+        <div class="ed-head green"><strong>1. Uložení do projektu (<kbd>Ctrl+S</kbd>) — Automatický herní formát</strong><span>Do složky <code>Edit/Edited/</code></span></div>
+        <p>
+            Při stisku <kbd>Ctrl+S</kbd> editor provede mixdown všech aktivních stop a se stavovým ukazatelem průběhu uloží výsledek
+            do <code>Edit/Edited/...</code> <strong>přesně ve formátu původního souboru</strong>:
+        </p>
+        <ul>
+            <li><strong><code>.ogg</code></strong> → Ogg Vorbis (kvalita <code>0.6</code> / ~192 kbps)</li>
+            <li><strong><code>.mp3</code></strong> → MP3 přes LAME (<code>192 kbps</code>)</li>
+            <li><strong><code>.wav</code></strong> (a ostatní) → standardní <code>16-bit PCM WAV</code></li>
+        </ul>
+
+        <div class="ed-head amber"><strong>2. Dialog Export zvuku &amp; Propojení s Nastavením aplikace</strong><span>Export mimo projekt</span></div>
+        <p>
+            Tlačítko <strong>Exportovat zvuk</strong> otevře samostatný dialog <strong>Export zvuku</strong>, který umožňuje uložit
+            výsledný mix kamkoliv na disk v libovolném ze 4 podporovaných formátů (včetně přenosu všech metadat / ID3v2 tagů).
+            <strong>Výchozí předvybraný formát v dialogu je přímo navázán na <a href="../general/settings.html">Nastavení aplikace</a></strong> —
+            jaký preferovaný formát exportu zvuku si nastavíte v Nastavení, ten se zde vždy automaticky předvolí.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/audio_export_dialog.png" alt="Dialog Export zvuku s výběrem formátu (WAV, FLAC, OGG, MP3) a dynamickou nabídkou kvality">
+            <figcaption>Obr. 8 — Dialog Export zvuku: výchozí formát se přebírá z Nastavení aplikace a nabídka Kvality se dynamicky mění podle zvoleného formátu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:18%;">Formát</th><th style="width:26%;">Nastavitelný parametr</th><th>Dostupné možnosti v dialogu</th></tr>
+            <tr>
+                <td><strong>WAV</strong></td>
+                <td><em>Bitová hloubka</em></td>
+                <td><code>16-bit PCM (Standardní)</code> (výchozí), <code>24-bit PCM</code>, <code>32-bit Float</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>FLAC</strong></td>
+                <td><em>Komprese (0–8)</em></td>
+                <td>Bezztrátová komprese <code>Úroveň 0 (Nejrychlejší)</code> až <code>Úroveň 8 (Nejmenší)</code> — výchozí <code>Úroveň 5</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>OGG</strong></td>
+                <td><em>Kvalita Vorbis</em></td>
+                <td><code>Nízká (0.3 / ~112 kbps)</code>, <code>Střední (0.6 / ~192 kbps)</code> (výchozí), <code>Vysoká (0.8 / ~256 kbps)</code>, <code>Maximální (1.0 / ~500 kbps)</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>MP3</strong></td>
+                <td><em>Datový tok (LAME)</em></td>
+                <td><code>128 kbps</code>, <code>192 kbps</code> (výchozí), <code>256 kbps</code>, <code>320 kbps</code> (včetně zápisu ID3v2 tagů).</td>
+            </tr>
+        </table>
+
+        <div class="callout file">
+            <div class="callout-title">Obnovení originálu (<kbd>Ctrl+Alt+R</kbd>) i pro importované zvuky</div>
+            U originálních herních zvuků funkce <strong>Obnovit originál</strong> smaže upravený soubor ze složky <code>Edit/Edited/</code>
+            a načte původní herní stopu. Pokud jste do projektu <strong>importovali vlastní zvuk</strong>, editor jej dokáže obnovit
+            z automatické zálohy uložené v databázi projektu do stavu z doby importu.
+        </div>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI & METADATA ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti &amp; Metadata</h2>
+        <p>
+            Zvukový editor nepoužívá samostatnou záložku Nástroje — pravý panel <strong>Vlastnosti</strong> zobrazuje kompletní
+            technické parametry souboru, umožňuje přejmenovat aktuálně vybranou stopu (<code>Název stopy</code>) a automaticky vypisuje
+            všechna nalezená <strong>Metadata</strong> (Název, Interpret, Album, Rok, Žánr, Číslo stopy, Komentář, Copyright, Software, Licence).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/audio_properties.png" alt="Panel Vlastnosti ve Zvukovém editoru s vlastnostmi zvuku, názvem stopy a metadaty">
+            <figcaption>Obr. 9 — Panel Vlastnosti: technické údaje souboru, editovatelný Název stopy a dekódovaná Metadata</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Mezerník</kbd></td><td>Přehrát / Pozastavit přehrávání</td></tr>
+            <tr><td><kbd>Ctrl+X</kbd> / <kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd></td><td>Vyjmout / Kopírovat / Vložit vybraný úsek zvuku</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat označený úsek zvuku (bez přepsání schránky)</td></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td>Přidat novou prázdnou stopu</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit smíchaný zvuk v herním formátu do <code>Edit/Edited/</code></td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální zvuk (nebo zálohu z DB u importovaných souborů)</td></tr>
+            <tr><td><strong><kbd>Ctrl</kbd> + Kolečko myši</strong></td><td>Přiblížení / oddálení časové osy ke kurzoru (<code>1× – 1000×</code>)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Horizontální posun časovou osou (při přiblížení)</td></tr>
+            <tr><td><strong>Levý klik + Tažení v horní liště (<code>25 px</code>)</strong></td><td>Přesun červené přehrávací hlavy (<em>Scrubbing</em> — když je přehrávání zastaveno)</td></tr>
+            <tr><td><strong>Levý klik + Tažení ve stopě</strong></td><td>Výběr časového úseku (modrý blok) a přepnutí aktivní stopy</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra přehrává vaše upravené nebo nově namíchané zvukové soubory —
+            můžete zkrátit tiché pauzy v dabingu, zjemnit náběhy hudby pomocí Fade In/Out, vrstvit efekty ve vícestopém režimu,
+            vyměnit hlášky či hudbu nebo exportovat herní audio v čisté kvalitě (FLAC / WAV / MP3 / OGG) pro další zpracování.
+        </p>
+    </section>
+
+</body>
+</html>

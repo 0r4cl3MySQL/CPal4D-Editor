@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Astro (Asteroidy &amp; UFO)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Astro — Editor vesmírné minihry (<code>astro/astro.rom</code>)</h1>
+        <p>Specializovaný parametrický editor vesmírné arkády <strong>Astro</strong> (inspirováno klasikou <em>Asteroids</em>, <code>astro/astro.rom</code> → <code>astro/astro.ini</code> / <code>astroX.ini</code>) — správa úrovní, globální životy, poškození a bodování, nastavení počtu a dělení meteoritů, pravděpodobnosti a agresivity UFO a medaile v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v astro/astro.rom (CDR 17, 21, 30 &amp; 34)</span>
+            <span class="badge green">Parametrický editor (bez kreslení mapy)</span>
+            <span class="badge amber">3 Sekce: Globální / Meteority / UFO</span>
+            <span class="badge purple">Napojeno na ROM Editor &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak funguje</a>
+        <a href="#how-to-enter">Jak editor spustit (z astro/astro.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně &amp; Medaile</a>
+        <a href="#page-global">Vrstva 1: Globální pravidla (Životy, Zranění, Body)</a>
+        <a href="#page-meteors">Vrstva 2: Meteority a Bonus úrovně</a>
+        <a href="#page-ufo">Vrstva 3: UFO (Výskyt &amp; Agresivita)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & JAK FUNGUJE ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Astro &amp; Kde se nachází</h2>
+        <p>
+            <strong>Astro</strong> je vesmírná střílečka na principu klasických <em>Asteroids</em> — hráč ovládá vesmírnou loď,
+            sestřeluje rozpadající se meteority a odráží útoky nepřátelských UFO.
+            Minihra se nachází v <strong>CD-Romcích 17, 21, 30 a 34</strong> (konfigurační soubory <code>astro/astro.ini</code>,
+            <code>astro2.ini</code> atd.).
+        </p>
+        <p>
+            Na rozdíl od bludišťových miniher nemá Astro žádnou dlaždicovou mapu — jedná se o čistě
+            <strong>parametrický editor</strong>, kde místo kreslení na plátno ladíte v pravém panelu <strong>Nástroje</strong>
+            globální vyvážení hry, vlny meteoritů a chování UFO pro každou úroveň zvlášť.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/astro_main.png" alt="Hlavní okno editoru Astro s náhledem vesmírné scény, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Astro: pracovní plocha s horní lištou (3 tlačítka) a pravým panelem Nástroje pro správu úrovní, meteoritů a UFO</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z ASTRO/ASTRO.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>astro/astro.rom</code>)</h2>
+        <p>
+            Astro má vlastní složku <strong><code>astro</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>astro/astro.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>astro</code></strong>, otevřete <strong><code>astro.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>astro</code> / <code>astro2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Astro Editoru:</strong> Horní lišta se přepne na <strong>Astro Toolbar</strong> a pravý panel načte všechny 3 konfigurační sekce pro <em>Astro</em>. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/astro_rom_select.png" alt="Otevřený soubor astro/astro.rom v ROM Editoru mimo režim úprav s vybranou variantou Astro">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete astro/astro.rom a v rozbalovacím seznamu vyberte variantu minihry (astro)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/astro_rom_enter.png" alt="Otevřený soubor astro/astro.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Astro Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Astro</h2>
+
+        <figure class="figure">
+            <img src="../Img/astro_toolbar.png" alt="Nástrojová lišta Astro se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 4 — Nástrojová lišta Astro: Ukončit úpravy (Esc), Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav Astro a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>astro.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený <code>astro*.ini</code> (a při změně medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Medaile &amp; Reset)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam úrovní a prahy pro medaile. Všechny úpravy jsou
+            zaznamenávány v globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/astro_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Astro s tlačítky Přidat, Duplikovat, Smazat a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání levelu, Medaile po a tlačítko Smazat mapu (vynulování úrovně)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td><em>Přidat úroveň</em> vytvoří nový level s vyváženými výchozími hodnotami (<code>bonus=1000</code>, <code>met_startnum=2</code>, <code>ufo_maxnum=1</code>). <em>Smazat úroveň</em> přečísluje zbývající od 1 (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje bodové prahy <code>medalsafter=B,S,G</code> (<code>0 – 9 999 999</code>) v sekci <code>[astro...]</code> v <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení <strong>vynuluje všechny parametry aktuální úrovně</strong> (meteority, bonus i UFO na <code>0</code>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 1: GLOBÁLNÍ PRAVIDLA ===================== -->
+    <section id="page-global" data-sec>
+        <h2>2. Vrstva 1: Globální pravidla (<code>[general]</code>)</h2>
+        <p>
+            První stránka panelu nástrojů nastavuje pravidla společná pro <strong>celou minihru</strong> (ukládají se do sekce
+            <code>[general]</code>):
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/astro_panel_global.png" alt="Vrstva 1 (Globální pravidla) v pravém panelu Astro s životy, zraněním a body">
+            <figcaption>Obr. 6 — Vrstva 1 (Globální pravidla): Počet životů, zranění od meteorů a UFO, bodové odměny, Extra život a násobič bonusu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:34%;">Parametr (INI klíč)</th><th>Funkce ve hře</th></tr>
+            <tr><td><strong>Počet životů (<code>numlives</code>)</strong></td><td>Počet lodí / životů, se kterými hráč začíná (<code>0–99</code>).</td></tr>
+            <tr><td><strong>Zranění meteor (<code>en_meteor</code>)</strong></td><td>Kolik energie/štítu ubere srážka s meteoritem (<code>0–100</code>).</td></tr>
+            <tr><td><strong>Zranění střela UFO (<code>en_ufofire</code>)</strong></td><td>Poškození při zásahu střelou vystřelenou z UFO (<code>0–100</code>).</td></tr>
+            <tr><td><strong>Zranění UFO (<code>en_ufo</code>)</strong></td><td>Poškození při přímé kolizi s nepřátelským UFO (<code>0–100</code>).</td></tr>
+            <tr><td><strong>Body za meteor (<code>sc_meteor</code>)</strong></td><td>Skóre připsané za zničení meteoritu (<code>0–99 999</code>).</td></tr>
+            <tr><td><strong>Body za UFO (<code>sc_ufo</code>)</strong></td><td>Skóre připsané za sestřelení UFO (<code>0–99 999</code>).</td></tr>
+            <tr><td><strong>Extra život za score (<code>sc_addlive</code>)</strong></td><td>Bodová hranice, po jejímž dosažení hráč získá život navíc (<code>0–999 999</code>).</td></tr>
+            <tr><td><strong>Konečný násobič bonusu (<code>sc_bonus</code>)</strong></td><td>Násobič zbývajícího bonusu po dokončení úrovně (<code>0–99</code>).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 2: METEORITY A BONUS ===================== -->
+    <section id="page-meteors" data-sec>
+        <h2>3. Vrstva 2: Meteority a Bonus úrovně (<code>level</code>)</h2>
+        <p>
+            Druhá stránka řídí vlnu meteoritů a bodový bonus pro <strong>aktuálně vybranou úroveň</strong>:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/astro_panel_meteors.png" alt="Vrstva 2 (Meteority a Bonus) v pravém panelu Astro">
+            <figcaption>Obr. 7 — Vrstva 2 (Meteority a Bonus): Bonus úrovně, počáteční počet, počáteční/konečná velikost meteoritů a krok po nárazu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:34%;">Parametr (INI klíč)</th><th>Funkce v aktuální úrovni</th></tr>
+            <tr><td><strong>Bonus úrovně (<code>bonus</code>)</strong></td><td>Základní bodový bonus za dokončení dané úrovně (<code>0–999 999</code>).</td></tr>
+            <tr><td><strong>Počáteční počet meteoritu (<code>met_startnum</code>)</strong></td><td>Kolik meteoritů se objeví na začátku úrovně (<code>0–99</code>).</td></tr>
+            <tr><td><strong>Počáteční velikost meteoritu (<code>met_startsize</code>)</strong></td><td>Výchozí velikostní stupeň meteoritů při spawnu (<code>0–4</code>).</td></tr>
+            <tr><td><strong>Konečná velikost meteoritu (<code>met_endsize</code>)</strong></td><td>Nejmenší velikostní stupeň, na který se meteority štěpí před úplným zničením (<code>0–4</code>).</td></tr>
+            <tr><td><strong>Krok stavu po nárazu (<code>met_maxcrash</code>)</strong></td><td>O kolik velikostních stupňů se meteorit zmenší / rozpadne po zásahu (<code>0–10</code>).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 3: UFO ===================== -->
+    <section id="page-ufo" data-sec>
+        <h2>4. Vrstva 3: UFO — Výskyt &amp; Agresivita (<code>level</code>)</h2>
+        <p>
+            Třetí stránka nastavuje nepřátelské létající talíře (UFO) pro <strong>aktuální úroveň</strong>.
+            Ve spodním Property Gridu <strong>Soubory a vlastnosti</strong> lze navíc upravit globální <code>startlevel</code>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/astro_panel_ufo.png" alt="Vrstva 3 (UFO) a spodní Property Grid v pravém panelu Astro">
+            <figcaption>Obr. 8 — Vrstva 3 (UFO): Maximální počet UFO, minimální pravděpodobnost a koeficient objevení i útoku</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:34%;">Parametr (INI klíč)</th><th>Funkce v aktuální úrovni</th></tr>
+            <tr><td><strong>Maximální počet UFO (<code>ufo_maxnum</code>)</strong></td><td>Kolik UFO může být v úrovni aktivních současně (<code>0–99</code>).</td></tr>
+            <tr><td><strong>Pravděpodobnost objevení — min. (<code>ufo_probmin</code>)</strong></td><td>Minimální práh pravděpodobnosti objevení UFO (<code>0–9999</code>).</td></tr>
+            <tr><td><strong>Pravděpodobnost objevení — koef. (<code>ufo_prob</code>)</strong></td><td>Koeficient určující četnost spawnu UFO během úrovně (<code>0–9999</code>).</td></tr>
+            <tr><td><strong>Pravděpodobnost útoku — min. (<code>ufo_minagress</code>)</strong></td><td>Minimální práh agresivity / střelby UFO (<code>0–9999</code>).</td></tr>
+            <tr><td><strong>Pravděpodobnost útoku — koef. (<code>ufo_agression</code>)</strong></td><td>Koeficient agresivity — jak často a přesně UFO útočí na hráče (<code>0–9999</code>).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav Astro a vrátit se do ROM Editoru (<code>astro.rom</code>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny globální i levelové parametry a medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>AstroEncoder</code> kompletní soubor <code>astro.ini</code> / <code>astroX.ini</code>
+            do <code>Edit/Edited/</code> i databáze projektu. Při změně medailí zároveň aktualizuje klíč <code>medalsafter</code>
+            ve všech sekcích <code>[astro...]</code> v <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše nové nebo upravené vlny pro <strong>Astro</strong> —
+            včetně upraveného počtu životů, poškození, bodování, velikosti a rozpadu meteoritů, agresivity UFO i prahů pro medaile.
+        </p>
+    </section>
+
+</body>
+</html>

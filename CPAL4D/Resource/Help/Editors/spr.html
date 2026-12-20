@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - SPR Editor (Sprity &amp; Scéna)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .line-sample {
+            display: inline-block;
+            width: 48px;
+            height: 0;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>SPR Editor (Definice 2D spritů — <code>.spr</code>)</h1>
+        <p>Kompozitor 2D grafických objektů místnosti — umisťování snímků z <code>.gfx</code>, hloubka Z-Order pro paralaxu, výchozí viditelnost a přímé propojení s GFX Editorem</p>
+        <div class="badge-row">
+            <span class="badge blue">Propojení s GFX</span>
+            <span class="badge green">Z-Order &amp; Paralaxa</span>
+            <span class="badge amber">160 B + 40 B binární formát</span>
+            <span class="badge purple">Direct2D náhled</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Plátno</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#tools">Panel Nástroje, Z-Order &amp; Viditelnost</a>
+        <a href="#add-sprite">Vkládání nového spritu</a>
+        <a href="#gfx-link">Propojení s GFX &amp; Content Browser</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.spr)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PLÁTNO ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.spr</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.spr</code> (<em>Sprite Definitions</em>) je <strong>jádro vizuální kompozice každé místnosti</strong> v enginu CPal2D.
+            Sám o sobě neobsahuje žádné obrázky — místo toho slouží jako seznam objektů (<em>spritů</em>), kde každý záznam určuje:
+            <strong>který snímek z jakého <a href="gfx.html"><code>.gfx</code></a> archivu</strong> se má zobrazit, na jakých
+            <strong>souřadnicích <code>X, Y</code></strong> v místnosti, v jaké <strong>hloubce <code>Z-Order</code></strong>
+            (včetně párování s paralaxními vrstvami <a href="lay.html"><code>.lay</code></a>) a zda je objekt při vstupu do místnosti
+            <strong>viditelný nebo skrytý</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/spr_main.png" alt="Hlavní okno SPR Editoru se sprity na plátně">
+            <figcaption>Obr. 1 — SPR Editor: složená scéna se sprity, jejich obrysy, červenými pivot body a ID štítky</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Vizuální legenda prvků na plátně</strong><span>Orientace ve scéně</span></div>
+        <table>
+            <tr><th style="width:28%;">Prvek na plátně</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dashed #ff3232;"></span><strong>Červený čárkovaný rám</strong></td>
+                <td>Celkové hranice místnosti (<code>roomWidth × roomHeight</code>), automaticky dopočítané podle pozadí a rozložení spritů.</td>
+            </tr>
+            <tr>
+                <td><svg width="48" height="6" style="vertical-align:middle;margin-right:6px;"><line x1="0" y1="3" x2="48" y2="3" stroke="#32ff32" stroke-width="2" stroke-dasharray="10,4,2,4" /></svg><strong>Zelený čerchovaný obrys</strong></td>
+                <td>Hranice jednotlivého viditelného spritu v místnosti (vykresleného na pozici <code>X + OffsetX, Y + OffsetY</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:3px solid #ffff00;"></span><strong>Žlutý plný obrys</strong></td>
+                <td>Aktuálně vybraný sprite v režimu úprav. Při tažení myší nebo při držení klávesy <kbd>Alt</kbd> se obrysy a štítky dočasně skryjí, abyste viděli čisté pixelové zarovnání!</td>
+            </tr>
+            <tr>
+                <td><strong>Červený bod &amp; štítek <code>[ID]</code></strong></td>
+                <td>Kotevní bod (<em>Pivot</em>) spritu na jeho přesných souřadnicích <code>[X, Y]</code> a jeho pravé herní <code>ID spritu</code>.</td>
+            </tr>
+            <tr>
+                <td><span class="line-sample" style="border-top:2px dotted #00ffff;"></span><strong>Azurový poloprůhledný náhled</strong></td>
+                <td>V režimu <strong>Přidat sprite</strong> ukazuje živého „ducha“ (50 % průhlednost) vybraného GFX snímku pod kurzorem před vložením.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta SPR Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/spr_toolbar.png" alt="Nástrojová lišta SPR Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta SPR Editoru (režim úprav, výběr, vložení, smazání, mřížka, přichytávání, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Aktivuje režim úprav SPR — odemkne panel <strong>Nástroje</strong>, výběr a přesun spritů i vkládání nových objektů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr a posun spritu</strong></td><td><kbd>V</kbd></td><td><em>(Jen v Edit Módu)</em> Kliknutím vybere nejvyšší viditelný sprite pod kurzorem; tažením nebo šipkami jej posouvá.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Vytvořit nový sprite</strong></td><td><kbd>Q</kbd> / <kbd>W</kbd> / <kbd>Ctrl+N</kbd></td><td><em>(Jen v Edit Módu)</em> Zapne režim vkládání — zobrazí azurový náhled vybraného GFX snímku pod kurzorem. Levý klik vloží sprite, pravý klik režim zruší.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Smazat sprite</strong></td><td><kbd>Del</kbd></td><td><em>(Jen v Edit Módu)</em> Odstraní aktuálně vybraný sprite ze scény (plně vratné přes <kbd>Ctrl+Z</kbd>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zobrazí / skryje konstrukční mřížku nad celou místností (velikost buňky 4–50 px).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapne / vypne přichytávání při posunu myší, posunu šipkami i vkládání nových spritů.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Zahodí všechny úpravy, smaže upravený <code>.spr</code> z <code>Edit/Edited/</code> a vyčistí záznam v databázi.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje všechny sprity (včetně povinných 40B filtrů) do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.spr</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== PANEL NÁSTROJE, Z-ORDER & VIDITELNOST ===================== -->
+    <section id="tools" data-sec>
+        <h2>Panel Nástroje, Z-Order &amp; Viditelnost</h2>
+        <p>
+            Po zapnutí režimu úprav (<kbd>Ctrl+E</kbd>) se v pravém panelu odemkne záložka <strong>Nástroje</strong> s kompletním
+            ovládáním seznamu spritů, jejich parametrů, zdrojových <code>.gfx</code> souborů a mřížky.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/spr_tools.png" alt="Panel Nástroje v SPR Editoru">
+            <figcaption>Obr. 3 — Panel Nástroje: aktivní nástroj, seznam spritů, vlastnosti vybraného spritu, zdrojový GFX a mřížka</figcaption>
+        </figure>
+
+        <div class="ed-head cyan"><strong>Seznam „Sprity“ &amp; Pořadí vykreslování</strong><span>Pozadí vs. Popředí</span></div>
+        <ul>
+            <li><strong>Seznam <code>Layer N [ID: X]</code>:</strong> Kliknutím vyberete sprite přímo ze seznamu (užitečné pro skryté nebo překryté objekty).</li>
+            <li><strong>Posunout výš / Posunout níž:</strong> Mění pořadí spritu v poli souboru (<em>výš</em> = blíže k pozadí, <em>níž</em> = blíže k popředí). Pro sprity se <strong>stejným Z-Orderem</strong> rozhoduje o překryvu právě toto pořadí!</li>
+            <li><strong>Smazat sprite:</strong> Smaže vybraný sprite ze scény.</li>
+        </ul>
+
+        <div class="ed-head amber"><strong>Vlastnosti spritu — ID, Z-Order, Viditelnost &amp; Pozice</strong><span>Jádro hry</span></div>
+        <table>
+            <tr><th style="width:26%;">Parametr</th><th>Co přesně ovládá</th></tr>
+            <tr>
+                <td><strong>ID spritu</strong> (<code>sprId</code>)</td>
+                <td>Herní identifikátor objektu, na který se odkazují skripty místnosti (např. zapnutí/vypnutí předmětu, otevření dveří). Při vložení nového spritu se automaticky přidělí nejbližší volné vyšší ID.</td>
+            </tr>
+            <tr>
+                <td><strong>Z-Order</strong> (<code>z</code>)</td>
+                <td>
+                    Určuje <strong>hloubku vykreslování</strong> i <strong>paralaxní vrstvu</strong>:
+                    <strong>vyšší číslo Z = dále v pozadí</strong>, <strong>nižší číslo Z = blíže k popředí (ke kameře)</strong>.
+                    Engine současně porovnává <code>Z-Order</code> spritu s prahy (<code>thresholdId</code>) v souboru
+                    <a href="lay.html"><code>.lay</code></a> — podle toho se sprite při pohybu kamery posouvá různou rychlostí (paralaxa)
+                    a správně zakrývá nebo odkrývá chodící postavy.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Viditelnost</strong> (<code>vis</code>)</td>
+                <td>
+                    Hodnota <code>1</code> = sprite je při vstupu do místnosti <strong>viditelný</strong>.
+                    Hodnota <code>0</code> = sprite je při startu <strong>skrytý</strong> (ve hře se objeví až po aktivaci skriptem — např. sebraný/položený předmět nebo otevřená skříň).
+                </td>
+            </tr>
+            <tr>
+                <td><strong>ID snímku v GFX / GFX soubor</strong></td>
+                <td>Okamžitě vymění grafiku vybraného spritu za jiný snímek nebo jiný <code>.gfx</code> archiv. Rozsah pole <code>ID snímku</code> se automaticky omezí podle reálného počtu snímků ve zvoleném <code>.gfx</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Lokace X / Y na plátně</strong></td>
+                <td>Přesná pozice kotevního bodu (<em>Pivot</em>) spritu v pixelech. Finální vykreslení na obrazovce je vždy <code>[X + OffsetX, Y + OffsetY]</code>, kde <code>OffsetX / OffsetY</code> pochází z hlavičky samotného <code>.gfx</code> snímku.</td>
+            </tr>
+        </table>
+
+        <!-- ===================== VKLÁDÁNÍ NOVÉHO SPRITU ===================== -->
+        <section id="add-sprite" data-sec>
+            <h2>Vkládání nového spritu (Režim <em>Vytvořit</em>)</h2>
+            <p>
+                Režim <strong>Vytvořit nový sprite</strong> umožňuje vizuálně vkládat další 2D objekty přímo na plátno místnosti
+                z libovolného <code>.gfx</code> archivu připojeného k aktuálnímu <code>.spr</code>.
+            </p>
+
+            <figure class="figure">
+                <img src="../Img/spr_add_mode.png" alt="Režim vkládání nového spritu s azurovým náhledem">
+                <figcaption>Obr. 4 — Režim „Vytvořit nový sprite“: poloprůhledný azurový náhled pod kurzorem před umístěním na plátno</figcaption>
+            </figure>
+
+            <div class="ed-head green"><strong>Postup vložení krok za krokem</strong><span>Živý náhled &amp; Auto-ID</span></div>
+            <ol>
+                <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) a aktivujte nástroj <strong>Vytvořit nový sprite</strong> tlačítkem na liště, v panelu Nástroje nebo zkratkou <kbd>Q</kbd> / <kbd>W</kbd> / <kbd>Ctrl+N</kbd>.</li>
+                <li>Vyberte požadovaný zdrojový snímek buď kliknutím ve spodním <strong>Content Browseru</strong>, nebo ručně v panelu <strong>Nástroje</strong> (roletka <em>GFX soubor</em> + <em>ID snímku v GFX</em>).</li>
+                <li>Najeďte myší na plátno — pod kurzorem se zobrazí <strong>50% průhledný náhled s azurovým tečkovaným obrysem</strong>, který už respektuje <code>OffsetX / OffsetY</code> daného GFX snímku i případné <strong>Přichytávání k mřížce</strong> (<kbd>Ctrl+Shift+G</kbd>).</li>
+                <li><strong>Levým kliknutím</strong> vložíte sprite na pozici kurzoru. Editor mu automaticky přidělí nejbližší volné vyšší <code>ID spritu</code>, nastaví výchozí <code>Z-Order = 1</code> a <code>Viditelnost = 1</code>, a ihned jej vybere pro případné doladění v panelu <strong>Nástroje</strong>.</li>
+                <li><strong>Pravým kliknutím</strong> na plátno režim vkládání kdykoliv zrušíte a vrátíte se zpět k nástroji <strong>Výběr a posun</strong> (<kbd>V</kbd>).</li>
+            </ol>
+        </section>
+    </section>
+
+    <!-- ===================== PROPOJENÍ S GFX & CONTENT BROWSER ===================== -->
+    <section id="gfx-link" data-sec>
+        <h2>Propojení s <code>.gfx</code> &amp; Spodní Content Browser</h2>
+        <p>
+            SPR Editor je úzce provázán s <a href="gfx.html"><strong>GFX Editorem</strong></a>.
+            Všechny soubory <code>.gfx</code> se vždy hledají přednostně ve složce <code>Edit/Edited/</code> — jakmile tedy
+            nějaký snímek upravíte nebo přidáte v GFX Editoru, okamžitě se v SPR Editoru zobrazí jeho nová verze.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/spr_cb_gfx.png" alt="Spodní Content Browser a sekce Zdrojový GFX soubor v SPR Editoru">
+            <figcaption>Obr. 5 — Spodní Content Browser se všemi snímky připojených GFX archivů a sekce „Zdrojový GFX soubor“</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Přidání nového <code>.gfx</code> archivu do místnosti</strong><span>Sekce Zdrojový GFX soubor</span></div>
+        <p>
+            V dolní části panelu <strong>Nástroje</strong> najdete sekci <strong>Zdrojový GFX soubor</strong>:
+        </p>
+        <ul>
+            <li><strong>Textové pole cesty:</strong> Zobrazuje (pouze pro čtení) relativní cestu aktuálně vybraného <code>.gfx</code> souboru.</li>
+            <li><strong>Roletka <code>GFX soubor</code> + tlačítko <code>Přidat GFX soubor</code>:</strong> Roletka automaticky proskenuje všechny dostupné <code>.gfx</code> soubory v celém projektu. Kliknutím na <strong>Přidat GFX soubor</strong> připojíte vybraný archiv do aktuálního SPR, okamžitě se načtou všechny jeho snímky do spodního <strong>Content Browseru</strong> a můžete je vkládat do místnosti.</li>
+        </ul>
+
+        <div class="ed-head blue"><strong>Spodní Content Browser &amp; Rychlý skok do GFX Editoru</strong><a href="gfx.html">GFX Editor →</a></div>
+        <ul>
+            <li><strong>Výběr snímku:</strong> Content Browser zobrazuje náhledy všech snímků ze všech <code>.gfx</code> souborů používaných v daném <code>.spr</code> ve formátu <code>[soubor.gfx] Sn: &lt;index&gt;</code>. Kliknutím na libovolný snímek jej nastavíte jako aktivní zdroj pro vkládání nových spritů.</li>
+            <li><strong>Přímý přechod do GFX Editoru:</strong> Tlačítka nad Content Browserem (<strong>Importovat PNG</strong>, <strong>Exportovat vybraný PNG</strong>, <strong>Exportovat všechny PNG</strong>, <strong>Smazat snímek</strong>) zde fungují jako chytrá zkratka — po potvrzení dialogu vás aplikace automaticky přepne ze stromu přímo do <strong>GFX Editoru</strong> na přesný zdrojový <code>.gfx</code> soubor a snímek a požadovanou akci rovnou spustí.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/spr_switch_gfx.png" alt="Dialog pro přepnutí do GFX Editoru z SPR Editoru">
+            <figcaption>Obr. 6 — Chytré propojení: pokus o import/export/smazání snímku z Content Browseru nabídne přímý přechod do GFX Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+
+        <figure class="figure">
+            <img src="../Img/spr_properties.png" alt="Panel Vlastnosti v SPR Editoru">
+            <figcaption>Obr. 7 — Panel Vlastnosti: přehled všech spritů, uživatelské názvy ukládané do DB a přepínače viditelnosti</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti SPR</strong></td>
+                <td>Zobrazuje název souboru a celkový počet definic spritů v místnosti.</td>
+            </tr>
+            <tr>
+                <td><strong>Sprite [ID] → Uživatelský název</strong></td>
+                <td>Volitelný vlastní popisek spritu (např. <em>„Dveře otevřené“</em>). Ukládá se do databáze projektu (<code>.cp4db</code>) a pomáhá s orientací i v <a href="rom.html">ROM Editoru</a> — neovlivňuje binární data hry.</td>
+            </tr>
+            <tr>
+                <td><strong>GFX Soubor / Snímek / X Pivot / Y Pivot</strong></td>
+                <td>Přehledové údaje vybraného spritu (pouze pro čtení; úpravy probíhají v panelu <strong>Nástroje</strong> nebo tažením na plátně).</td>
+            </tr>
+            <tr>
+                <td><strong>Viditelnost (Checkbox)</strong></td>
+                <td>Rychlé přepnutí výchozí viditelnosti (<code>vis = 1 / 0</code>) přímo z tabulky vlastností.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav SPR</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Nástroj: Výběr a posun spritu</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Nástroj: Vytvořit nový sprite</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Nástroj: Vytvořit nový sprite</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Nástroj: Vytvořit nový sprite</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybraný sprite</td></tr>
+            <tr><td><kbd>Šipky</kbd> (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>)</td><td>Jemný posun vybraného spritu o 1 px (při zapnutém přichytávání o velikost mřížky)</td></tr>
+            <tr><td><kbd>Alt</kbd> (podržet)</td><td>Dočasně skryje obrys, pivot a ID štítek vybraného spritu pro přesnou vizuální kontrolu</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd></td><td>Zobrazit / skrýt mřížku</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Zapnout / vypnout přichytávání k mřížce</td></tr>
+            <tr><td><kbd>Ctrl+Shift+I</kbd></td><td>Importovat PNG do zdrojového <code>.gfx</code> (nabídne přepnutí do GFX Editoru)</td></tr>
+            <tr><td><kbd>Ctrl+Shift+T</kbd></td><td>Exportovat vybraný snímek do PNG (nabídne přepnutí do GFX Editoru)</td></tr>
+            <tr><td><kbd>Ctrl+Alt+T</kbd></td><td>Hromadně exportovat všechny snímky do PNG (nabídne přepnutí do GFX Editoru)</td></tr>
+            <tr><td><kbd>Shift+Del</kbd></td><td>Smazat snímek ze zdrojového <code>.gfx</code> (nabídne přepnutí do GFX Editoru)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd></td><td>Krok zpět (Undo)</td></tr>
+            <tr><td><kbd>Ctrl+Y</kbd></td><td>Krok vpřed (Redo)</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit a zakódovat <code>.spr</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.spr</code> soubor (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna (0.1× – 5.0× ke kurzoru)</td></tr>
+            <tr><td><strong>Prostřední tlačítko + Tažení</strong></td><td>Volný posun kamery (Pan)</td></tr>
+            <tr><td><strong>Levý klik + Tažení</strong> <em>(Režim Výběr)</em></td><td>Vybrat a posunout sprite</td></tr>
+            <tr><td><strong>Levý klik</strong> <em>(Režim Vytvořit)</em></td><td>Vložit nový sprite na pozici kurzoru</td></tr>
+            <tr><td><strong>Pravý klik</strong> <em>(Režim Vytvořit)</em></td><td>Zrušit režim vkládání a vrátit se na Výběr</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.SPR) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.spr</code></h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>SprEncoder</code> kompletní binární soubor do <code>Edit/Edited/...</code>
+            a uloží záznam do databáze projektu. Engine CPal2D čte sprity v obráceném pořadí (od popředí k pozadí), takže editor
+            při ukládání pole automaticky otočí a převede lomítka v cestách na Windows formát (<code>\</code>).
+            Každý sprite má na konci souboru připojený povinný <strong>40bajtový blok filtru</strong>.
+        </p>
+
+        <table>
+            <tr><th style="width:20%;">Část / Offset</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x0000</code></td><td>20 B</td><td><code>char[20]</code></td><td>Hlavička: <code>"CP defsprites 1.4\n\n\0"</code></td></tr>
+            <tr><td><code>0x0014</code></td><td>4 B</td><td><code>uint32</code></td><td><code>count</code> — počet definic spritů v souboru</td></tr>
+            <tr>
+                <td><strong>Blok spritu</strong> (<code>× N</code>)</td>
+                <td><strong>160 B</strong></td>
+                <td><code>SprBlock160</code></td>
+                <td>
+                    <code>int32 id</code> (ID spritu), <code>int32 vis</code> (0/1), <code>int32 x</code>, <code>int32 y</code> (pivot; záporné souřadnice jako signed 16-bit),
+                    <code>int32 z</code> (Z-Order), <code>int32 frameIndex</code> (index snímku v GFX), <code>int32 flag</code> (<code>-1</code>),
+                    <code>char gfxPath[132]</code> (relativní cesta k <code>.gfx</code> s lomítky <code>\</code>).
+                </td>
+            </tr>
+            <tr><td><strong>Blok filtru</strong> (<code>× N</code>)</td><td><strong>40 B</strong></td><td><code>SprFilterBlock40</code></td><td>Povinná patička za každým spritem: <code>size = 40</code> (<code>0x28</code>), <code>type = 8</code> (<code>0x08</code>, výchozí prázdný filtr) + 32 B rezerva nul.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) vykreslí hra místnost přesně podle upraveného <code>.spr</code>:
+            nově vložené sprity se objeví na scéně, změna <code>X / Y</code> posune kulisy a předměty, změna <code>Z-Order</code>
+            změní jejich hloubku vůči postavám i zařazení do paralaxních vrstev <a href="lay.html"><code>.lay</code></a> a přepnutí
+            <code>Viditelnosti</code> určí, zda je objekt vidět hned při vstupu do lokace.
+        </p>
+    </section>
+
+</body>
+</html>

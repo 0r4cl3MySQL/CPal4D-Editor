@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - MiniGameAssembly0 (Pacman / Houbař)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>MiniGameAssembly0 — Editor minihry Pacman / Houbař</h1>
+        <p>Specializovaný 4vrstvý editor bludišť typu Pacman / Houbař (<code>blud.rom</code> → <code>pac.ini</code> / <code>pacman</code>) — kreslení podlahy a zdí (<code>lineXX</code>), pokládání hub, keřů a teleportů (<code>ontopXX</code>), správa hráče a potvor (<code>crXX</code>), propojení teleportů (<code>ontop_data2</code>) a medaile v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v blud.rom (CD-Romky 22 &amp; 34)</span>
+            <span class="badge green">4 Vrstvy &amp; 8 Nástrojů (V, B, E, G, M, I, P, L)</span>
+            <span class="badge amber">Vazby teleportů &amp; Ochrana trávy '1'</span>
+            <span class="badge purple">Napojeno na ROM Editor &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Kde se nachází</a>
+        <a href="#how-to-enter">Jak editor spustit (z blud.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Levely, Čas, Hudba, Medaile)</a>
+        <a href="#layers-drawing">Vrstvy 1 &amp; 2 (Podlaha, Zdi, OnTop)</a>
+        <a href="#entities">Vrstva 3: Entity (Hráč &amp; Potvory)</a>
+        <a href="#teleports">Vrstva 4: Vazby Teleportů (ontop_data2)</a>
+        <a href="#general-props">Sekce [general] &amp; Parametry</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & KDE SE NACHÁZÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je MiniGameAssembly0 &amp; Kde se nachází</h2>
+        <p>
+            <strong>MiniGameAssembly0 (MGA0)</strong> je dedikovaný editor pro <strong>minihru typu Pacman / Houbař</strong>
+            (v konfiguraci hry označované jako <code>pac</code> / <code>pacman</code>. Cílem hry je sbírání hub v lese.
+            <strong>Minihra</strong> se nachází v <strong>CD-Romcích - 22 a 34</strong>).
+            Na rozdíl od ostatních šablon miniher se tato sestava v enginu vyskytuje <strong>pouze jednou</strong> — právě pro tuto
+            bludišťovou minihru s vlastní mřížkou až <strong><code>100 × 80</code> buněk</strong>, nadstavbovými objekty
+            (houby, jedovaté houby, keře, ploty, teleporty, spawn), volně se pohybujícími potvorami a vazbami teleportů.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga0_main.png" alt="Hlavní okno editoru MiniGameAssembly0 (Pacman / Houbař) s mapou, pravým panelem Nástroje a spodním Content Browserem">
+            <figcaption>Obr. 1 — MiniGameAssembly0 (Pacman / Houbař): celé pracovní prostředí s mapou úrovně, nástrojovou lištou, pravým panelem Nástroje a paletou dlaždic dole</figcaption>
+        </figure>
+
+        <div class="callout warn">
+            <div class="callout-title">Zlaté pravidlo MGA0: Všechny objekty, entity i cíle teleportů patří POUZE na trávu (<code>'1'</code>)!</div>
+            Engine minihry vyžaduje, aby pod každým herním prvkem ležela průchozí podlaha. Editor tuto podmínku aktivně hlídá:
+            <ul>
+                <li><strong>Objekty z Vrstvy 2 (<code>ontopXX</code>):</strong> houby, keře, ploty, spawn i teleporty lze položit <strong>pouze na buňku, která má na Vrstvě 1 znak <code>'1'</code> (tráva/podlaha)</strong>.</li>
+                <li><strong>Hráč a potvory (Vrstva 3):</strong> umístění i tažení myší je povoleno <strong>pouze nad trávou <code>'1'</code></strong>.</li>
+                <li><strong>Cíle teleportů (Vrstva 4):</strong> cílová souřadnice teleportu musí ležet <strong>na trávě <code>'1'</code></strong>.</li>
+            </ul>
+            Při pokusu o umístění na prázdné místo (<code>'0'</code>) nebo na zeď zobrazí editor upozornění a akci zablokuje.
+        </div>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z BLUD.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (z <code>blud.rom</code> v ROM Editoru)</h2>
+        <p>
+            Editor minihry se nespouští přímo z <code>.ini</code> souboru, ale ve dvou krocích přes herní scénu
+            <strong><code>blud.rom</code></strong> v <a href="../editors/rom.html">ROM Editoru</a>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry <code>PAC</code> (mimo Režim úprav):</strong> Ve stromu projektu otevřete <strong><code>blud.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> (v rozbalovacím seznamu bludišť / miniher) nejprve vyberte <strong><code>PAC</code></strong>. <em>(Pokud <code>PAC</code> nevyberete a pokusíte se rovnou spustit úpravy, editor zobrazí upozornění, že není vybrána žádná minihra.)</em></li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Jakmile je vybrán <code>PAC</code>, zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do MGA0 Editoru:</strong> Horní nástrojová lišta se okamžitě přepne na <strong>MGA0 Toolbar</strong>, pravý panel načte nástroje pro <em>Pacman / Houbař</em> a spodní <strong>Obsah gfx</strong> zobrazí paletu dlaždic. <em>(Teprve uvnitř MGA0 Editoru otevírá klávesa <kbd>F1</kbd> přímo tuto nápovědu — v samotném <code>blud.rom</code> otevírá nápovědu ROM Editoru.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/mga0_rom_select.png" alt="Otevřený soubor blud.rom v ROM Editoru mimo režim úprav s vybraným PAC v rozbalovacím seznamu">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete blud.rom a v rozbalovacím seznamu vyberte variantu PAC</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga0_rom_enter.png" alt="Otevřený soubor blud.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit pro vstup do MiniGameAssembly0">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do MiniGameAssembly0</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta MiniGameAssembly0</h2>
+
+        <figure class="figure">
+            <img src="../Img/mga0_toolbar.png" alt="Nástrojová lišta MiniGameAssembly0 se všemi 13 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta MGA0: Ukončit editaci, 8 editačních nástrojů (V, B, E, G, M, I, P, L), Mřížka, Přichytávání, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav minihry MGA0 a vrátí se zpět do standardního <a href="../editors/rom.html">ROM Editoru</a> (<code>blud.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr</strong></td><td><kbd>V</kbd></td><td>Na Vrstvě 1/2 vybere buňku a označí její znak v Content Browseru; na Vrstvě 3 vybírá Hráče/Potvoru; na Vrstvě 4 vybírá Teleport.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Štětec</strong></td><td><kbd>B</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Kreslí vybraný znak podlahy, zdi nebo OnTop objektu podle velikosti štětce (<code>1×1</code> až <code>15×15</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eraser.svg" alt=""></td><td><strong>Guma</strong></td><td><kbd>E</kbd></td><td>Na Vrstvě 1/2 maže buňky na <code>'0'</code> (podle velikosti štětce); na Vrstvě 3 maže potvory kliknutím; na Vrstvě 4 maže vazbu teleportu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/flood_fill.svg" alt=""></td><td><strong>Plechovka (Výplň)</strong></td><td><kbd>G</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Vyplní souvislou oblast stejného znaku (BFS výplň; na Vrstvě 2 automaticky respektuje trávu <code>'1'</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/marquee_select.svg" alt=""></td><td><strong>Obdélník</strong></td><td><kbd>M</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Tažením vyznačí obdélník a po puštění myši celou plochu vyplní vybraným znakem.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td><em>(Vrstva 1 &amp; 2)</em> Nabere znak z mapy pod kurzorem, označí jej v Content Browseru a <strong>automaticky přepne na Štětec (<kbd>B</kbd>)</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add_person.svg" alt=""></td><td><strong>Umístit entitu</strong></td><td><kbd>P</kbd></td><td>Automaticky přepne na <strong>Vrstvu 3 (Entity)</strong>. Umísťuje a přesouvá Hráče (<code>plr_pos</code>) nebo Potvory (<code>crXX</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/draw_line.svg" alt=""></td><td><strong>Propojit teleporty</strong></td><td><kbd>L</kbd></td><td>Automaticky přepne na <strong>Vrstvu 4 (Vazby Teleportů)</strong>. První klik vybere Teleport <code>T#</code>, druhý klik na trávu nastaví jeho cíl.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne vizuální mřížku buněk (dle rozměru <code>WALLXSZ × WALLYSZ</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Při zapnutí umísťuje entity (Hráč / Potvory) přesně na <strong>střed buňky mřížky</strong>; při vypnutí na přesné pixelové souřadnice kurzoru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní minihru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený INI soubor minihry (a při změně medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Čas, Mřížka, Hudba &amp; Medaile)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam všech úrovní v minihře a globální parametry aktuálně vybraného levelu.
+            Každá změna se okamžitě zapisuje do <strong>globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>)</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga0_panel_level.png" alt="Sekce Správa úrovně v pravém panelu MiniGameAssembly0">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr levelu, přidání/duplikace/smazání, časový limit, max. potvor, rozměr mřížky, hudba, medaile a Smazat mapu</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní soubor</strong></td>
+                <td>Zobrazuje název právě editovaného konfiguračního INI souboru minihry (např. <code>pac.ini</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Aktivní level</strong></td>
+                <td>Rozbalovací seznam všech úrovní ve formátu <code>Úroveň N (Čas: X ms | Potvor: Y)</code>. Přepnutím okamžitě načtete jiný level.</td>
+            </tr>
+            <tr>
+                <td><strong>Přidat úroveň</strong></td>
+                <td>Vytvoří nový čistý level na konci seznamu s přednastaveným obdélníkovým ohraničením ze zdí (<code>'2'</code>) a trávou (<code>'1'</code>) uvnitř, časem <code>60 000 ms</code>, <code>maxcreats = 4</code> a startem hráče na <code>[120, 120]</code>. Automaticky navýší <code>numlevels</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Duplikovat</strong></td>
+                <td>Vytvoří kompletní 1:1 kopii aktuálně vybraného levelu (včetně mapy, objektů, potvor i vazeb teleportů) jako nový level na konci seznamu.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat úroveň</strong></td>
+                <td>Po potvrzení odstraní aktuální level a <strong>automaticky přečísluje zbývající úrovně od 1</strong> (poslední zbývající úroveň smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Časový limit (<code>time</code>)</strong></td>
+                <td>Časový limit aktuální úrovně v <strong>milisekundách</strong> (např. <code>60000</code> = 60 sekund).</td>
+            </tr>
+            <tr>
+                <td><strong>Maximum potvor na úroveň (<code>maxcreats</code>)</strong></td>
+                <td>Maximální počet potvor, které mohou v daném levelu najednou existovat (<code>0–99</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Rozměr mřížky (<code>WALLXSZ</code> / <code>WALLYSZ</code>)</strong></td>
+                <td>Pixelový rozměr jedné buňky mřížky (rozsah <strong><code>8 – 128 px</code></strong>). Ovlivňuje vykreslování mapy i přichytávání entit.</td>
+            </tr>
+            <tr>
+                <td><strong>Hudba (<code>music</code>)</strong></td>
+                <td>Rozbalovací seznam automaticky naplněný všemi <code>.ogg</code>, <code>.wav</code> a <code>.mp3</code> soubory z rozbalených archivů projektu (<code>--- Žádná ---</code> hudbu vypne).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje prahové hodnoty <code>medalsafter=B,S,G</code> v sekci <code>[pacman]</code> hlavního souboru <strong><code>cdromek.ini</code></strong> (<code>0–99</code>). Při uložení (<kbd>Ctrl+S</kbd>) se automaticky zapíše do <code>Edit/Edited/cdromek.ini</code> i do databáze!</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení vyčistí celou mřížku Vrstvy 1 i Vrstvy 2 na <code>'0'</code> a smaže všechny potvory i vazby teleportů v aktuálním levelu (lze vrátit přes <kbd>Ctrl+Z</kbd>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVY & KRESLENÍ (VRSTVA 1 A 2) ===================== -->
+    <section id="layers-drawing" data-sec>
+        <h2>2. Sekce „Vrstvy a kreslení“ — Vrstva 1 (Podlaha/Zdi) &amp; Vrstva 2 (OnTop objekty)</h2>
+        <p>
+            Druhá sekce panelu přepíná mezi všemi <strong>4 pracovními vrstvami</strong>, nastavuje velikost štětce a ovládá viditelnost jednotlivých překryvů na plátně.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga0_panel_layers.png" alt="Sekce Vrstvy a kreslení a Panel nástrojů (Stránka 1: Vlastnosti dlaždic) v MiniGameAssembly0">
+            <figcaption>Obr. 6 — Sekce Vrstvy a kreslení + Vlastnosti dlaždic: výběr vrstvy, vizuální Auto-okraje, aktivní znak v INI, velikost štětce (1–15) a přepínače viditelnosti</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce</th></tr>
+            <tr>
+                <td><strong>Typ vrstvy</strong></td>
+                <td>
+                    Přepíná aktivní vrstvu a automaticky přizpůsobí spodní <em>Obsah gfx</em> i spodní <em>Panel nástrojů</em>:
+                    <ul>
+                        <li><strong>Vrstva 1: Podlaha, Zdi (<code>lineXX</code>)</strong> — základní terén (tráva <code>'1'</code> a zdi <code>'2'..'9', 'a'…</code>).</li>
+                        <li><strong>Vrstva 2: Objekty (<code>ontopXX</code>)</strong> — houby, jedovaté houby, teleporty, spawn, keře, ploty, zeď pro potvory <code>'@'</code>.</li>
+                        <li><strong>Vrstva 3: Entity (Hráč, Potvory)</strong> — otevře <em>Inspektor a Vkládání entit</em>.</li>
+                        <li><strong>Vrstva 4: Vazby Teleportů (<code>ontop_data2</code>)</strong> — otevře panel <em>Navigace / Vazby teleportů</em>.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Automatické okraje</strong></td>
+                <td><strong>Pouze vizuální přepínač v editoru (neukládá se do INI!)</strong> — zapíná/vypíná náhled automatických okrajů a stínů kolem podlahy (<code>'1'</code>), přesně tak jak je vykresluje hra.</td>
+            </tr>
+            <tr>
+                <td><strong>Znak v INI</strong></td>
+                <td>Informační pole (pouze pro čtení) ukazující přesný znak nebo typ entity, který právě kreslíte (např. <code>Podlaha/Zeď znak '2'</code> nebo <code>Ontop objekt znak '3'</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Velikost štětce (<code>X</code>, <code>Y</code>: <code>1–15</code>)</strong></td>
+                <td>Rozměr stopy v buňkách pro nástroje <strong>Štětec (<kbd>B</kbd>)</strong> a <strong>Guma (<kbd>E</kbd>)</strong> na Vrstvě 1 i Vrstvě 2.</td>
+            </tr>
+            <tr>
+                <td><strong>Viditelnost vrstev</strong></td>
+                <td>Zaškrtávátka <strong>Zobrazit pozadí</strong> (Vrstva 1), <strong>Zobrazit objekty</strong> (Vrstva 2) a <strong>Zobrazit vazby/cesty</strong> (šipky vazeb teleportů).</td>
+            </tr>
+        </table>
+
+        <div class="ed-head blue"><strong>Kreslení na Vrstvě 1 (Podlaha &amp; Zdi) a Vrstvě 2 (OnTop objekty)</strong><span>Štětec, Guma, Plechovka, Obdélník, Kapátko</span></div>
+        <p>
+            Na Vrstvě 1 vyberete v <strong>Obsahu gfx</strong> buď trávu <strong><code>'1'</code></strong> (průchozí podlaha), nebo libovolnou
+            zeď (<code>'2'..'9', 'a'…</code>). Na Vrstvě 2 vybíráte z 16 typů herních objektů — včetně sběratelných <strong>Hub (<code>'1'</code>)</strong>,
+            <strong>Jedovatých hub (<code>'2'</code>)</strong>, <strong>Teleportů (<code>'3'</code>)</strong>, <strong>Domova / Spawnu (<code>'4'</code>)</strong>,
+            keřů, plotů a speciální <strong>Zdi pro potvory (<code>'@'</code>)</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga0_layer1_drawing.png" alt="Kreslení podlahy a zdí na Vrstvě 1 se zapnutou mřížkou a spodní paletou zdí">
+            <figcaption>Obr. 7 — Vrstva 1 (Podlaha &amp; Zdi): kreslení zdí a trávy se zapnutou mřížkou (Ctrl+G) a spodním Content Browserem naplněným dlaždicemi podlahy a zdí</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/mga0_layer2_ontop.png" alt="Pokládání objektů na Vrstvě 2 (houby, keře, teleporty, SPAWN, M-ZEĎ) v MiniGameAssembly0">
+            <figcaption>Obr. 8 — Vrstva 2 (Objekty OnTop): pokládání hub, keřů, teleportů a speciálních bloků SPAWN / M-ZEĎ na trávu ('1')</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: ENTITY ===================== -->
+    <section id="entities" data-sec>
+        <h2>3. Vrstva 3: Entity — Hráč (<code>plr_pos</code>) &amp; Potvory (<code>crXX</code>)</h2>
+        <p>
+            Po přepnutí na <strong>Vrstvu 3</strong> (nebo stiskem nástroje <strong>Umístit entitu <kbd>P</kbd></strong>) se v panelu nástrojů
+            otevře <strong>Inspektor a Vkládání entit</strong> a spodní <em>Obsah gfx</em> zobrazí základní typy potvor
+            (<strong>Typ <code>15, 16, 17, 18</code></strong> včetně jejich aktuální rychlosti).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/mga0_panel_entities.png" alt="Inspektor a Vkládání entit na Vrstvě 3 v MiniGameAssembly0">
+            <figcaption>Obr. 9 — Vrstva 3 (Inspektor a Vkládání entit): výběr Hráč / Entita, směr hráče, přesné souřadnice X/Y, rychlost a tlačítko pro smazání</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Prvek v Inspektoru</th><th>Jak přesně funguje</th></tr>
+            <tr>
+                <td><strong>Typ entity (<code>Hráč</code> / <code>Entita</code>)</strong></td>
+                <td>
+                    Určuje, s čím pracujete v nástroji <strong><kbd>P</kbd></strong>:
+                    <ul>
+                        <li><strong><code>Hráč (plr_pos)</code>:</strong> Kliknutím nebo tažením na trávu <code>'1'</code> přesouváte startovní pozici hráče (Pacmana). Tlačítko <em>Smazat</em> je u hráče zamčené.</li>
+                        <li><strong><code>Entita (crXX)</code>:</strong> Kliknutím na existující potvoru ji vyberete (a tažením přesunete); kliknutím na volnou trávu <code>'1'</code> <strong>vložíte novou potvoru</strong> vybraného typu z Content Browseru.</li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Směr hráče (<code>plr_dir</code>)</strong></td>
+                <td><em>(Aktivní jen u Hráče)</em> Výchozí směr natočení hráče při startu úrovně: <strong><code>0 - Doprava</code></strong>, <strong><code>1 - Dolů</code></strong>, <strong><code>2 - Doleva</code></strong>, <strong><code>3 - Nahoru</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Entita</strong></td>
+                <td>Rozbalovací seznam všech potvor v aktuální úrovni (<code>Potvora #0 (Typ 15) [X, Y]</code>) — výběrem se entita okamžitě zvýrazní na mapě.</td>
+            </tr>
+            <tr>
+                <td><strong>Pozice X / Pozice Y (<code>0–4000 px</code>)</strong></td>
+                <td>Přesné pixelové souřadnice hráče nebo vybrané potvory (při zapnutém <em>Snap</em> <kbd>Ctrl+Shift+G</kbd> klikání na plátno automaticky centruje na střed buňky).</td>
+            </tr>
+            <tr>
+                <td><strong>Rychlost (<code>creat_speed</code>)</strong></td>
+                <td>Nastavuje globální rychlost pohybu pro <strong>všechny entity daného typu</strong> (u Hráče mění rychlost <code>plrcrType</code>, u potvory rychlost jejího <code>type</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat vybranou entitu</strong></td>
+                <td>Odstraní vybranou potvoru z úrovně (totéž jako klávesa <kbd>Del</kbd> nebo kliknutí <strong>Gumou <kbd>E</kbd></strong> na potvoru).</td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/mga0_layer3_entities.png" alt="Umisťování a výběr hráče a potvor na mapě na Vrstvě 3 v MiniGameAssembly0">
+            <figcaption>Obr. 10 — Vrstva 3 na plátně: vybraná entita na trávě a spodní Content Browser přepnutý na paletu typů potvor (Typ 15–18)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 4: VAZBY TELEPORTŮ ===================== -->
+    <section id="teleports" data-sec>
+        <h2>4. Vrstva 4: Vazby Teleportů (<code>ontop_data2</code>)</h2>
+        <p>
+            Každý <strong>Teleport (znak <code>'3'</code> z Vrstvy 2)</strong> má v úrovni svůj pořadový index <code>T0, T1, T2…</code>
+            (počítáno po řádcích zleva doprava) a potřebuje nastavenou <strong>cílovou buňku <code>[X, Y]</code></strong>, kam hráče přenese.
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Automatická ochrana vazeb při přidání nebo smazání teleportu!</div>
+            Pokud na Vrstvě 2 přidáte nový teleport (<code>'3'</code>) nebo nějaký smažete, editor <strong>
+                automaticky přemapuje všechny
+                existující vazby podle souřadnic <code>(x, y)</code>
+            </strong> — žádný stávající teleport tak nikdy nepřijde o svůj cíl ani se mu nepřehodí indexy!
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/mga0_panel_teleports.png" alt="Panel Navigace / Vazby Teleportů na Vrstvě 4 v MiniGameAssembly0">
+            <figcaption>Obr. 11 — Vrstva 4 (Vazby Teleportů): výběr aktivního teleportu T#, seznam všech vazeb, cílové souřadnice X/Y (buňky) a tlačítka Přidat / Smazat vazbu</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>Rychlé propojení myší (<kbd>L</kbd>):</strong> Zapněte nástroj <strong>Propojit teleporty (<kbd>L</kbd>)</strong>. <strong>1. klik</strong> na ikonu teleportu na mapě jej vybere (např. <code>T0</code>); <strong>2. klik</strong> na libovolnou buňku trávy <code>'1'</code> okamžitě nastaví jeho cíl a vykreslí propojovací čáru!</li>
+            <li><strong>Ruční nastavení v panelu:</strong> Vyberte teleport v seznamu <strong>Aktivní Teleport</strong> (nebo v seznamu vazeb), zadejte cílové souřadnice <strong>Pozice X (<code>0–99</code>)</strong> a <strong>Pozice Y (<code>0–79</code>)</strong> a klikněte na <strong>Přidat vazbu</strong>.</li>
+            <li><strong>Smazání vazby:</strong> Tlačítkem <strong>Smazat vazbu</strong> nebo kliknutím <strong>Gumou (<kbd>E</kbd>)</strong> na teleport na Vrstvě 4.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/mga0_layer4_teleports.png" alt="Vizuální vazby teleportů na mapě v MiniGameAssembly0 na Vrstvě 4">
+            <figcaption>Obr. 12 — Vrstva 4 na plátně: vykreslené propojovací linie od vybraného teleportu T# k jeho cílové buňce na trávě</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SEKCE [GENERAL] & CONTENT BROWSER ===================== -->
+    <section id="general-props" data-sec>
+        <h2>5. Sekce „Soubory a vlastnosti entit“ (<code>[general]</code>)</h2>
+        <p>
+            Ve spodní části pravého panelu <strong>Nástroje</strong> leží vnořený Property Grid <strong><code>Sekce [general] (INI parametry)</code></strong>
+            pro globální časování a start celé minihry:
+        </p>
+        <table>
+            <tr><th style="width:28%;">Klíč v <code>[general]</code></th><th>Význam</th></tr>
+            <tr><td><strong><code>numlevels</code></strong></td><td>Celkový počet úrovní v souboru (pouze pro čtení — aktualizuje se automaticky při přidání/smazání levelu).</td></tr>
+            <tr><td><strong><code>startlevel</code></strong></td><td>Číslo úrovně, kterou minihra po spuštění začíná (výchozí <code>1</code>).</td></tr>
+            <tr><td><strong><code>creatchgtime (ms)</code></strong></td><td>Časový interval změny chování / směru potvor v milisekundách.</td></tr>
+            <tr><td><strong><code>creataddtime (ms)</code></strong></td><td>Časový interval v milisekundách, po kterém hra přidává další potvory (do limitu <code>maxcreats</code>).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav MGA0 a vrátit se do ROM Editoru (<code>blud.rom</code>)</td></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>G</kbd> / <kbd>M</kbd> / <kbd>I</kbd></td><td>Výběr / Štětec / Guma / Plechovka / Obdélník / Kapátko</td></tr>
+            <tr><td><kbd>P</kbd> / <kbd>L</kbd></td><td>Umístit entitu (Vrstva 3) / Propojit teleporty (Vrstva 4)</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Vycentrovat kameru přímo na hráče (Pacmana)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat vybranou potvoru (Vrstva 3) nebo vybranou buňku (Vrstva 1/2)</td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit mřížku / Přichytávat entity na střed buněk mřížky</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny úpravy mapy, úrovní, entit, teleportů i medailí</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr buňky, entity nebo teleportu</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) <code>PacmanEncoder</code> zapíše kompletní upravený konfigurační INI soubor minihry
+            do <code>Edit/Edited/...</code> i do databáze projektu (tabulka <code>IniModifications</code>). Pokud jste změnili
+            hodnoty <strong>Medaile po</strong>, editor zároveň bezpečně aktualizuje klíč <code>medalsafter</code> v sekci
+            <code>[pacman]</code> souboru <code>Edit/Edited/cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě načte vaše upravená nebo zcela nová bludiště Pacman / Houbař —
+            včetně nových úrovní, rozvržení hub, keřů a teleportů, rychlosti hráče a potvor, vlastní hudby na pozadí i upravených limitů
+            pro zisk bronzové, stříbrné a zlaté medaile.
+        </p>
+    </section>
+
+</body>
+</html>

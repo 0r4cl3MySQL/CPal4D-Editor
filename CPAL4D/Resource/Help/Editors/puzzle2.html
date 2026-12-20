@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Puzzle 2 (puzzle2/puzzle2.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Puzzle 2 (Puzzle) — Editor tvarovaných dílků (<code>puzzle2/puzzle2.rom</code> → <code>cdromek.ini</code> + <code>.spr</code>)</h1>
+        <p>Specializovaný vizuální editor moderní skládací minihry <strong>Puzzle 2</strong> (<code>puzzle2/puzzle2.rom</code> → sekce <code>[puzzle_2]</code> v <code>cdromek.ini</code> + <code>.spr</code> soubory jednotlivých obrázků) — práce se skutečně tvarovanými dílky puzzle, pixelově přesný výběr podle alfa kanálu s azurovým obrysem, přidávání dílků z Content Browseru s živým duch-náhledem, magnetické přichytávání hran a duální ukládání (INI + SPR)</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v puzzle2/puzzle2.rom (od CDR-26 výše)</span>
+            <span class="badge green">Výběr (V), Přidat dílek (A), Posun (O) &amp; Debug (D)</span>
+            <span class="badge amber">Max. 3 úrovně &amp; Magnetický snap hran (10 px)</span>
+            <span class="badge purple">Od CDR-26 převzalo název „Puzzle“ (staré → Skládačka)</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, „Puzzle 2 vs. Skládačka“ &amp; Duální data</a>
+        <a href="#how-to-enter">Jak editor spustit (z puzzle2/puzzle2.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovní (max. 3)</a>
+        <a href="#pieces-editor">Dílky, Content Browser, Posun &amp; Automatické přečíslování</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Duální ukládání (INI + SPR), Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & DUÁLNÍ DATA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Puzzle 2 &amp; Jak se liší od starého Puzzle (Skládačky)</h2>
+        <p>
+            <strong>Puzzle 2</strong> je vylepšená generace skládací minihry, která se objevuje <strong>od CDR-26 výše</strong>.
+            Na rozdíl od staršího obdélníkového <a href="puzzle.html">Puzzle / Skládačky</a> používá skutečně
+            <strong>tvarované dílky puzzle</strong> s průhledným alfa kanálem, uložené jako samostatné sprity v podúrovních
+            (např. <code>puzzle2\19\19.spr</code> + <code>19.gfx</code>).
+        </p>
+
+        <div class="callout file">
+            <div class="callout-title">Historie názvu: Od CDR-26 „Puzzle“, stará verze přejmenována na „Skládačka“!</div>
+            Od vydání <strong>CDR-26</strong> převzala tato minihra ve hře název <strong>Puzzle</strong>, zatímco původní
+            obdélníková verze (<code>puzzle/puzzle.rom</code>) byla ve hře přejmenována na <strong>Skládačka</strong>.
+            V datech hry se nová verze vždy nachází ve složce <strong><code>puzzle2/puzzle2.rom</code></strong> a v
+            <code>cdromek.ini</code> pod sekcí <code>[puzzle_2]</code> (nebo <code>[puzzle2]</code>).
+        </div>
+
+        <div class="callout warn">
+            <div class="callout-title">Důležité: Vždy otevírejte hlavní <code>puzzle2/puzzle2.rom</code>!</div>
+            Podsložky uvnitř <code>puzzle2\</code> (např. <code>puzzle2\19\19.rom</code>) jsou pouze datové podúrovně.
+            Pro editaci celé minihry, přepínání mezi obrázky i ukládání do <code>cdromek.ini</code> vždy otevírejte
+            hlavní soubor <strong><code>puzzle2/puzzle2.rom</code></strong>.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/puzzle2_main.png" alt="Hlavní okno editoru Puzzle 2 se složenými tvarovanými dílky, azurovým obrysem vybraného dílku, pravítky, Content Browserem a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Puzzle 2: tvarované dílky na plátně (vybraný dílek má 2px azurový obrys a červený pivot), pravítka, Content Browser dole a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>puzzle2/puzzle2.rom</code>)</h2>
+        <p>
+            Puzzle 2 se spouští z hlavní scény <strong><code>puzzle2/puzzle2.rom</code></strong>:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>puzzle2/puzzle2.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>puzzle2</code></strong>, otevřete <strong><code>puzzle2.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu <code>puzzle_2 (Puzzle - Puzzle 2)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Puzzle 2 Editoru:</strong> Horní lišta se přepne na <strong>Puzzle 2 Toolbar</strong>, spodní <strong>Content Browser</strong> se naplní všemi snímky dílků z aktivního <code>.gfx</code> a pravý panel načte seznam dílků i parametry obrazovky. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/puzzle2_rom_select.png" alt="Otevřený soubor puzzle2/puzzle2.rom v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete hlavní puzzle2/puzzle2.rom a zkontrolujte variantu Puzzle 2</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/puzzle2_rom_enter.png" alt="Otevřený soubor puzzle2/puzzle2.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Puzzle 2 Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Puzzle 2</h2>
+
+        <figure class="figure">
+            <img src="../Img/puzzle2_toolbar.png" alt="Nástrojová lišta Puzzle 2 se všemi 10 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Puzzle 2: Ukončit, Výběr (V), Přidat dílek (A), Posun dílku (O), Debug (D), Pravítka, Mřížka, Snap, Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Puzzle 2 a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>puzzle2.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr dílku</strong></td><td><kbd>V</kbd></td><td>Pixelově přesný výběr dílku kliknutím (podle alfa kanálu) bez rizika nechtěného posunutí. Vybraný dílek dostane <strong>2px azurový obrys</strong> a červený pivot.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat dílek</strong></td><td><kbd>A</kbd></td><td>Zobrazí živý <strong>duch-náhled</strong> snímku vybraného ve spodním <em>Content Browseru</em> a kliknutím jej vloží na plátno (s magnetickým přichycením k sousedním dílkům). Pravý klik režim ukončí.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/offset.svg" alt=""></td><td><strong>Posun dílku (Offset)</strong></td><td><kbd>O</kbd></td><td>Umožňuje uchopit libovolný dílek a přetáhnout jej na novou pozici s <strong>magnetickým přichytáváním hran (10 px)</strong> k ostatním dílkům i počátku <code>0,0</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/tooltip.svg" alt=""></td><td><strong>Debug popisky</strong></td><td><kbd>D</kbd></td><td>Zapne / vypne moderní plovoucí štítky (<code>#ID  X,Y</code>) vykreslené vždy navrchu nad všemi dílky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/rulers.svg" alt=""></td><td><strong>Zobrazit pravítka</strong></td><td><kbd>Ctrl+R</kbd></td><td>Zapne / vypne horní a levé pixelové pravítko s živým ukazatelem polohy kurzoru.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td>Zapne / vypne pomocnou mřížku <code>25 × 25 px</code> přes plochu skládačky.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td>Zarovnává vkládání i posun dílků na násobky <strong><code>25 px</code></strong> (doplňuje 10px magnetický snap hran).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> i aktivního <code>.spr</code> souboru z databáze a <code>Edit/Edited/</code>, vyčistí historii a načte originály.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Přečísluje ID dílků, zapíše <code>[puzzle_2]</code> a sub-sekce do <code>cdromek.ini</code> a při úpravě dílků současně uloží aktivní <code>.spr</code> soubor.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNÍ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Úrovně &amp; Limit 3)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam skládaček v klíči <code>screens=</code>
+            (<strong>maximálně 3 úrovně</strong> — při 3 úrovních editor další přidání či duplikaci nepovolí; poslední úroveň
+            smazat nelze). Přepnutí úrovně okamžitě přenačte plátno i spodní <strong>Content Browser</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/puzzle2_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Puzzle 2 s výběrem úrovně a tlačítky Přidat/Duplikovat/Smazat">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr aktivního levelu (screens=) a Přidat / Duplikovat / Smazat úroveň (max. 3)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== DÍLKY, CONTENT BROWSER & POSUN ===================== -->
+    <section id="pieces-editor" data-sec>
+        <h2>2. Panel nástrojů: Seznam dílků, Content Browser &amp; Parametry obrazovky</h2>
+        <ul>
+            <li><strong>Seznam dílků (<code>LstB_Pieces</code>):</strong> Zobrazuje všechny sprity načtené z aktivního <code>.spr</code> ve formátu <code>Dílek #N [ID:X | Fr:Y | X:..., Y:...]</code>. Kliknutím dílek vyberete na plátně; klávesou <kbd>Del</kbd> jej smažete.</li>
+            <li><strong>Spodní Content Browser (<code>.gfx</code> snímky):</strong> Obsahuje všechny snímky z aktivního <code>.gfx</code> souboru (včetně jejich rozměrů <code>Š×V</code>). Kliknutím na snímek jej připravíte pro nástroj <strong>Přidat dílek (<kbd>A</kbd>)</strong>.</li>
+            <li><strong>Cesta k obrázku (<code>screen</code>):</strong> Cesta k podúrovni bez přípony (např. <code>puzzle2\19\19</code>) — změna okamžitě načte odpovídající <code>.spr</code> a <code>.gfx</code> soubory.</li>
+            <li><strong>ID prvního dílku (<code>gfx_first</code>) &amp; Počet dílků (<code>gfx_num</code>):</strong> Engine rezervuje <code>sprId = 1</code> pro pozadí (<code>puzzle2.gfx</code>), proto dílky začínají od <code>gfx_first ≥ 2</code>. Při přidání, smazání i uložení editor <strong>automaticky přečísluje ID dílků</strong> (<code>ReindexPieceIds</code>) a aktualizuje <code>gfx_num</code>.</li>
+            <li><strong>Video soubor (<code>video</code>):</strong> Cesta k odměnové animaci po složení skládačky.</li>
+            <li><strong>Posun dílku X / Y (<code>-9999..9999</code>):</strong> Přesné doladění souřadnic vybraného dílku po pixelech.</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Přehledová editace klíčů <code>screen</code>, <code>gfx_first</code>, <code>gfx_num</code> a <code>video</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/puzzle2_panel_pieces.png" alt="Sekce Panel nástrojů v pravém panelu Puzzle 2 se seznamem dílků, Cestou k obrázku, ID/Počtem dílků, Videem, Posunem X/Y a Property Gridem">
+            <figcaption>Obr. 6 — Panel nástrojů: seznam dílků, parametry obrazovky (screen, gfx_first, gfx_num, video), Posun dílku X/Y a spodní Property Grid</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>A</kbd> / <kbd>O</kbd></td><td>Výběr dílku / Přidat dílek z Content Browseru / Posun dílku tažením</td></tr>
+            <tr><td><kbd>D</kbd></td><td>Zobrazit / skrýt plovoucí Debug popisky (<code>#ID  X,Y</code>)</td></tr>
+            <tr><td><kbd>Del</kbd></td><td>Smazat aktuálně vybraný dílek (s automatickým přečíslováním ID)</td></tr>
+            <tr><td><kbd>Ctrl+R</kbd> / <kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td>Zobrazit pravítka / Zobrazit mřížku <code>25 px</code> / Přichytávat k mřížce <code>25 px</code></td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>V režimu <em>Přidat dílek</em> přepne zpět na <em>Výběr</em>; jinak zruší výběr dílku</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro dílky, posuny i parametry úrovní</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>cdromek.ini</code> + <code>.spr</code> / Obnovit původní soubory (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DUÁLNÍ UKLÁDÁNÍ & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Duální ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) provede editor nejprve automatické přečíslování dílků (<code>ReindexPieceIds</code>)
+            a následně uloží <strong>dva soubory současně</strong>:
+        </p>
+        <ol>
+            <li><strong>Master INI (<code>Edit/Edited/cdromek.ini</code>):</strong> <code>Puzzle2Encoder</code> zapíše hlavní sekci <code>[puzzle_2]</code> (<code>screens=</code>) i všechny sub-sekce obrazovek (<code>screen</code>, <code>gfx_first</code>, <code>gfx_num</code>, <code>video</code>).</li>
+            <li><strong>Aktivní <code>.spr</code> soubor (<code>Edit/Edited/Exported-cdromek.res/puzzle2/…/*.spr</code>):</strong> Pokud jste přidali, smazali nebo posunuli jakýkoliv dílek, <code>SprEncoder</code> přepíše binární <code>.spr</code> soubor a zaznamená úpravu do databáze.</li>
+        </ol>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě načte vaše nové rozložení tvarovaných dílků,
+            upravené úrovně i odměnová videa v minihře <strong>Puzzle (Puzzle 2)</strong>.
+        </p>
+    </section>
+
+</body>
+</html>

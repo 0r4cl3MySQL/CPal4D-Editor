@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Angličtina (english/*.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Angličtina — Editor výuky a zkoušení (<code>english/*.rom</code> → <code>cdromek.ini</code> + <code>texts.txf</code>)</h1>
+        <p>Univerzální editor výukových modulů <strong>Angličtiny</strong> (složka <code>english/</code> → sekce výuky a zkoušení v <code>cdromek.ini</code> + živá editace slovíček v <code>texts.txf</code>) — podpora všech 4 typů zkoušení (<code>exam_typ=1..4</code>), přímé klikání na kolizní zóny CBX na plátně, správa vazeb CBX / ANS / DS / Ikona, UI kolizí i medailí</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v english/*.rom (CDR 14–22 &amp; sudé 24–42 RO)</span>
+            <span class="badge amber">2 oddělené režimy: Výuka &amp; Zkoušení (2 INI sekce!)</span>
+            <span class="badge green">4 typy zkoušení (exam_typ 1–4) &amp; Klik na CBX</span>
+            <span class="badge purple">Duální ukládání: cdromek.ini + texts.txf</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je, Různá témata &amp; 4 typy zkoušení</a>
+        <a href="#learn-vs-exam">DŮLEŽITÉ: Výuka vs. Zkoušení (2 sekce v INI!)</a>
+        <a href="#how-to-enter">Jak editor spustit (ze složky english/)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně (Typ hry &amp; Medaile)</a>
+        <a href="#items-editor">Slovíčka, Texty v TXF &amp; Vazby (CBX / ANS / DS / Ikona)</a>
+        <a href="#properties-grid">Soubory a vlastnosti (UI kolize &amp; Extra parametry)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Duální ukládání (INI + TXF) &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & 4 TYPY ZKOUŠENÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je Angličtina &amp; Proč je v každém vydání jiná</h2>
+        <p>
+            <strong>Angličtina (<code>english</code>)</strong> se vyskytuje ve <strong>všech vydáních od 14 do 22</strong>
+            (<code>14, 15, 16, 17, 18, 19, 20, 21, 22</code>) a dále ve <strong>všech sudých vydáních až do rumunské 42</strong>
+            (<code>24, 26, 28, 30, 32, 34, 36, 38, 40 a 42 RO</code>). Na rozdíl od ostatních miniher nemá jeden pevný
+            <code>.rom</code> soubor — v každém CD-Romku obsahuje složka <strong><code>english/</code></strong> jiné téma a
+            jiné lekce (např. CDR-22 má <code>months</code> — Měsíce a <code>verbs2</code> — Slovíčka 2).
+        </p>
+        <p>
+            Všechny lekce ale sdílejí stejnou architekturu v <code>cdromek.ini</code>: skládají se z režimu <strong>Výuka</strong>
+            (hráč kliká na objekty na scéně a učí se slovíčka) a režimu <strong>Zkoušení</strong>, který má podle parametru
+            <strong><code>exam_typ</code></strong> 4 různé herní podoby:
+        </p>
+
+        <table>
+            <tr><th style="width:16%;"><code>exam_typ</code></th><th style="width:24%;">Typ zkoušení</th><th>Jak funguje a jaké INI klíče používá</th></tr>
+            <tr><td><strong><code>1</code></strong></td><td><strong>Hledání na obrázku</strong></td><td>Hra řekne/zobrazí slovíčko a hráč kliká na správnou kolizi na scéně (<code>e_textids</code>, <code>e_cbxids</code>, <code>e_anstextids_ok</code>, <code>e_anstextids_bad</code>, <code>e_globans</code>).</td></tr>
+            <tr><td><strong><code>2</code></strong></td><td><strong>Umisťování / Ikony</strong></td><td>Hráč přiřazuje/přetahuje obrázkové ikony na cílové zóny (<code>e_icongfxdata</code>, <code>e_iconframes</code>, <code>e_dsids</code>, <code>e_cbxids</code>, <code>e_textids</code>, <code>e_ansids</code>, <code>e_goodtextid</code>, <code>e_badtextid</code>).</td></tr>
+            <tr><td><strong><code>3</code></strong></td><td><strong>Speciální / Kapky</strong></td><td>Speciální grafická varianta zkoušení řízená přes <code>gfxdata</code>.</td></tr>
+            <tr><td><strong><code>4</code></strong></td><td><strong>Psaní slovíček</strong></td><td>Hráč píše anglická slovíčka na klávesnici (<code>words</code>, <code>icons</code>, <code>word_ok</code>, <code>word_bad</code>, <code>globans</code>).</td></tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/english_main.png" alt="Hlavní okno English Editoru se scénou, zvýrazněnou CBX kolizí, horní 6tlačítkovou lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — English Editor: scéna lekce se zvýrazněnou CBX kolizí vybraného slovíčka, horní 6tlačítková lišta a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VÝUKA VS. ZKOUŠENÍ ===================== -->
+    <section id="learn-vs-exam" data-sec>
+        <h2>DŮLEŽITÉ: Výuka vs. Zkoušení — vždy upravujte OBA režimy!</h2>
+
+        <div class="callout warn">
+            <div class="callout-title">POZOR: Výuka a Zkoušení se ukládají do DVOU oddělených sekcí v <code>cdromek.ini</code>!</div>
+            V <code>cdromek.ini</code> má každá lekce Angličtiny vlastní sekci pro <strong>Výuku</strong> (např.
+            <code>[months]</code> s odkazem <code>exam=months_exam</code>) a samostatnou sekci pro <strong>Zkoušení</strong>
+            (např. <code>[months_exam]</code>). Obě sekce mají <strong>vlastní seznam položek</strong>!
+            <ul>
+                <li>Pokud přidáte, smažete nebo přečíslujete položku (nebo změníte její <code>CBX</code> / <code>ANS</code> vazbu) jen v režimu <strong>Výuka</strong>, v režimu <strong>Zkoušení</strong> zůstane původní verze (a naopak).</li>
+                <li><strong>Správný postup:</strong> Po úpravě v režimu <strong>Výuka</strong> přepněte roletku <strong>Typ hry</strong> na <strong>Zkoušení</strong> a proveďte odpovídající úpravu i tam! <em>(Pokud obě sekce sdílejí stejné TXF ID, přepsání samotného textu se projeví všude, ale přidání/odebrání položek a vazeb je vždy oddělené.)</em></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>english/</code>)</h2>
+        <ol>
+            <li><strong>Krok 1 — Otevření lekce v <code>english/*.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>english</code></strong>, otevřete konkrétní <code>.rom</code> soubor lekce (např. <code>months.rom</code>, <code>verbs2.rom</code>…) a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte načtenou variantu Angličtiny.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do English Editoru:</strong> Horní lišta se přepne na <strong>English Toolbar</strong> a pravý panel načte přepínač <em>Výuka / Zkoušení</em>, seznam slovíček, textová pole i všechny vazby. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/english_rom_select.png" alt="Otevřený soubor lekce ve složce english/ v ROM Editoru mimo režim úprav">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete libovolnou lekci ve složce english/ (název se liší podle vydání)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/english_rom_enter.png" alt="Otevřený soubor lekce ve složce english/ v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete do English Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Angličtina</h2>
+
+        <figure class="figure">
+            <img src="../Img/english_toolbar.png" alt="Nástrojová lišta Angličtina se 6 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Angličtina: Ukončit, Výběr (V), Přidat položku (A), Odebrat položku (Del), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Angličtiny a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr kolize (CBX)</strong></td><td><kbd>V</kbd></td><td>Kliknutím na libovolný kolizní polygon (CBX) na plátně okamžitě vybere odpovídající slovíčko v aktivním režimu (Výuka / Zkoušení) a zvýrazní jej.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat položku</strong></td><td><kbd>A</kbd></td><td>Přidá nové slovíčko/otázku na konec aktivního režimu a automaticky mu vygeneruje první volné TXF ID v <code>texts.txf</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/delete.svg" alt=""></td><td><strong>Odebrat položku</strong></td><td><kbd>Del</kbd></td><td>Odstraní vybranou položku ze seznamu aktivního režimu (Výuka nebo Zkoušení).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code>, zahodí neuložené TXF texty, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše sekce Výuky i Zkoušení do <code>cdromek.ini</code> a současně uloží všechna upravená/nová slovíčka do <code>texts.txf</code>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Typ hry &amp; Medaile)</h2>
+        <p>
+            Horní část panelu <strong>Nástroje</strong> zobrazuje aktivní Master INI soubor, přepínač
+            <strong>Typ hry</strong> (<strong>Výuka</strong> ↔ <strong>Zkoušení</strong>) a nastavení prahů
+            <strong>Medaile po</strong> (<code>medalsafter=B,S,G</code> — maximální počet chyb při zkoušení).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/english_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Angličtina s přepínačem Typ hry (Výuka / Zkoušení) a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: přepínání mezi režimy Výuka a Zkoušení a nastavení medailí (medalsafter)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SLOVÍČKA, TEXTY & VAZBY ===================== -->
+    <section id="items-editor" data-sec>
+        <h2>2. Panel nástrojů: Slovíčka, Texty v <code>texts.txf</code> &amp; Vazby</h2>
+        <p>
+            Prostřední panel se automaticky přizpůsobuje podle toho, zda upravujete <strong>Výuku</strong> nebo
+            <strong>Zkoušení</strong>:
+        </p>
+
+        <table>
+            <tr><th style="width:28%;">Ovládací prvek</th><th style="width:18%;">Režim</th><th>Funkce a vliv na soubory</th></tr>
+            <tr>
+                <td><strong>Seznam položek (<code>LstB_Items</code>)</strong></td>
+                <td>Oba</td>
+                <td>Zobrazuje všechna slovíčka/otázky včetně jejich vazeb (<code>CBX</code>, <code>ANS</code>, případně <code>DS</code> a <code>Fr</code>). Kliknutím zvýrazní příslušnou kolizi CBX na plátně.</td>
+            </tr>
+            <tr>
+                <td><strong>Text Anglicky &amp; ID</strong></td>
+                <td>Oba</td>
+                <td>Přímá editace anglického textu v <code>texts.txf</code> (potvrďte <kbd>Enter</kbd>) a jeho TXF ID (<code>etextids</code> ve Výuce, <code>e_textids</code> / <code>words</code> ve Zkoušení).</td>
+            </tr>
+            <tr>
+                <td><strong>Text Česky &amp; ID</strong></td>
+                <td>Pouze <strong>Výuka</strong></td>
+                <td>Přímá editace českého překladu (<code>ctextids</code>) v <code>texts.txf</code> (<code>-1</code> = bez českého textu).</td>
+            </tr>
+            <tr>
+                <td><strong>Vazby kolize (<code>CBX</code>)</strong></td>
+                <td>Oba</td>
+                <td>ID klikacího polygonu ze souboru <code>.cbx</code> (<code>cbxids</code> / <code>e_cbxids</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Vazba ANS (<code>ANS</code>)</strong></td>
+                <td>Oba</td>
+                <td>ID kanálu odpovědí/zvuku ze souboru <code>.ans</code> (<code>eansids</code> / <code>e_ansids</code>), který vysloví dané slovíčko.</td>
+            </tr>
+            <tr>
+                <td><strong>Vazba DS (<code>DS</code>)</strong></td>
+                <td>Pouze <strong>Zkoušení</strong></td>
+                <td>ID cílového slotu / objektu (<code>e_dsids</code>, používá se u <code>exam_typ=2</code>; jinak <code>-1</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Vazba Ikona (<code>Fr</code>)</strong></td>
+                <td>Pouze <strong>Zkoušení</strong></td>
+                <td>Index snímku ikony z <code>e_icongfxdata</code> (<code>e_iconframes</code>, používá se u <code>exam_typ=2</code>; jinak <code>-1</code>).</td>
+            </tr>
+        </table>
+
+        <figure class="figure">
+            <img src="../Img/english_panel_items.png" alt="Sekce Panel nástrojů v pravém panelu Angličtina se seznamem slovíček, texty Anglicky/Česky, TXF ID a vazbami CBX/ANS/DS/Ikona">
+            <figcaption>Obr. 6 — Panel nástrojů: seznam slovíček, Přidat/Odebrat, editace Text Anglicky / Text Česky (+ TXF ID) a vazby CBX / ANS / DS / Ikona</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== SOUBORY A VLASTNOSTI ===================== -->
+    <section id="properties-grid" data-sec>
+        <h2>3. Sekce „Soubory a vlastnosti“ (UI kolize &amp; Extra parametry)</h2>
+        <p>
+            Spodní <strong>Property Grid</strong> umožňuje upravit globální systémové vazby celé lekce (beze ztráty
+            jakýchkoliv nestandardních parametrů specifických pro dané vydání):
+        </p>
+        <ul>
+            <li><strong>UI kolize:</strong> <code>exitcbx</code> (konec), <code>examcbx</code> (přepnutí do zkoušení), <code>titlescbx</code> (titulky), <code>learncbx</code> (návrat do výuky).</li>
+            <li><strong>Globální zvuky &amp; zpětná vazba:</strong> <code>globans</code>, <code>e_globans</code>, <code>goodTextId</code> (pochvala) a <code>badTextId</code> (chyba).</li>
+            <li><strong>Grafika zkoušení:</strong> <code>GFX ikony / objekty</code> (<code>e_icongfxdata</code> / <code>icons</code> / <code>gfxdata</code>).</li>
+            <li><strong>Extra parametry (Výuka / Zkoušení):</strong> Veškeré další klíče z obou INI sekcí pro bezztrátový zápis.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/english_panel_props.png" alt="Spodní Property Grid Soubory a vlastnosti v English Editoru s UI kolizemi a Extra parametry">
+            <figcaption>Obr. 7 — Soubory a vlastnosti: UI kolize (exitcbx, examcbx, learncbx…), goodTextId/badTextId, GFX ikony a Extra parametry</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>A</kbd> / <kbd>Del</kbd></td><td>Výběr (klik na CBX kolizi) / Přidat položku / Odebrat vybranou položku</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr položky</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro Výuku, Zkoušení, TXF texty, vazby i medaile</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>cdromek.ini</code> + <code>texts.txf</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== DUÁLNÍ UKLÁDÁNÍ & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Duální ukládání (<kbd>Ctrl+S</kbd>) &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše editor <strong>dva soubory současně</strong>:
+        </p>
+        <ol>
+            <li><strong>Master INI (<code>Edit/Edited/cdromek.ini</code>):</strong> <code>EnglishEncoder</code> bezztrátově přepíše jak sekci <strong>Výuky</strong>, tak i spárovanou sekci <strong>Zkoušení</strong> (včetně všech extra parametrů pro všechny 4 typy zkoušení).</li>
+            <li><strong>Texty (<code>Edit/Edited/texts.txf</code>):</strong> <code>TxfEncoder</code> uloží všechna upravená či nově přidaná anglická i česká slovíčka přímo do <code>texts.txf</code> i projektové databáze.</li>
+        </ol>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě používá vaše upravená slovíčka, vazby na
+            kolize/dabing i prahy pro získání medailí v obou režimech <strong>Angličtiny</strong>.
+        </p>
+    </section>
+
+</body>
+</html>

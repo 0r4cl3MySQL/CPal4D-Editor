@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - DSK Editor (Desktop UI &amp; Zóny inventáře)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .box-sample {
+            display: inline-block;
+            width: 16px;
+            height: 12px;
+            border-radius: 2px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>DSK Editor (Desktop UI &amp; Zóny inventáře — <code>.dsk</code>)</h1>
+        <p>Vizuální editor rozvržení jádra herního rozhraní (<code>640 × 480 px</code>) — 5 pevných zón inventáře, Volná transformace (Free Transform), mřížka s přichytáváním a bezpečnostní ochrana při editaci</p>
+        <div class="badge-row">
+            <span class="badge blue">5 UI Zón (640 × 480)</span>
+            <span class="badge green">Free Transform (8 úchytů)</span>
+            <span class="badge amber">Citlivý zásah do jádra UI</span>
+            <span class="badge purple">Záložka Nástroje + Vlastnosti</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; 5 Zón plátna</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#editing">Úprava zón, Free Transform &amp; Varování</a>
+        <a href="#tools-properties">Záložka Nástroje &amp; Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.dsk)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & 5 ZÓN PLÁTNA ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.dsk</code> &amp; Jak funguje plátno</h2>
+        <p>
+            Soubor <code>.dsk</code> (<em>Desktop</em>) definuje <strong>základní logické zóny herního rozhraní a inventáře</strong>
+            na virtuální obrazovce o rozlišení <strong><code>640 × 480 px</code></strong>. Určuje, kde se na obrazovce detekuje
+            najetí myší pro vysunutí horní lišty inventáře, kde se samotný inventář zobrazuje, kde fungují šipky pro posun předmětů
+            doleva/doprava a jaká zóna je aktivní při držení sebraného předmětu.
+        </p>
+        <p>
+            Mimo režim úprav slouží plátno jako bezpečný prohlížeč všech 5 překryvných zón (s možností zapnout si v panelu
+            <strong>Vlastnosti</strong> <em>Bílé testovací pozadí</em> pro lepší kontrast).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/dsk_main.png" alt="Hlavní okno DSK Editoru s logickou herní obrazovkou 640x480 a 5 barevnými zónami inventáře">
+            <figcaption>Obr. 1 — DSK Editor: logická herní obrazovka 640 × 480 px s 5 barevně rozlišenými zónami rozhraní a inventáře</figcaption>
+        </figure>
+
+        <div class="ed-head"><strong>Přehled 5 UI zón na plátně</strong><span>Barvy a role ve hře</span></div>
+        <table>
+            <tr><th style="width:32%;">Zóna na plátně</th><th>Funkce ve hře</th></tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(60,180,100,0.35);border:2px solid #3cb464;"></span><strong>0. Lišta inventáře (Zelená)</strong></td>
+                <td>Hlavní oblast horní lišty inventáře (<code>topBar</code>, offset <code>0x00B0</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(100,100,255,0.35);border:2px solid #6464ff;"></span><strong>1. Lišta detekce inventáře (Modrá)</strong></td>
+                <td>Rozšířená detekční zóna (<code>extendedBar</code>, offset <code>0x00C0</code>), která hlídá pohyb kurzoru pro otevření/udržení inventáře.</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(255,150,50,0.35);border:2px solid #ff9632;"></span><strong>2. Levý okraj (Oranžová)</strong></td>
+                <td>Levý klikací hitbox pro posouvání předmětů v inventáři doleva (<code>leftZone</code>, offset <code>0x00E0</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(255,80,80,0.35);border:2px solid #ff5050;"></span><strong>3. Pravý okraj (Červená)</strong></td>
+                <td>Pravý klikací hitbox pro posouvání předmětů v inventáři doprava (<code>rightZone</code>, offset <code>0x00F0</code>).</td>
+            </tr>
+            <tr>
+                <td><span class="box-sample" style="background:rgba(200,50,200,0.35);border:2px solid #c832c8;"></span><strong>4. Lišta při sebrání předmětu (Fialová)</strong></td>
+                <td>Zóna pro interakci s inventářem při držení předmětu (<code>bottomZone</code>, offset <code>0x0184</code>). <strong>Musí zůstat nahoře!</strong></td>
+            </tr>
+        </table>
+
+        <div class="callout warn">
+            <div class="callout-title">KRITICKÁ VÝJIMKA: Zónu č. 4 (Lišta při sebrání předmětu) NEPOSOUVEJTE dolů!</div>
+            Ačkoliv se v binární struktuře historicky nazývá <code>bottomZone</code>, ve hře <strong>
+                musí tato zóna (č. 4 — fialová)
+                zůstat nahoře na své původní pozici
+            </strong>. Pokud ji posunete pryč nebo mimo horní lištu, <strong>
+                nebudete moci ve hře
+                vůbec vstoupit do inventáře
+            </strong> (ani do něj vrátit sebraný předmět)!
+        </div>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta DSK Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/dsk_toolbar.png" alt="Nástrojová lišta DSK Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta DSK Editoru (režim úprav, Volná transformace, mřížka, přichytávání, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav</strong></td><td><kbd>Ctrl+E</kbd></td><td>Po potvrzení bezpečnostního varování odemkne úpravy zón na plátně a přepne pravý panel na záložku <strong>Nástroje</strong>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/free_transform.svg" alt=""></td><td><strong>Volná transformace</strong></td><td><kbd>Ctrl+T</kbd></td><td><em>(Pouze v Edit Módu)</em> Zobrazí 8 transformačních úchytů kolem vybrané zóny pro změnu její velikosti myší.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/grid.svg" alt=""></td><td><strong>Zobrazit mřížku</strong></td><td><kbd>Ctrl+G</kbd></td><td><em>(Pouze v Edit Módu)</em> Zapne / vypne pomocnou mřížku přes celou logickou obrazovku <code>640 × 480 px</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/snap_grid.svg" alt=""></td><td><strong>Přichytávat k mřížce</strong></td><td><kbd>Ctrl+Shift+G</kbd></td><td><em>(Pouze v Edit Módu)</em> Zapne přichytávání k mřížce při posunu myší, šipkami i při změně velikosti.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy z databáze i upravený <code>.dsk</code> ze složky <code>Edit/Edited/</code> a načte původní rozvržení.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše upravené zóny do databáze a zakóduje fyzický <code>.dsk</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.dsk</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ÚPRAVA ZÓN, FREE TRANSFORM & VAROVÁNÍ ===================== -->
+    <section id="editing" data-sec>
+        <h2>Úprava zón, Free Transform &amp; Bezpečnostní varování</h2>
+        <p>
+            Protože úprava <code>.dsk</code> zasahuje přímo do pevných souřadnic jádra herního UI, zobrazí editor při každém
+            vstupu do režimu úprav (<kbd>Ctrl+E</kbd>) <strong>bezpečnostní varování</strong>. Úpravy se odemknou až po jeho potvrzení.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/dsk_warning.png" alt="Bezpečnostní varování při aktivaci režimu úprav v DSK Editoru">
+            <figcaption>Obr. 3 — Bezpečnostní varování před odemknutím DSK Editoru (Ctrl+E): upozornění na citlivost pevných souřadnic herního rozhraní</figcaption>
+        </figure>
+
+        <div class="ed-head green"><strong>Výběr, přesun a Volná transformace (<kbd>Ctrl+T</kbd>)</strong><span>Vše s podporou Undo / Redo</span></div>
+        <ul>
+            <li><strong>Výběr zóny:</strong> Klikněte na zónu přímo na plátně (vybraná zóna dostane <strong>tyrkysový rámeček</strong>), nebo ji vyberte ze seznamu vrstev v záložce <strong>Nástroje</strong> — výběr se obousměrně synchronizuje.</li>
+            <li><strong>Posun myší nebo šipkami:</strong> Vybranou zónu přetáhněte myší, nebo ji jemně dolaďte šipkami (<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> = <code>1 px</code>; se <kbd>Shift</kbd> nebo při zapnutém <em>Snap</em> = krok mřížky; podržení <kbd>Alt</kbd> přichytávání dočasně vypne).</li>
+            <li>
+                <strong>Free Transform (<kbd>Ctrl+T</kbd>):</strong> Zobrazí 8 tyrkysových úchytů po obvodu vybrané zóny:
+                <ul>
+                    <li>Tažením libovolného rohu nebo hrany měníte šířku a výšku zóny (minimální rozměr <code>1 × 1 px</code>).</li>
+                    <li>Podržením <strong><kbd>Shift</kbd></strong> zachováte původní poměr stran (<em>Uniform Scale</em>).</li>
+                    <li>Podržením <strong><kbd>Alt</kbd></strong> škálujete symetricky od středu zóny (a dočasně obejdete přichytávání k mřížce).</li>
+                </ul>
+            </li>
+            <li><strong>Ochrana před rozbitím:</strong> Při vypnutí režimu úprav (<kbd>Ctrl+E</kbd>) se mřížka, přichytávání i Free Transform automaticky vypnou a pravý panel se vrátí na záložku <em>Vlastnosti</em>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/dsk_free_transform.png" alt="Režim Volné transformace (Free Transform) v DSK Editoru s 8 úchyty a zobrazenou mřížkou">
+            <figcaption>Obr. 4 — Režim Volné transformace (Ctrl+T) se zapnutou mřížkou: 8 tyrkysových úchytů kolem vybrané zóny na logické obrazovce 640 × 480 px</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZÁLOŽKA NÁSTROJE & PANEL VLASTNOSTI ===================== -->
+    <section id="tools-properties" data-sec>
+        <h2>Záložka Nástroje &amp; Panel Vlastnosti</h2>
+
+        <div class="ed-head blue"><strong>Záložka Nástroje (P_DskToolsPanel)</strong><span>Správa vrstev &amp; nastavení mřížky</span></div>
+        <p>
+            V pravém panelu <strong>Nástroje</strong> můžete kdykoliv zapínat a vypínat viditelnost jednotlivých zón
+            (aby se vám při úpravě překrývajících se lišt lépe klikalo na konkrétní vrstvu) a nastavovat parametry mřížky.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/dsk_tools.png" alt="Záložka Nástroje v DSK Editoru se seznamem 5 vrstev a nastavením mřížky">
+            <figcaption>Obr. 5 — Záložka Nástroje: seznam 5 zón s zaškrtávátky viditelnosti (včetně varování u zóny 4) a nastavení mřížky (4–50 px)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Sekce / Prvek</th><th>Funkce</th></tr>
+            <tr>
+                <td><strong>Výběr vrstvy</strong></td>
+                <td>
+                    Seznam všech 5 zón (<code>0–4</code>) se zaškrtávátky viditelnosti. Kliknutím na řádek zónu vyberete přímo na plátně;
+                    <strong>pravým kliknutím</strong> (v Edit Módu) otevřete rychlé kontextové menu <strong>Zobrazit vše / Skrýt vše</strong>.
+                    <em>(Šipky v seznamu automaticky posouvají vybranou zónu na plátně místo přepínání řádků.)</em>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Mřížka</strong></td>
+                <td>Zaškrtávátka <strong>Zobrazit mřížku</strong>, <strong>Přichytávat k mřížce</strong> a posuvník <strong>Velikost mřížky (px)</strong> v rozsahu <code>4 – 50 px</code> (výchozí <code>10 px</code>). Aktivní pouze v režimu úprav.</td>
+            </tr>
+        </table>
+
+        <div class="ed-head purple"><strong>Panel Vlastnosti (Property Grid)</strong><span>Testovací pozadí, viditelnost &amp; barvy</span></div>
+        <p>
+            Pravý panel <strong>Vlastnosti</strong> zobrazuje základní informace o souboru, přepínač <strong>Bílé testovací pozadí</strong>
+            (změní černou plochu <code>640 × 480</code> na bílou pro lepší čitelnost zón), zaškrtávátka viditelnosti všech 5 zón
+            (synchronizovaná se záložkou Nástroje) a dekódované barvy desktopu (<strong>Barva Pozadí</strong> a <strong>Barva Textu</strong> — pouze pro čtení).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/dsk_properties.png" alt="Panel Vlastnosti v DSK Editoru s přepínačem bílého pozadí, viditelností zón a barvami desktopu">
+            <figcaption>Obr. 6 — Panel Vlastnosti: hlavička .dsk, přepínač Bílé testovací pozadí, překryvy 5 UI zón a dekódované barvy desktopu</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Zapnout / vypnout režim úprav DSK (při zapnutí zobrazí bezpečnostní varování)</td></tr>
+            <tr><td><kbd>Ctrl+T</kbd></td><td><em>(V Edit Módu)</em> Zapnout / vypnout <strong>Volnou transformaci (Free Transform)</strong></td></tr>
+            <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd></td><td><em>(V Edit Módu)</em> Zobrazit mřížku / Přichytávat k mřížce</td></tr>
+            <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> <em>(vybraná zóna)</em></td><td>Posun o <code>1 px</code> (se <kbd>Shift</kbd> nebo při <em>Snap</em> o krok mřížky; <kbd>Alt</kbd> vypne <em>Snap</em>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro posuny i změny velikosti zón</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat <code>.dsk</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.dsk</code> soubor a smazat úpravy z DB (Revert)</td></tr>
+            <tr><td><strong>Kolečko myši</strong></td><td>Přiblížení / oddálení plátna ke kurzoru</td></tr>
+            <tr><td><strong>Prostřední tlačítko + Tažení</strong></td><td>Volný posun kamery na plátně (Pan)</td></tr>
+            <tr><td><strong>Free Transform úchyt + <kbd>Shift</kbd> / <kbd>Alt</kbd></strong></td><td><kbd>Shift</kbd> = zachovat poměr stran; <kbd>Alt</kbd> = symetrické škálování od středu (a obejití <em>Snap</em>)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.DSK) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.dsk</code></h2>
+        <p>
+            <code>DskEncoder</code> vždy vychází z originálního souboru (aby zachoval veškerá okolní interní data a padding),
+            přepíše pouze přesné offsety 5 UI obdélníků a 2 barev a výsledný soubor uloží do <code>Edit/Edited/...</code>.
+            Serializovaný stav všech zón se zároveň ukládá do databázové tabulky <code>DskModifications</code>.
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Offset (Hex / Dec)</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><code>0x0000 .. 0x000F</code><br><small>(0 – 15)</small></td><td>16 B</td><td><code>char[16]</code></td><td>Signatura hlavičky souboru <code>.dsk</code>.</td></tr>
+            <tr><td><code>0x00B0</code> <small>(176)</small></td><td>16 B</td><td><code>int32[4]</code></td><td><strong>Zóna 0 — <code>topBar</code></strong> (<code>left, top, right, bottom</code> — Lišta inventáře).</td></tr>
+            <tr><td><code>0x00C0</code> <small>(192)</small></td><td>16 B</td><td><code>int32[4]</code></td><td><strong>Zóna 1 — <code>extendedBar</code></strong> (<code>left, top, right, bottom</code> — Lišta detekce inventáře).</td></tr>
+            <tr><td><code>0x00E0</code> <small>(224)</small></td><td>16 B</td><td><code>int32[4]</code></td><td><strong>Zóna 2 — <code>leftZone</code></strong> (<code>left, top, right, bottom</code> — Levý hitbox pro posun inventáře).</td></tr>
+            <tr><td><code>0x00F0</code> <small>(240)</small></td><td>16 B</td><td><code>int32[4]</code></td><td><strong>Zóna 3 — <code>rightZone</code></strong> (<code>left, top, right, bottom</code> — Pravý hitbox pro posun inventáře).</td></tr>
+            <tr><td><code>0x0110</code> <small>(272)</small></td><td>4 B</td><td><code>int32</code></td><td><strong><code>bgColor</code></strong> — Barva pozadí ve formátu <code>0x00RRGGBB</code>.</td></tr>
+            <tr><td><code>0x016C</code> <small>(364)</small></td><td>4 B</td><td><code>int32</code></td><td><strong><code>textColor</code></strong> — Barva textu ve formátu <code>0x00RRGGBB</code>.</td></tr>
+            <tr><td><code>0x0184</code> <small>(388)</small></td><td>16 B</td><td><code>int32[4]</code></td><td><strong>Zóna 4 — <code>bottomZone</code></strong> (<code>left, top, right, bottom</code> — Lišta při sebrání předmětu; musí zůstat nahoře).</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) používá hra upravené souřadnice všech 5 zón rozhraní:
+            můžete zvětšit či zmenšit citlivou oblast vysouvání inventáře nebo doladit pozice levého a pravého posuvného
+            tlačítka po úpravě vlastní grafiky. Vždy dbejte na to, aby <strong>Zóna 4</strong> zůstala nahoře v oblasti
+            horní lišty — jinak nebude možné do inventáře ve hře vůbec vstoupit.
+        </p>
+    </section>
+
+</body>
+</html>

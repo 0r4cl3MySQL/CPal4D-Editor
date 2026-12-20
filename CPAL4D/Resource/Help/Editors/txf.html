@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - TXF Editor (Texty, Překlady &amp; Dabing)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .row-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>TXF Editor (Texty, Titulky &amp; Dabing — <code>.txf</code>)</h1>
+        <p>Překladatelský editor herních textů a dabingu — podpora českého formátu V22 (Windows-1250) i zahraničního V42 (UTF-16), vícedílné hlášky, přidávání nových ID a plovoucí vyhledávání</p>
+        <div class="badge-row">
+            <span class="badge blue">Formáty V22 &amp; V42</span>
+            <span class="badge green">Překladový panel</span>
+            <span class="badge amber">Vyhledávání (Ctrl+F)</span>
+            <span class="badge purple">Propojení s TLK, GID &amp; Dabingem</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Propojení</a>
+        <a href="#v22-vs-v42">Rozdíl V22 vs. V42</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#translating">Překlad, Nové ID &amp; Vyhledávání</a>
+        <a href="#properties">Panel Vlastnosti</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#file">Binární struktura (.txf)</a>
+        <a href="#game">Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & PROPOJENÍ ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je soubor <code>.txf</code> &amp; Jak je propojen se zbytkem hry</h2>
+        <p>
+            Soubor <code>.txf</code> (typicky <code>texts.txf</code>) je <strong>hlavní textová databáze hry</strong>.
+            Ukládá veškeré herní titulky, dialogy, popisy předmětů i texty uživatelského rozhraní a pro každý řádek
+            zároveň eviduje <strong>cestu ke zvukovému souboru dabingu</strong> (<code>.ogg</code> / <code>.wav</code>)
+            a <strong>animační spouštěč (<code>PA Byte / Anim Trigger</code>)</strong>.
+        </p>
+        <p>
+            Tabulka v editoru je hardwarově akcelerovaný virtuální seznam (zvládne plynule tisíce řádků) se 4 sloupci:
+            <strong>ID textu</strong>, <strong>Cesta dabingu</strong>, <strong>Původní text</strong> a <strong>Překlad</strong>.
+            Kliknutím na záhlaví libovolného sloupce můžete řádky řadit (<code>▲ vzestupně</code> → <code>▼ sestupně</code> → výchozí pořadí).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/txf_main.png" alt="Hlavní okno TXF Editoru se seznamem textů, barevným zvýrazněním řádků a spodním překladovým panelem">
+            <figcaption>Obr. 1 — TXF Editor: tabulka herních textů se 4 sloupci, barevným stavem řádků a spodním překladovým blokem</figcaption>
+        </figure>
+
+        <div class="ed-head blue"><strong>Propojení <code>.txf</code> s ostatními soubory hry</strong><span>Jak na sebe ID navazují</span></div>
+        <ul>
+            <li><strong><code>.tlk</code> (Dialogy a cutscény):</strong> Uzly v <a href="tlk.html">TLK Editoru</a> neobsahují vlastní text — odkazují se přesně na <strong>ID textu</strong> v <code>.txf</code> (pro repliky <code>R</code> i odpovědi <code>O</code>).</li>
+            <li><strong><code>.gid</code> (Global ID postav):</strong> Soubor <a href="gid.html"><code>.gid</code></a> páruje každé <code>ID textu</code> z <code>.txf</code> s konkrétní postavou (<em>Actor ID</em>), podle čehož hra určí, kdo hlášku říká a jakou barvou z <code>persons.pid</code> se vykreslí titulky.</li>
+            <li><strong><code>speech.res</code> (Dabing):</strong> Sloupec <strong>Cesta dabingu</strong> ukazuje na konkrétní <code>.ogg</code> nebo <code>.wav</code> soubor v archivu <code>speech.res</code> (případně upravený v <code>Edit/Edited/</code>). Stiskem <kbd>Mezerníku</kbd> (nebo <kbd>Ctrl+P</kbd> při psaní) si dabing okamžitě přehrajete.</li>
+            <li><strong>Vícedílné hlášky (<code>Část 2, 3…</code>):</strong> Delší promluva pod jedním ID může být rozdělena na více navazujících částí, z nichž každá má vlastní titulek, vlastní zvukový soubor i vlastní <code>PA Byte</code>. V tabulce se zobrazují jako <code>125</code>, <code>125 (Část 2)</code> atd.</li>
+        </ul>
+
+        <div class="ed-head"><strong>Barevné rozlišení řádků v tabulce</strong><span>Okamžitý přehled o stavu překladu</span></div>
+        <table>
+            <tr><th style="width:28%;">Barva řádku</th><th>Význam</th></tr>
+            <tr>
+                <td><span class="row-badge" style="background:#232323;"></span><strong>Tmavý / šedý řádek</strong></td>
+                <td>Původní neupravený text přímo z originálního souboru hry.</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#005000;"></span><strong>Zelený řádek</strong></td>
+                <td><strong>Neuložená změna</strong> — text, PA Byte nebo cesta dabingu byly upraveny v aktuální relaci a čekají na uložení (<kbd>Ctrl+S</kbd>).</td>
+            </tr>
+            <tr>
+                <td><span class="row-badge" style="background:#1e3246;"></span><strong>Modrý řádek</strong></td>
+                <td><strong>Uloženo v databázi</strong> — přeložený nebo upravený záznam úspěšně zapsaný do projektové databáze a souboru v <code>Edit/Edited/</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ROZDÍL V22 VS V42 ===================== -->
+    <section id="v22-vs-v42" data-sec>
+        <h2>Hlavní rozdíl mezi formáty V22 a V42</h2>
+        <p>
+            Engine CPal2D používá dvě výrazně odlišné verze souboru <code>.txf</code>.
+            <strong>CPal4D Editor verzi detekuje automaticky</strong> podle prvního 32bitového čísla hned za textovou hlavičkou
+            a podle toho zvolí správný dekodér i enkodér — vy v obou verzích pracujete naprosto stejně.
+        </p>
+
+        <table>
+            <tr>
+                <th style="width:22%;">Vlastnost</th>
+                <th style="width:39%;">V22 (Starší / Legacy formát)</th>
+                <th style="width:39%;">V42 (Moderní / Unicode formát)</th>
+            </tr>
+            <tr>
+                <td><strong>Detekce v hlavičce</strong></td>
+                <td>První <code>int32</code> za hlavičkou je <strong>počet záznamů</strong> (<code>count &gt; 0</code>).</td>
+                <td>První <code>int32</code> za hlavičkou je magická značka <strong><code>-8142</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Kódování textu</strong></td>
+                <td><strong>8bitové Windows-1250 (CP1250)</strong> — 1 bajt na znak, zakončeno jedním nulovým bajtem (<code>0x00</code>).</td>
+                <td><strong>16bitové UTF-16LE (Unicode)</strong> — 2 bajty na znak, zakončeno dvojitou nulou (<code>0x00 0x00</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Kam ukazuje offset ve slovníku</strong></td>
+                <td>Offset ukazuje na <strong>začátek 264bajtové hlavičky</strong> bloku (<code>dataStart + offset</code>); samotný text leží o 264 B dále.</td>
+                <td>Offset ukazuje <strong>přímo na začátek UTF-16 textu</strong> (<code>dataBase + offset</code>); 264bajtová hlavička sedí <em>před</em> textem (<code>-264 B</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Zobrazení ID v editoru</strong></td>
+                <td>Zobrazuje přímo index ze slovníku a pořadí části (<code>ID</code>, <code>ID (Část 2)</code>).</td>
+                <td>Pokud má záznam cestu dabingu obsahující <code>I&lt;číslo&gt;</code> (např. <code>...I1230.ogg</code>), editor automaticky odvodí přehledné herní ID (<code>123</code>) a číslo části (poslední číslice).</td>
+            </tr>
+            <tr>
+                <td><strong>Ukládání delších překladů (<code>TxfEncoder</code>)</strong></td>
+                <td>Všechny části jednoho ID musí zůstat fyzicky za sebou: pokud se text vejde, přepíše se na místě; pokud se <strong>kterákoliv část prodlouží</strong>, enkodér přesune <strong>celou vícedílnou skupinu na konec souboru</strong> a aktualizuje offset.</td>
+                <td>Pokud se UTF-16 překlad vejde do původního místa, přepíše se přímo na místě; pokud je delší (nebo jde o nové ID), zapíše se nový 264B blok + text na konec souboru a přepíše se offset v tabulce.</td>
+            </tr>
+        </table>
+
+        <div class="callout file">
+            <div class="callout-title">Řídicí znaky <code>[ESC_XX]</code> a konce řádků <code>\n</code></div>
+            <ul>
+                <li><strong>Nové řádky:</strong> Víceřádkové titulky se v editoru zobrazují jako zástupný text <code>\n </code>. Při uložení je enkodér automaticky převede zpět na skutečný bajt konce řádku (<code>0x0A</code>), kterému rozumí hra.</li>
+                <li><strong>Speciální escape sekvence:</strong> Binární řídicí tagy hry (bajt <code>0x2B</code> následovaný řídicím kódem) se zobrazují jako <code>[ESC_XX]</code> — při překladu je zachovejte na stejném místě.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta TXF Editoru</h2>
+
+        <figure class="figure">
+            <img src="../Img/txf_toolbar.png" alt="Nástrojová lišta TXF Editoru">
+            <figcaption>Obr. 2 — Nástrojová lišta TXF Editoru (režim úprav, přidat text, vyhledat, přehrát dabing, obnova, uložení a RAW)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:28%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/edit.svg" alt=""></td><td><strong>Režim úprav (Překlad)</strong></td><td><kbd>Ctrl+E</kbd></td><td>Otevře / zavře spodní překladový panel (původní text, pole překladu a číselník PA Byte).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/add.svg" alt=""></td><td><strong>Přidat nový text</strong></td><td><kbd>Ctrl+N</kbd></td><td>Otevře dialog pro vložení zcela nového <code>ID textu</code> s vlastním PA spouštěčem a cestou k dabingu.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/search.svg" alt=""></td><td><strong>Vyhledat</strong></td><td><kbd>Ctrl+F</kbd></td><td>Otevře plovoucí vyhledávací okno (zůstává modré po celou dobu, kdy je okno otevřené).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/play.svg" alt=""></td><td><strong>Přehrát dabing</strong></td><td><kbd>Mezerník</kbd> / <kbd>Ctrl+P</kbd></td><td>Přehraje zvukový soubor přiřazený k aktuálně vybranému řádku (zašedne po dobu přehrávání).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže všechny překlady z databáze i upravený <code>.txf</code> ze složky <code>Edit/Edited/</code> a načte původní herní texty.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Uloží změny do SQLite databáze a zakóduje kompletní <code>.txf</code> soubor do <code>Edit/Edited/</code>.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/raw_view.svg" alt=""></td><td><strong>Zobrazit v RAW</strong></td><td>—</td><td>Otevře aktuální <code>.txf</code> soubor v <a href="raw_viewer.html">RAW / Hex Prohlížeči</a>.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== PŘEKLAD, NOVÉ ID & VYHLEDÁVÁNÍ ===================== -->
+    <section id="translating" data-sec>
+        <h2>Překládání textů, Přidání nového ID &amp; Vyhledávání</h2>
+
+        <div class="ed-head green"><strong>1. Překlad a rychlá editace (<kbd>Ctrl+E</kbd>)</strong><span>Rychlá práce bez sahání na myš</span></div>
+        <ol>
+            <li>Zapněte režim úprav (<kbd>Ctrl+E</kbd>) — ve spodní části okna se rozbalí překladový blok se dvěma poli vedle sebe: vlevo <strong>Původní text</strong> (pouze pro čtení), vpravo <strong>Překlad</strong> a číselník <strong>PA Byte</strong> (<code>0–255</code>).</li>
+            <li>Vyberte řádek v tabulce (nebo na něj <strong>dvojklikněte / stiskněte <kbd>Enter</kbd></strong> pro okamžitý skok kurzoru do pole překladu).</li>
+            <li>Jakmile začnete psát překlad, řádek v tabulce se živě aktualizuje a podbarví <strong>zeleně</strong>. Změna se zapíše do globální historie (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>) v okamžiku, kdy přejdete na jiný řádek nebo uložíte.</li>
+            <li><strong>Rychlá navigace z textového pole:</strong> Během psaní překladu stiskněte <strong><kbd>Ctrl+↑</kbd> / <kbd>Ctrl+↓</kbd></strong> — editor okamžitě přejde na předchozí nebo další řádek a nechá kurzor rovnou v poli překladu.</li>
+            <li><strong>Přehrání dabingu při psaní:</strong> Stiskem <strong><kbd>Ctrl+P</kbd></strong> přímo z textového pole si přehrajete dabing aktuálního řádku, aniž byste museli opustit psaní.</li>
+        </ol>
+
+        <div class="ed-head blue"><strong>2. Přidání zcela nového ID textu (<kbd>Ctrl+N</kbd>)</strong><span>Injekce nového záznamu</span></div>
+        <p>
+            Pokud potřebujete pro vlastní dialog v <code>.tlk</code> přidat úplně novou repliku, stiskněte <kbd>Ctrl+N</kbd>
+            (nebo tlačítko <strong>Přidat nový text</strong> na liště). Otevře se dialog pro vložení nového záznamu:
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/txf_add_dialog.png" alt="Dialog Přidat nový text v TXF Editoru s poli ID, PA Byte a Audio cesta">
+            <figcaption>Obr. 3 — Dialog Přidat nový text (Ctrl+N): zadání nového unikátního ID, PA spouštěče a cesty k souboru dabingu</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>ID textu:</strong> Nové unikátní číslo ID. <em>Pokud zadané ID v souboru již existuje, editor injekci tiše odmítne, aby nepřepsal existující text.</em></li>
+            <li><strong>PA Byte (Anim Trigger):</strong> Volitelný spouštěč animace postavy při této replice (výchozí <code>0</code>).</li>
+            <li><strong>Audio cesta:</strong> Relativní cesta ke zvukovému souboru dabingu (např. <code>dabing/scena01/hlas.ogg</code>) — může zůstat prázdná, pokud jde jen o text bez zvuku.</li>
+            <li>Po potvrzení se nový řádek vloží do tabulky, tabulka na něj automaticky skočí a vy do něj v režimu úprav (<kbd>Ctrl+E</kbd>) dopíšete samotný text. Při uložení (<kbd>Ctrl+S</kbd>) enkodér <strong>automaticky zvětší tabulku slovníku</strong> v binárním <code>.txf</code> tak, aby nové ID pojal.</li>
+        </ul>
+
+        <div class="callout warn">
+            <div class="callout-title">Nezapomeňte na <code>.gid</code> u nových dialogových textů!</div>
+            Nově přidané ID textu v <code>.txf</code> bude v <a href="tlk.html">TLK Editoru</a> plně použitelné, ale aby hra věděla,
+            <strong>která postava jej říká</strong> (a jakou barvou má zobrazit titulky), je vhodné stejné ID zaregistrovat také
+            v odpovídajícím souboru <a href="gid.html"><code>.gid</code></a>.
+        </div>
+
+        <div class="ed-head amber"><strong>3. Plovoucí vyhledávací dialog (<kbd>Ctrl+F</kbd>)</strong><span>Hledání napříč všemi 4 sloupci</span></div>
+        <p>
+            Stiskem <kbd>Ctrl+F</kbd> (funguje v tabulce i přímo uvnitř textového pole překladu) otevřete plovoucí okno <strong>Vyhledat</strong>,
+            které zůstává vždy navrchu nad tabulkou. Hledání nerozlišuje velikost písmen a prohledává <strong>všechny 4 sloupce</strong>
+            (ID, cestu dabingu, původní text i překlad).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/txf_search.png" alt="Plovoucí vyhledávací okno Vyhledat v TXF Editoru se směrem hledání a seznamem výsledků">
+            <figcaption>Obr. 4 — Plovoucí okno Vyhledat (Ctrl+F): přepínač směru, tlačítka Najít další / Najít vše a klikací seznam všech nalezených výskytů</figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>Směr vyhledávání (<code>Nahoru</code> / <code>Dolů</code> / <code>Oba</code>):</strong> Určuje směr krokování při stisku tlačítka <strong>Najít další</strong> (nebo <kbd>Enter</kbd> v poli vyhledávání). Při dosažení konce tabulky vyhledávání plynule pokračuje od začátku.</li>
+            <li><strong>Najít vše:</strong> Vypíše všechny shody v celém souboru do spodního seznamu ve formátu <code>ID X | Sloupec: náhled textu…</code>. <strong>Kliknutím na libovolný výsledek</strong> v seznamu tabulka okamžitě skočí přímo na daný řádek.</li>
+            <li><strong>Zavření okna:</strong> Okno zavřete kdykoliv klávesou <kbd>Esc</kbd> nebo křížkem.</li>
+        </ul>
+    </section>
+
+    <!-- ===================== PANEL VLASTNOSTI ===================== -->
+    <section id="properties" data-sec>
+        <h2>Panel Vlastnosti (Property Grid)</h2>
+        <p>
+            TXF Editor nepoužívá záložku Nástroje — všechny souhrnné statistiky překladu i přímou editaci technických parametrů
+            vybraného řádku najdete v pravém panelu <strong>Vlastnosti</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/txf_properties.png" alt="Panel Vlastnosti v TXF Editoru se statistikami překladu a detailem vybraného záznamu">
+            <figcaption>Obr. 5 — Panel Vlastnosti: souhrnné počty (Celkový počet, Přeloženo / Upraveno, Nové řádky) a editovatelný detail vybraného ID</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:32%;">Kategorie / Položka</th><th>Význam</th></tr>
+            <tr>
+                <td><strong>Vlastnosti TXF → Statistiky</strong></td>
+                <td>Zdrojový soubor, <strong>Celkový počet</strong> řádků a dynamicky zobrazované barevné počítadlo <strong>Přeloženo / Upraveno</strong> (modré) a <strong>Nové řádky</strong> (zelené).</td>
+            </tr>
+            <tr>
+                <td><strong>Detail záznamu: ID X</strong></td>
+                <td>
+                    Zobrazuje stav (zelený štítek <em>Nově přidáno</em> u injekcí) a dvě přímo editovatelná pole:
+                    <strong>Anim Trigger</strong> (shodné s <code>PA Byte</code>) a <strong>Audio cesta (Dabing)</strong>
+                    — zde můžete u libovolného existujícího řádku přepsat cestu ke zvukovému souboru dabingu.
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>Ctrl+E</kbd></td><td>Otevřít / zavřít režim úprav (spodní překladový panel)</td></tr>
+            <tr><td><kbd>Ctrl+N</kbd></td><td>Otevřít dialog <strong>Přidat nový text</strong> (nové ID)</td></tr>
+            <tr><td><kbd>Ctrl+F</kbd></td><td>Otevřít plovoucí vyhledávací dialog <strong>Vyhledat</strong> (funguje v tabulce i v poli překladu)</td></tr>
+            <tr><td><kbd>Mezerník</kbd> <em>(v tabulce)</em> / <kbd>Ctrl+P</kbd> <em>(v poli překladu)</em></td><td>Přehrát dabing aktuálně vybraného řádku</td></tr>
+            <tr><td><kbd>Ctrl+↑</kbd> / <kbd>Ctrl+↓</kbd> <em>(v poli překladu)</em></td><td>Rychlý přesun na předchozí / další řádek se zachováním kurzoru v poli překladu</td></tr>
+            <tr><td><kbd>Enter</kbd> / <strong>Dvojklik na řádek</strong></td><td>Okamžitě přesunout kurzor na konec pole překladu</td></tr>
+            <tr><td><kbd>Ctrl+C</kbd> <em>(v tabulce)</em></td><td>Zkopírovat původní text i překlad vybraného řádku do schránky</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro změny překladů</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Uložit změny do DB a zakódovat fyzický <code>.txf</code> soubor</td></tr>
+            <tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Obnovit originální <code>.txf</code> soubor a smazat překlady z DB (Revert)</td></tr>
+            <tr><td><strong>Klik na záhlaví sloupce</strong></td><td>Řazení tabulky podle vybraného sloupce (vzestupně / sestupně / výchozí)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== BINÁRNÍ STRUKTURA (.TXF) ===================== -->
+    <section id="file" data-sec>
+        <h2>Co mění v souboru &amp; Binární struktura <code>.txf</code></h2>
+        <p>
+            Při prvním uložení (<kbd>Ctrl+S</kbd>) zkopíruje editor originální soubor do <code>Edit/Edited/...</code>,
+            zapíše všechny změny do projektové databáze (tabulka <code>TxfTranslations</code>) a <code>TxfEncoder</code>
+            bezpečně zapíše upravené i nově přidané záznamy ve správné verzi formátu (V22 nebo V42).
+        </p>
+
+        <table>
+            <tr><th style="width:22%;">Část souboru</th><th style="width:16%;">Velikost</th><th style="width:18%;">Typ</th><th>Význam</th></tr>
+            <tr><td><strong>Textová hlavička</strong></td><td>Proměnná (zarovnáno na 4 B)</td><td><code>char[]</code></td><td>Signatura začínající <code>"CP "</code> ukončená <code>\n\n</code> (nebo <code>\r\n\r\n</code>) a zarovnaná na násobek 4 B.</td></tr>
+            <tr><td><strong>Identifikátor verze / Počet</strong></td><td>4 B</td><td><code>int32</code></td><td><code>-8142</code> = zahraniční formát <strong>V42 (UTF-16)</strong>; kladné číslo <code>count</code> = český formát <strong>V22 (CP1250)</strong>.</td></tr>
+            <tr><td><strong>Tabulka slovníku</strong></td><td><code>N × 8 B</code></td><td><code>int32[2]</code> / ID</td><td>Pro každé ID dvojice <code>(offset, parts)</code>: relativní offset do datové sekce a počet částí hlášky (<code>0</code> nebo <code>1</code> = jedna část).</td></tr>
+            <tr>
+                <td><strong>Hlavička části (Chunk)</strong></td>
+                <td><strong>264 B</strong></td>
+                <td><code>struct</code></td>
+                <td>
+                    <code>+0x00</code> (<code>int32</code>) celková délka části v bajtech (<code>264 + délka textu</code>);<br>
+                    <code>+0x04 .. +0x43</code> (64 B) primární cesta dabingu;<br>
+                    <code>+0x44 .. +0x83</code> (64 B) sekundární cesta dabingu;<br>
+                    <code>+0x84</code> (<code>int32</code>) <code>animTrigger</code> (<code>PA Byte</code>);<br>
+                    <code>+0x88 .. +0x107</code> (128 B) interní rezerva / padding.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Textový řetězec</strong></td>
+                <td>Proměnná</td>
+                <td><code>CP1250</code> / <code>UTF-16LE</code></td>
+                <td>V22: 8bitový Windows-1250 zakončený <code>0x00</code>; V42: 16bitový UTF-16LE zakončený <code>0x00 0x00</code>.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== CO MĚNÍ VE HŘE ===================== -->
+    <section id="game" data-sec>
+        <h2>Co mění ve hře</h2>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě zobrazuje všechny upravené či přeložené titulky,
+            popisy a texty rozhraní, přehrává případně přesměrované zvukové soubory dabingu a spouští upravené animační
+            spouštěče (<code>PA Byte</code>). Nově přidaná ID jsou ihned dostupná pro dialogové stromy <code>.tlk</code>.
+        </p>
+    </section>
+
+</body>
+</html>

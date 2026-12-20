@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - Omalovánky (omal/omal.rom)</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Omalovánky — Editor předloh a barev (<code>omal/omal.rom</code> → <code>cdromek.ini</code>)</h1>
+        <p>Specializovaný vizuální editor minihry <strong>Omalovánky</strong> (<code>omal/omal.rom</code> → sekce <code>[omal]</code> + sub-sekce <code>[omal1..3]</code> v <code>cdromek.ini</code>) — správa až 3 obrázků, pixelově přesné přebarvování segmentů předlohy přímo na plátně, pevná 14barevná paleta enginu (<code>0–13</code>) a zvuk při kreslení</p>
+        <div class="badge-row">
+            <span class="badge blue">Start v omal/omal.rom (CDR 16, 18, 30 &amp; 42 RO)</span>
+            <span class="badge green">3 Nástroje: Výběr (V) / Barva (B) / Kapátko (I)</span>
+            <span class="badge amber">Max. 3 obrázky &amp; 14 pevných barev (0–13)</span>
+            <span class="badge purple">Napojeno na cdromek.ini &amp; živý náhled</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak fungují vrstvy obrázku</a>
+        <a href="#how-to-enter">Jak editor spustit (z omal/omal.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa obrázků (max. 3)</a>
+        <a href="#palette-segments">Zvuk, 14barevná paleta &amp; Seznam segmentů</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání myší</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & VRSTVY ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co jsou Omalovánky &amp; Jak fungují vrstvy obrázku</h2>
+        <p>
+            <strong>Omalovánky (<code>omal</code>)</strong> jsou klasická omalovánková minihra — vlevo se zobrazuje
+            <strong>barevná předloha</strong> a vpravo <strong>prázdný bílý obrázek</strong>, který hráč vybarvuje podle předlohy.
+            Minihra se nachází v <strong>CD-Romcích 16, 18, 30 a v rumunském vydání 42 (RO)</strong>.
+        </p>
+        <ul>
+            <li><strong>Struktura v <code>cdromek.ini</code>:</strong> Hlavní sekce <code>[omal]</code> obsahuje klíč <code>defs=omal1,omal2,omal3</code>. Každý obrázek má vlastní sub-sekci (<code>[omal1]</code>…) s klíči <code>picgfx</code>, <code>picframe</code>, <code>sound</code> a seznamem ID barev <code>colors=0,1,6,11…</code>.</li>
+            <li><strong>Jak fungují segmenty v <code>.gfx</code>:</strong> Snímek <strong><code>#0</code></strong> je černý obrys (kreslí se vždy navrch), zatímco snímky <strong><code>#1..#N</code></strong> jsou jednotlivé vybarvitelné segmenty. Klikání na plátně funguje pixelově přesně podle alfa masky na <strong>levé barevné předloze</strong>!</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/omal_main.png" alt="Hlavní okno editoru Omalovánky s barevnou předlohou vlevo, prázdnou omalovánkou vpravo, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor Omalovánky: barevná předloha vlevo (s vybraným segmentem), prázdná omalovánka vpravo, horní lišta a pravý panel Nástroje</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z OMAL/OMAL.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>omal/omal.rom</code>)</h2>
+        <p>
+            Omalovánky mají vlastní složku <strong><code>omal</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>omal/omal.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>omal</code></strong>, otevřete <strong><code>omal.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> zkontrolujte, že je načtena varianta <code>omal (Omalovánky - Omal)</code>.</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do Omal Editoru:</strong> Horní lišta se přepne na <strong>Omal Toolbar</strong> a pravý panel načte seznam obrázků, 14barevnou paletu i seznam všech segmentů. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/omal_rom_select.png" alt="Otevřený soubor omal/omal.rom v ROM Editoru mimo režim úprav s načtenou variantou Omalovánky">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete omal/omal.rom a v rozbalovacím seznamu vyberte variantu Omalovánky</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/omal_rom_enter.png" alt="Otevřený soubor omal/omal.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do Omal Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta Omalovánky</h2>
+
+        <figure class="figure">
+            <img src="../Img/omal_toolbar.png" alt="Nástrojová lišta Omalovánky se 6 tlačítky">
+            <figcaption>Obr. 4 — Nástrojová lišta Omalovánky: Ukončit, Výběr (V), Barva / Štětec (B), Kapátko (I), Obnova a Uložení</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td>Tlačítko / <em>Zpět</em></td><td>Ukončí režim úprav Omalovánek a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>omal.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/select.svg" alt=""></td><td><strong>Výběr segmentu</strong></td><td><kbd>V</kbd></td><td>Kliknutím na segment na levé předloze jej označí (žlutý přerušovaný rámeček) a zobrazí jeho aktuální barvu v UI bez přebarvení.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/brush.svg" alt=""></td><td><strong>Barva (Štětec)</strong></td><td><kbd>B</kbd></td><td>Aktivuje výběr <em>Palety barev</em>; kliknutím nebo tažením přes segmenty na levé předloze je okamžitě přebarvuje aktivní barvou.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/eye_dropper.svg" alt=""></td><td><strong>Kapátko</strong></td><td><kbd>I</kbd></td><td>Kliknutím na libovolný segment nabere jeho barvu přímo do aktivní palety (a zobrazí ji v náhledovém čtverečku).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy <code>cdromek.ini</code> z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zapíše hlavní sekci <code>[omal]</code> i všechny sub-sekce obrázků do <code>cdromek.ini</code> v <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA OBRÁZKŮ ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Obrázky &amp; Limit 3)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam obrázků (<code>defs=</code>).
+            Všechny úpravy podporují globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/omal_panel_level.png" alt="Sekce Správa úrovně v pravém panelu Omalovánky s výběrem obrázku, tlačítky a Smazat mapu">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání obrázku (max. 3) a Smazat mapu (vyčištění barev)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní obrázek &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td><strong>Omalovánky podporují maximálně 3 obrázky</strong> (při 3 obrázcích se tlačítka <em>Přidat</em> a <em>Duplikovat</em> automaticky uzamknou; poslední obrázek smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu / Vyčistit barvy</strong></td>
+                <td>Obě tlačítka nastaví všechny segmenty aktuálního obrázku na barvu <strong><code>0 (Bílá)</code></strong> (vratné přes <kbd>Ctrl+Z</kbd>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZVUK, 14BAREVNÁ PALETA & SEGMENTY ===================== -->
+    <section id="palette-segments" data-sec>
+        <h2>2. Zvuk při kreslení, 14barevná paleta &amp; Seznam segmentů</h2>
+        <ul>
+            <li><strong>Zvuk při kreslení (<code>sound</code>):</strong> Cesta ke zvukovému souboru aktuálního obrázku (potvrďte <kbd>Enter</kbd>).</li>
+            <li><strong>Paleta barev (<code>0–13</code>) + Barevný náhled:</strong> V režimu <strong>Barva (<kbd>B</kbd>)</strong> vybíráte jednu ze 14 pevných barev enginu (vedle roletky se zobrazuje živý barevný čtvereček). Pokud máte právě označený segment, změna barvy v roletce jej <strong>okamžitě přebarví</strong>!</li>
+            <li><strong>Seznam segmentů (<code>LstB_Segments</code>):</strong> Zobrazuje všechny vrstvy obrázku (<code>Segment #1 — ID: Barva…</code>). Kliknutím segment vyberete a zvýrazníte na levé předloze žlutým rámečkem.</li>
+            <li><strong>Soubory a vlastnosti (Property Grid):</strong> Umožňuje přímo upravit <strong><code>picgfx</code></strong> (změna okamžitě načte nový <code>.gfx</code> obrázek!), <code>picframe</code>, <code>sound</code> i ostatní klíče v <code>[omal]</code>.</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/omal_panel_palette.png" alt="Sekce Zvuk při kreslení, Paleta a segmenty s barevným náhledem a spodní Property Grid">
+            <figcaption>Obr. 6 — Zvuk, Paleta barev (0–13) s náhledem, seznam segmentů, Vyčistit barvy a Property Grid (picgfx, picframe, sound)</figcaption>
+        </figure>
+
+        <h3>Pevná 14barevná paleta Omalovánek (<code>colors=</code>)</h3>
+        <table>
+            <tr><th style="width:12%;">ID</th><th style="width:38%;">Barva</th><th style="width:28%;">RGB</th><th style="width:22%;">HEX</th></tr>
+            <tr><td><code>0</code></td><td><span class="swatch" style="background:#FFFFFF"></span>Bílá</td><td><code>255, 255, 255</code></td><td><code>#FFFFFF</code></td></tr>
+            <tr><td><code>1</code></td><td><span class="swatch" style="background:#FFFF00"></span>Žlutá</td><td><code>255, 255, 0</code></td><td><code>#FFFF00</code></td></tr>
+            <tr><td><code>2</code></td><td><span class="swatch" style="background:#FFB4C5"></span>Růžová</td><td><code>255, 180, 197</code></td><td><code>#FFB4C5</code></td></tr>
+            <tr><td><code>3</code></td><td><span class="swatch" style="background:#FFBD08"></span>Oranžová</td><td><code>255, 189, 8</code></td><td><code>#FFBD08</code></td></tr>
+            <tr><td><code>4</code></td><td><span class="swatch" style="background:#F66A18"></span>Tmavě Oranžová</td><td><code>246, 106, 24</code></td><td><code>#F66A18</code></td></tr>
+            <tr><td><code>5</code></td><td><span class="swatch" style="background:#FF6262"></span>Světle Červená</td><td><code>255, 98, 98</code></td><td><code>#FF6262</code></td></tr>
+            <tr><td><code>6</code></td><td><span class="swatch" style="background:#EE0000"></span>Červená</td><td><code>238, 0, 0</code></td><td><code>#EE0000</code></td></tr>
+            <tr><td><code>7</code></td><td><span class="swatch" style="background:#F631D5"></span>Fialová</td><td><code>246, 49, 213</code></td><td><code>#F631D5</code></td></tr>
+            <tr><td><code>8</code></td><td><span class="swatch" style="background:#004AC5"></span>Tmavě Modrá</td><td><code>0, 74, 197</code></td><td><code>#004AC5</code></td></tr>
+            <tr><td><code>9</code></td><td><span class="swatch" style="background:#00BDFF"></span>Modrá</td><td><code>0, 189, 255</code></td><td><code>#00BDFF</code></td></tr>
+            <tr><td><code>10</code></td><td><span class="swatch" style="background:#A4FFFF"></span>Světle Modrá</td><td><code>164, 255, 255</code></td><td><code>#A4FFFF</code></td></tr>
+            <tr><td><code>11</code></td><td><span class="swatch" style="background:#6ACD41"></span>Zelená</td><td><code>106, 205, 65</code></td><td><code>#6ACD41</code></td></tr>
+            <tr><td><code>12</code></td><td><span class="swatch" style="background:#C59C52"></span>Hnědá</td><td><code>197, 156, 82</code></td><td><code>#C59C52</code></td></tr>
+            <tr><td><code>13</code></td><td><span class="swatch" style="background:#8B8B8B"></span>Šedá</td><td><code>139, 139, 139</code></td><td><code>#8B8B8B</code></td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky &amp; Ovládání myší</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka / Myš</th><th>Akce</th></tr>
+            <tr><td><kbd>V</kbd> / <kbd>B</kbd> / <kbd>I</kbd></td><td>Výběr segmentu / Barva (Štětec) / Kapátko</td></tr>
+            <tr><td><strong>Tažení myší v režimu Barva (<kbd>B</kbd>)</strong></td><td>Plynulé přebarvování více segmentů najednou na levé předloze</td></tr>
+            <tr><td><strong>Pravý klik na plátně</strong></td><td>Zrušit aktuální výběr segmentu</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro barvy, obrázky i zvuk</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit <code>[omal]</code> do <code>cdromek.ini</code> / Obnovit původní soubor (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>OmalEncoder</code> aktualizovanou sekci <code>[omal]</code>
+            (<code>defs=</code>) i všechny sub-sekce obrázků (<code>picgfx</code>, <code>picframe</code>,
+            <code>sound</code>, <code>colors=</code>) do <code>Edit/Edited/cdromek.ini</code> i databáze projektu.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra okamžitě použije vaše nově nabarvené předlohy pro
+            <strong>Omalovánky</strong> i upravené zvuky.
+        </p>
+    </section>
+
+</body>
+</html>

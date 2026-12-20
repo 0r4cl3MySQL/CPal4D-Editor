@@ -1,0 +1,35 @@
+{
+  "name": "cpal4d",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "name": "wxwidgets",
+      "features": [
+        "webview"
+      ]
+    },
+    "sqlite3",
+    "zlib",
+    {
+      "name": "libsndfile",
+      "default-features": false,
+      "features": [
+        "external-libs"
+      ]
+    },
+    "mp3lame",
+    {
+      "name": "ffmpeg",
+      "default-features": false,
+      "features": [
+        "avcodec",
+        "avformat",
+        "swscale",
+        "swresample",
+        "mp3lame",
+        "openh264"
+      ]
+    }
+  ],
+  "builtin-baseline": "0e54c56a29db185d784a3afeb864b8ca822c1866"
+}

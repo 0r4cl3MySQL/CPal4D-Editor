@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>CPal4D Editor - xQuest / Vesmírná cesta</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../help.js"></script>
+    <style>
+        .tb-icon {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            filter: brightness(0) invert(0.9);
+        }
+
+        td.icon-col {
+            width: 36px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>xQuest — Editor minihry Vesmírná cesta (<code>xquest/xquest.rom</code>)</h1>
+        <p>Specializovaný parametrický editor vesmírné arkády <strong>Vesmírná cesta</strong> (inspirováno klasikou <em>XQuest</em>, <code>xquest/xquest.rom</code> → <code>xquest.ini</code> / <code>xquestX.ini</code>) — 6 samostatných sekcí pro správu úrovní (<code>[0]..[N]</code>), globálních pravidel, hráče, entit, powerupů/střel, všech typů nepřátel a medailí v <code>cdromek.ini</code></p>
+        <div class="badge-row">
+            <span class="badge blue">Start v xquest/xquest.rom (CDR 30 &amp; 40)</span>
+            <span class="badge green">Parametrický editor (bez kreslení mapy)</span>
+            <span class="badge amber">6 Sekcí: Úrovně / General / Objekty 00–09+</span>
+            <span class="badge purple">Napojeno na ROM Editor &amp; cdromek.ini</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <a href="#all" class="active">Vše</a>
+        <a href="#overview">Co to je &amp; Jak funguje</a>
+        <a href="#how-to-enter">Jak editor spustit (z xquest/xquest.rom)</a>
+        <a href="#toolbar">Lišta nástrojů</a>
+        <a href="#level-management">Správa úrovně &amp; Medaile</a>
+        <a href="#page-level">Vrstva 0: Nastavení úrovní</a>
+        <a href="#page-global">Vrstva 1: Globální pravidla</a>
+        <a href="#page-player">Vrstva 2: Hráč (00)</a>
+        <a href="#page-entities">Vrstva 3: Entity (01–04)</a>
+        <a href="#page-powerups">Vrstva 4: PowerUps (05–08)</a>
+        <a href="#page-enemies">Vrstva 5: Nepřátelé (09+)</a>
+        <a href="#shortcuts">Zkratky &amp; Ovládání</a>
+        <a href="#save-game">Ukládání, Obnova &amp; Co mění ve hře</a>
+    </div>
+
+    <!-- ===================== CO TO JE & JAK FUNGUJE ===================== -->
+    <section id="overview" data-sec>
+        <h2>Co je xQuest (Vesmírná cesta) &amp; Kde se nachází</h2>
+        <p>
+            <strong>xQuest (Vesmírná cesta)</strong> je akční vesmírná arkáda na principu stejnojmenné hry <em>XQuest</em> —
+            hráč sbírá krystaly (gemy), vyhýbá se minám, používá chytré bomby (smartbombs) a odráží vlny různých nepřátel.
+            Minihra se nachází v <strong>CD-Romcích 30 a 40</strong> (konfigurační soubory <code>xquest/xquest.ini</code>,
+            <code>xquest2.ini</code> apod.).
+        </p>
+        <p>
+            Stejně jako <a href="astro.html">Astro</a> nemá xQuest žádnou dlaždicovou mapu — jde o čistě
+            <strong>parametrický editor</strong> rozdělený do <strong>6 sekcí (Vrstva 0 až Vrstva 5)</strong>, ve kterých
+            detailně nastavujete jak složení jednotlivých úrovní, tak chování každého objektu ve hře
+            (<code>g_00_object_*</code> až <code>g_09+_object_*</code>). Pole, která pro daný objekt v INI souboru neexistují,
+            jsou v editoru automaticky zašedlá.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/xquest_main.png" alt="Hlavní okno editoru xQuest (Vesmírná cesta) s náhledem scény, horní lištou a pravým panelem Nástroje">
+            <figcaption>Obr. 1 — Editor xQuest (Vesmírná cesta): pracovní plocha s 3tlačítkovou lištou a pravým panelem Nástroje (6 konfiguračních sekcí)</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== JAK EDITOR SPUSTIT (Z XQUEST/XQUEST.ROM) ===================== -->
+    <section id="how-to-enter" data-sec>
+        <h2>Jak editor spustit (ze složky <code>xquest/xquest.rom</code>)</h2>
+        <p>
+            xQuest má vlastní složku <strong><code>xquest</code></strong> i vlastní <code>.rom</code> scénu:
+        </p>
+
+        <ol>
+            <li><strong>Krok 1 — Výběr minihry v <code>xquest/xquest.rom</code> (mimo Režim úprav):</strong> Ve stromu projektu rozbalte složku <strong><code>xquest</code></strong>, otevřete <strong><code>xquest.rom</code></strong> a v pravém panelu <strong>Vlastnosti</strong> vyberte variantu minihry (<code>xquest</code> / <code>xquest2</code>…).</li>
+            <li><strong>Krok 2 — Režim úprav (<kbd>Ctrl+E</kbd>) &amp; Spustit:</strong> Zapněte v horní liště ROM Editoru <strong>Režim úprav (<kbd>Ctrl+E</kbd>)</strong> a v pravém panelu <strong>Nástroje</strong> klikněte na tlačítko <strong>Spustit</strong>.</li>
+            <li><strong>Vstup do xQuest Editoru:</strong> Horní lišta se přepne na <strong>xQuest Toolbar</strong> a pravý panel načte všech 6 sekcí pro <em>Vesmírnou cestu</em>. <em>(Klávesa <kbd>F1</kbd> uvnitř editoru otevírá přímo tuto nápovědu.)</em></li>
+        </ol>
+
+        <figure class="figure">
+            <img src="../Img/xquest_rom_select.png" alt="Otevřený soubor xquest/xquest.rom v ROM Editoru mimo režim úprav s vybranou variantou xQuest">
+            <figcaption>Obr. 2 — Krok 1 (mimo Režim úprav): otevřete xquest/xquest.rom a v rozbalovacím seznamu vyberte variantu minihry (xquest)</figcaption>
+        </figure>
+
+        <figure class="figure">
+            <img src="../Img/xquest_rom_enter.png" alt="Otevřený soubor xquest/xquest.rom v ROM Editoru v Režimu úprav s tlačítkem Spustit">
+            <figcaption>Obr. 3 — Krok 2 (Režim úprav, Ctrl+E): kliknutím na Spustit v pravém panelu Nástroje se přepnete přímo do xQuest Editoru</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== LIŠTA NÁSTROJŮ ===================== -->
+    <section id="toolbar" data-sec>
+        <h2>Nástrojová lišta xQuest</h2>
+
+        <figure class="figure">
+            <img src="../Img/xquest_toolbar.png" alt="Nástrojová lišta xQuest se 3 tlačítky (Ukončit, Obnovit, Uložit)">
+            <figcaption>Obr. 4 — Nástrojová lišta xQuest: Ukončit úpravy (Esc), Obnovit originál (Ctrl+Alt+R) a Uložit změny (Ctrl+S)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:42px;">Ikona</th><th style="width:26%;">Tlačítko</th><th style="width:16%;">Zkratka</th><th>Funkce</th></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/exit.svg" alt=""></td><td><strong>Ukončit úpravy</strong></td><td><kbd>Esc</kbd></td><td>Ukončí režim úprav xQuest a vrátí se zpět do <a href="../editors/rom.html">ROM Editoru</a> (<code>xquest.rom</code>).</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/revert.svg" alt=""></td><td><strong>Obnovit originál</strong></td><td><kbd>Ctrl+Alt+R</kbd></td><td>Vymaže úpravy INI z databáze i složky <code>Edit/Edited/</code>, vyčistí historii a načte původní soubor.</td></tr>
+            <tr><td class="icon-col"><img class="tb-icon" src="../../icons/save.svg" alt=""></td><td><strong>Uložit změny</strong></td><td><kbd>Ctrl+S</kbd></td><td>Zakóduje upravený <code>xquest*.ini</code> (a při změně medailí i <code>cdromek.ini</code>) do <code>Edit/Edited/</code> a databáze.</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== SPRÁVA ÚROVNĚ & MEDAILE ===================== -->
+    <section id="level-management" data-sec>
+        <h2>1. Sekce „Správa úrovně“ (Levely, Medaile &amp; Reset)</h2>
+        <p>
+            Horní část pravého panelu <strong>Nástroje</strong> řídí seznam úrovní (číslovaných od <strong><code>0</code></strong>)
+            a bodové prahy pro medaile. Všechny úpravy podporují globální historii (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_level.png" alt="Sekce Správa úrovně v pravém panelu xQuest s výběrem levelu, tlačítky a Medailemi">
+            <figcaption>Obr. 5 — Sekce Správa úrovně: výběr/přidání/duplikace/smazání levelu (od 0), Medaile po a tlačítko Smazat mapu (reset úrovně)</figcaption>
+        </figure>
+
+        <table>
+            <tr><th style="width:30%;">Ovládací prvek</th><th>Přesná funkce a vliv na INI</th></tr>
+            <tr>
+                <td><strong>Aktivní level &amp; Přidat / Duplikovat / Smazat</strong></td>
+                <td>Úrovně jsou číslovány od <code>0</code> (<code>Úroveň 0, 1, 2…</code>). <em>Přidat úroveň</em> vytvoří nový level s výchozími parametry (<code>l_enemies=9</code>, <code>l_gems=15</code>, <code>l_mines=6</code>, <code>l_time=25</code>). <em>Smazat úroveň</em> přečísluje zbývající od <code>0</code> (poslední level smazat nelze).</td>
+            </tr>
+            <tr>
+                <td><strong>Medaile po (Bronzová / Stříbrná / Zlatá)</strong></td>
+                <td>Nastavuje bodové prahy <code>medalsafter</code> / <code>med</code> (<code>0 – 9 999 999</code>) v příslušné sekci <code>[xquest...]</code> v <strong><code>cdromek.ini</code></strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Smazat mapu</strong></td>
+                <td>Po potvrzení resetuje parametry aktuální úrovně na čistý základ (<code>1</code> nepřítel ID <code>9</code>, <code>15</code> gemů, <code>0</code> min, čas <code>20</code>).</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===================== VRSTVA 0: NASTAVENÍ ÚROVNÍ ===================== -->
+    <section id="page-level" data-sec>
+        <h2>2. Vrstva 0: Nastavení úrovní &amp; Spodní Property Grid</h2>
+        <p>
+            Na <strong>Vrstvě 0 (Nastavení úrovní)</strong> nastavujete složení aktuálně vybraného levelu:
+        </p>
+        <ul>
+            <li><strong>Počet nepřátel (<code>l_num_enemies</code>)</strong> a první ID nepřítele (<strong>Nepřátelé — <code>l_enemies</code></strong>).</li>
+            <li><strong>Gemy (<code>l_gems</code>):</strong> Počet krystalů, které je třeba v úrovni posbírat.</li>
+            <li><strong>Miny (<code>l_mines</code>):</strong> Počet min rozmístěných v aréně.</li>
+            <li><strong>Čas (<code>l_time</code>):</strong> Časový limit / bonusový čas úrovně.</li>
+        </ul>
+
+        <div class="callout file">
+            <div class="callout-title">Tip: Více různých typů nepřátel v jedné úrovni (<code>l_enemies</code> v Property Gridu)</div>
+            Zatímco číselník <em>Nepřátelé</em> na Vrstvě 0 upravuje první ID nepřítele, ve spodním Property Gridu
+            <strong>Soubory a vlastnosti → Parametry úrovně [N]</strong> můžete do řádku <strong><code>l_enemies (ID)</code></strong>
+            zadat <strong>libovolný seznam ID nepřátel oddělený čárkami</strong> (např. <code>9,10,11</code>) — editor automaticky
+            přepočítá i <code>l_num_enemies</code>! Ve stejné tabulce lze v sekci <code>[general]</code> upravit i <code>g_startlevel</code>.
+        </div>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_page0.png" alt="Vrstva 0 (Nastavení úrovní) a spodní Property Grid v pravém panelu xQuest">
+            <figcaption>Obr. 6 — Vrstva 0 (Nastavení úrovní) a spodní Property Grid: počet nepřátel, seznam l_enemies, gemy, miny a čas</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 1: GLOBÁLNÍ PRAVIDLA ===================== -->
+    <section id="page-global" data-sec>
+        <h2>3. Vrstva 1: Globální pravidla (<code>general</code>)</h2>
+        <p>
+            Druhá sekce ovládá globální nastavení celé minihry v <code>[general]</code> — startovní životy (<code>g_startlives</code>),
+            startovní chytré bomby (<code>g_startsmarts</code>), seznam <strong>GFX souborů (<code>g_gdh_files</code>)</strong>,
+            počet objektů (<code>g_numobjects</code>), mapování ID jednotlivých rolí (Hráč, Gem, Mina, E-Mina, Smart Mina, PC, Exploze, Střely),
+            bodování (<code>g_score_nextlive</code>, <code>g_score_bonus</code>, <code>g_score_gem</code> 1 a 2) a globální časovače
+            (<code>g_shot_timeout</code>, <code>l_enemy_time</code>, <code>l_pc_time</code>).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_global.png" alt="Vrstva 1 (Globální pravidla) v pravém panelu xQuest">
+            <figcaption>Obr. 7 — Vrstva 1 (Globální nastavení): životy, miny, GFX soubory, mapování ID objektů, bodování a časovače</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 2: HRÁČ ===================== -->
+    <section id="page-player" data-sec>
+        <h2>4. Vrstva 2: Hráč (<code>Player — ID 00</code>)</h2>
+        <p>
+            Třetí sekce upravuje parametry hráčovy lodi (<code>g_00_object_*</code>):
+        </p>
+        <ul>
+            <li><strong>Pohyb a grafika:</strong> <strong>Rychlost</strong> (<code>speed</code>), <strong>Rychlost animace</strong> (<code>anispeed</code>), <strong>GFX ID</strong> (CSV: <code>gdh, gfx_first, gfx_num, gfx_dir_left, gfx_dir_num</code>), <strong>Způsob pohybu</strong> (<code>move_style</code>, <code>0–2</code>), <strong>GFX Dist</strong> (<code>gfx_dist</code>) a <strong>Kolize</strong> (<code>collision</code> CSV).</li>
+            <li><strong>Střelba a odolnost:</strong> <strong>Typ střely</strong> (<code>shottype</code>, <code>0–2</code>), <strong>Rychlost střely</strong> (<code>shotspeedcoef</code>), <strong>Kadence</strong> (<code>shotrate</code>), <strong>Zpětná střela</strong> (<code>shotreturn</code>) a <strong>Zničitelnost</strong> (<code>destruct</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_player.png" alt="Vrstva 2 (Hráč) v pravém panelu xQuest s nastavením rychlosti, animace, GFX a střelby">
+            <figcaption>Obr. 8 — Vrstva 2 (Hráč — ID 00): rychlost lodi, animace, GFX ID, parametry střelby, způsob pohybu a kolize</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 3: ENTITY ===================== -->
+    <section id="page-entities" data-sec>
+        <h2>5. Vrstva 3: Entity (<code>ID 01–04</code>)</h2>
+        <p>
+            Čtvrtá sekce sdružuje sběratelné a herní objekty úrovně — v roletce <strong>Výběr entit</strong> volíte mezi:
+        </p>
+        <ul>
+            <li><strong><code>Gem (01)</code></strong> — cílové krystaly k sebrání.</li>
+            <li><strong><code>Mine (02)</code></strong> — statické / pohybující se miny v aréně.</li>
+            <li><strong><code>Smartbomb (03)</code></strong> — chytré bomby ničící nepřátele.</li>
+            <li><strong><code>Powercharge (04)</code></strong> — dobíjecí bonusové objekty (PC).</li>
+        </ul>
+        <p>
+            Pro vybranou entitu lze upravit stejnou sadu základních vlastností jako u hráče (rychlost, animace, <code>GFX ID</code>,
+            případná střelba, zničitelnost, způsob pohybu, <code>GFX Dist</code> a kolize).
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_entites.png" alt="Vrstva 3 (Entity) v pravém panelu xQuest s výběrem Gem, Mine, Smartbomb, Powercharge">
+            <figcaption>Obr. 9 — Vrstva 3 (Entity — ID 01–04): výběr entity (Gem, Mine, Smartbomb, Powercharge) a editace jejích vlastností</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 4: POWERUPS ===================== -->
+    <section id="page-powerups" data-sec>
+        <h2>6. Vrstva 4: PowerUps / Efekty &amp; Střely (<code>ID 05–08</code>)</h2>
+        <p>
+            Pátá sekce spravuje bojové efekty, projektily a nepřátelské miny — v roletce <strong>Výběr PowerUpu</strong> volíte mezi:
+        </p>
+        <ul>
+            <li><strong><code>Explosion (05)</code></strong> — animace výbuchu.</li>
+            <li><strong><code>Shot Player (06)</code></strong> — střela vystřelená hráčem.</li>
+            <li><strong><code>Shot Enemy (07)</code></strong> — střela vystřelená nepřítelem.</li>
+            <li><strong><code>Enemy Mine (08)</code></strong> — mina pokládaná nepřáteli.</li>
+        </ul>
+        <p>
+            Oproti předchozím vrstvám přidává tato sekce dva speciální parametry:
+            <strong>Bodová kolize (<code>point / point_col</code>, <code>0–1</code>)</strong> a
+            <strong>Náhodné GFX (<code>gfx_rnd</code>, <code>0–1</code>)</strong>.
+        </p>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_powerups.png" alt="Vrstva 4 (PowerUps) v pravém panelu xQuest včetně Bodové kolize a Náhodného GFX">
+            <figcaption>Obr. 10 — Vrstva 4 (PowerUps — ID 05–08): výběr Explosion, Shot Player, Shot Enemy, Enemy Mine + Bodová kolize a Náhodné GFX</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== VRSTVA 5: NEPŘÁTELÉ ===================== -->
+    <section id="page-enemies" data-sec>
+        <h2>7. Vrstva 5: Nepřátelé (<code>Enemy 0 — ID 09+</code>)</h2>
+        <p>
+            Šestá sekce poskytuje kompletní ovládání všech typů nepřátel (<code>Enemy 0 (09)</code>, <code>Enemy 1 (10)</code>…),
+            které pak podle jejich ID přiřazujete do úrovní přes <code>l_enemies</code>.
+            Kromě všech parametrů pohybu, animace, střelby, kolize, bodové kolize a náhodného GFX nabízí 4 exkluzivní parametry nepřátel:
+        </p>
+        <ul>
+            <li><strong>Kadence min (<code>minerate</code>):</strong> Interval pokládání nepřátelských min (<code>Enemy Mine</code>).</li>
+            <li><strong>Změna směru (<code>move_dir_chg</code>):</strong> Parametry chování při změně směru letu.</li>
+            <li><strong>Rychlost změny směru (<code>move_speed_chg</code>):</strong> Jak rychle nepřítel mění směr / zrychluje.</li>
+            <li><strong>Score (<code>score</code>):</strong> Bodová odměna za zničení daného typu nepřítele (<code>0–99 999</code>).</li>
+        </ul>
+
+        <figure class="figure">
+            <img src="../Img/xquest_panel_enemies.png" alt="Vrstva 5 (Nepřátelé) v pravém panelu xQuest s výběrem nepřítele, kadencí min, změnou směru a Score">
+            <figcaption>Obr. 11 — Vrstva 5 (Nepřátelé — ID 09+): výběr nepřítele, rychlost, střelba, kadence min, změna směru a bodové ohodnocení Score</figcaption>
+        </figure>
+    </section>
+
+    <!-- ===================== ZKRATKY & OVLÁDÁNÍ ===================== -->
+    <section id="shortcuts" data-sec>
+        <h2>Klávesové zkratky</h2>
+        <table>
+            <tr><th style="width:34%;">Zkratka</th><th>Akce</th></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Ukončit režim úprav xQuest a vrátit se do ROM Editoru (<code>xquest.rom</code>)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Krok zpět (Undo) / Krok vpřed (Redo) pro všechny parametry úrovní, objektů i medailí</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Alt+R</kbd></td><td>Uložit minihru (i medaile v <code>cdromek.ini</code>) / Obnovit původní INI (Revert)</td></tr>
+        </table>
+    </section>
+
+    <!-- ===================== UKLÁDÁNÍ, OBNOVA & CO MĚNÍ VE HŘE ===================== -->
+    <section id="save-game" data-sec>
+        <h2>Ukládání (<kbd>Ctrl+S</kbd>), Obnova &amp; Co mění ve hře</h2>
+        <p>
+            Při uložení (<kbd>Ctrl+S</kbd>) zapíše <code>XQuestEncoder</code> kompletní soubor <code>xquest.ini</code> / <code>xquestX.ini</code>
+            (<code>[general]</code>, všechny definice objektů <code>g_XX_object_*</code> i všechny úrovně <code>[0]..[N]</code>)
+            do <code>Edit/Edited/</code> i databáze projektu. Při změně medailí zároveň aktualizuje klíč <code>medalsafter</code> / <code>med</code>
+            v <code>cdromek.ini</code>.
+        </p>
+        <p>
+            Po zabalení archivu (<kbd>F4</kbd> / <kbd>F5</kbd>) hra načte vaše nové nebo upravené vlny pro
+            <strong>Vesmírnou cestu (xQuest)</strong> — včetně vlastního složení nepřátel, počtu gemů a min, rychlostí, střelby,
+            bodování i prahů pro medaile.
+        </p>
+    </section>
+
+</body>
+</html>
