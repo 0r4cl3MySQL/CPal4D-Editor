@@ -19,9 +19,7 @@
   <a href="#-přehled">Přehled</a> •
   <a href="#-hlavní-funkce">Funkce</a> •
   <a href="#-obnova-online-skóre-a-záloh-webscore-proxy">Obnova skóre</a> •
-  <a href="#-podporované-formáty-a-interní-struktury">Formáty</a> •
-  <a href="#-jak-začít">Jak začít</a> •
-  <a href="#-architektura">Architektura</a>
+  <a href="#-upozornění">Upozornění</a>
 </p>
 
 </div>
@@ -44,12 +42,14 @@ Klíčové vlastnosti editoru:
 ## ✨ Hlavní funkce
 
 ### 🗂️ Inspektor archivů a binárních formátů
-* Plná podpora archivních kontejnerů RES (`cdromek.res`, `speech.res` a souvisejících `.res` balíků).
-* Nativní binární dekodéry a enkodéry například pro:
-  * **Sprity (`.spr`)** — Dekódování paletizovaných i raw snímků se správným zpracováním průhlednosti.
-  * **Animace (`.ans`)** — Prohlížení jednotlivých snímků, časování a přehrávání.
-  * **Filtrační / interaktivní oblasti (`.flt`)** — Inspekce geometrie oblastí a hotspotů.
-* Nedestruktivní prohlížení a čistý workflow pro export a zpětný import dat.
+- Plná podpora archivních kontejnerů RES (`cdromek.res`, `speech.res` a souvisejících `.res` balíků).
+- Nativní binární dekodéry a enkodéry například pro:
+  - **Sprity (`.spr`)** — Dekódování paletizovaných i raw snímků se správným zpracováním průhlednosti.
+  - **Animace (`.ans`)** — Prohlížení jednotlivých snímků, časování a přehrávání.
+  - **Filtrační oblasti (`.flt`)** — Inspekce geometrie oblastí a hotspotů.
+  - **Kolize (`.cbx`)** - Vizualizace kolizních polygonů, úprava pozic.
+  - **Navigační cesty (`.pth`)** - Tvorba nových cest, automatické propojení, test změn velikosti postav.
+- Nedestruktivní prohlížení a čistý workflow pro export a zpětný import dat.
 
 ### 🎨 Integrovaný 2D editor spritů a pixel-artu
 Rychlá a přirozená práce se Sprity nebo texturou:
@@ -64,9 +64,9 @@ Rychlá a přirozená práce se Sprity nebo texturou:
 | **Kapátko (Eyedropper)** | Okamžité nabrání barvy přímo z aktivního plátna. |
 
 ### 💣 Nástroje pro minihry a hráčské profily
-* **Editor miniher Skladáník, Lasermania, Bomber Girl** — Dedikovaný editor úrovní a dat pro minihry.
-* **Inspektor a editor uložených pozic** — Čte a upravuje lokální profily v registrech Windows.
-* **Označování upravených profilů** — Profily upravené přes Save Editor dostávají příznak `Modified`.
+- **Editor miniher Skladáník, Lasermania, Bomber Girl** — Dedikovaný editor úrovní a dat pro minihry.
+- **Inspektor a editor uložených pozic** — Čte a upravuje lokální profily v registrech Windows.
+- **Označování upravených profilů** — Profily upravené přes Save Editor dostávají příznak `Modified`.
 
 ---
 
